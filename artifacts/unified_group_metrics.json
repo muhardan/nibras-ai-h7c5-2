@@ -1,0 +1,3709 @@
+{
+  "generated_at": "2026-12-06 19:13:47",
+  "architecture": "15 Member Notebooks (3-Section) + 1 PySpark Unified 3-Modality JOIN & Analytical Store",
+  "members_inventory": [
+    {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Folder_Drive": "Aprilia Nur Maulidya",
+      "Mod_Folders": 3,
+      "Notebooks": 3,
+      "Hasil_Files": 204,
+      "Modalitas_Selesai": [
+        "Gambar",
+        "Teks",
+        "Numerik"
+      ],
+      "Status_Kelengkapan": "3/3 Lengkap"
+    },
+    {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Folder_Drive": "Najwa Clara Ayswaria",
+      "Mod_Folders": 3,
+      "Notebooks": 3,
+      "Hasil_Files": 157,
+      "Modalitas_Selesai": [
+        "Gambar",
+        "Teks",
+        "Numerik"
+      ],
+      "Status_Kelengkapan": "3/3 Lengkap"
+    },
+    {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "NIM": "09020624051",
+      "Folder_Drive": "Muhammad Ramadhan",
+      "Mod_Folders": 3,
+      "Notebooks": 3,
+      "Hasil_Files": 28,
+      "Modalitas_Selesai": [
+        "Gambar",
+        "Teks",
+        "Dokumen"
+      ],
+      "Status_Kelengkapan": "3/3 Lengkap"
+    },
+    {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "NIM": "09040624090",
+      "Folder_Drive": "Muhammad Fanisam",
+      "Mod_Folders": 3,
+      "Notebooks": 3,
+      "Hasil_Files": 50,
+      "Modalitas_Selesai": [
+        "Gambar",
+        "Teks",
+        "Dokumen"
+      ],
+      "Status_Kelengkapan": "3/3 Lengkap"
+    },
+    {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Folder_Drive": "Ryo Satriagung Hidayat",
+      "Mod_Folders": 3,
+      "Notebooks": 8,
+      "Hasil_Files": 80,
+      "Modalitas_Selesai": [
+        "Teks",
+        "Numerik"
+      ],
+      "Status_Kelengkapan": "2/3 Selesai (Teks, Numerik), Gambar Menyusul"
+    }
+  ],
+  "df_group_benchmark": [
+    {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "DF-BL (DF-BL)",
+      "Metrik_Repeated": "mAP=27.11% Top-1=42.3%",
+      "Metode_Modifikasi": "UMDA + FINCH PLS7",
+      "Metrik_Modifikasi": "Top-1=42.3% mAP=27.11% | FINCH cos=0.4084",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Modalitas": "Numerik",
+      "Metode_Repeated": "LSTM-3",
+      "Metrik_Repeated": "AUC=0.8811 F1=0.0978",
+      "Metode_Modifikasi": "Transformer",
+      "Metrik_Modifikasi": "AUC=0.886 F1=0.0982 (6.4954M)",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "K-Means k=2 (TF-IDF 85, CFS 50)",
+      "Metrik_Repeated": "Sil=0.2132 NMI=0.0079",
+      "Metode_Modifikasi": "Agglomerative Ward k=2",
+      "Metrik_Modifikasi": "Sil=0.6595 | NMI_KM=0.0172",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "PCA-SVD + K-Means++",
+      "Metrik_Repeated": "ACC=0.4144 SC=0.1743 P@5=0.7994",
+      "Metode_Modifikasi": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+      "Metrik_Modifikasi": "Acc=0.9162 ARI=0.8365 P@5=0.8722",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Modalitas": "Numerik",
+      "Metode_Repeated": "Random Forest (31 pohon)",
+      "Metrik_Repeated": "Acc=0.912 Tau-b=0.9224",
+      "Metode_Modifikasi": "GBRT (Romeiko tuned)",
+      "Metrik_Modifikasi": "Acc=0.9067 Tau-b=0.9253 Ketat=0.8768",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "Logistic Regression (STWV+CFS)",
+      "Metrik_Repeated": "Avg Acc=80.38%",
+      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
+      "Metrik_Modifikasi": "Avg Acc=79.3% Avg F1=70.21%",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "NIM": "09020624051",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "VGG-16 Condition-CNN",
+      "Metrik_Repeated": "L1=0.9973 L2=0.9792 L3=0.9064",
+      "Metode_Modifikasi": "EfficientNetB0 + GAP + CPWM",
+      "Metrik_Modifikasi": "L1=0.9987 L2=0.9823 L3=0.9129 (-99.17%)",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "NIM": "09020624051",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "SLF+DSF + Random Tree",
+      "Metrik_Repeated": "Elec W-F1=0.6784",
+      "Metode_Modifikasi": "Hybrid TF-IDF+L2-SLF/DSF+SVM",
+      "Metrik_Modifikasi": "Elec W-F1=0.7921 Auto W-F1=0.8499 (M=0.4771)",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "NIM": "09020624051",
+      "Modalitas": "Dokumen",
+      "Metode_Repeated": "AE-CMp (R10K)",
+      "Metrik_Repeated": "ACC=0.7605 ARI=0.5615 NMI=0.5993",
+      "Metode_Modifikasi": "Spherical AE-CM vMF + FAISS",
+      "Metrik_Modifikasi": "R10K P@5=0.9164 | Amz7 P@5=0.9384",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "NIM": "09040624090",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "HOG (4x4) + Linear SVM",
+      "Metrik_Repeated": "Acc=87.38%",
+      "Metode_Modifikasi": "Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM",
+      "Metrik_Modifikasi": "Acc=92.13% | P@5=76.63%",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "NIM": "09040624090",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "UPM Asli (Alg. 1-4)",
+      "Metrik_Repeated": "Dishwashers F1=0.6746",
+      "Metode_Modifikasi": "H-UPM-Merge (Stage 4)",
+      "Metrik_Modifikasi": "Dishwashers F1=0.6832 (17095 SKU)",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "NIM": "09040624090",
+      "Modalitas": "Dokumen",
+      "Metode_Repeated": "TREC Baseline + K-Means++",
+      "Metrik_Repeated": "Task1 diff=1.67% | Sil=0.0909",
+      "Metode_Modifikasi": "Adaptive RRF + Compat + Sph-LSA",
+      "Metrik_Modifikasi": "Task1 nDCG=0.5933 Task2=1.0 Sil=0.1863",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "DistilRoBERTa Emotion",
+      "Metrik_Repeated": "Acc=0.6526 Macro-F1=0.4771",
+      "Metode_Modifikasi": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
+      "Metrik_Modifikasi": "Acc=0.8457 Macro-F1=0.6643",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Numerik",
+      "Metode_Repeated": "Baseline_XGBoost",
+      "Metrik_Repeated": "Acc=0.992 AUC=0.9991",
+      "Metode_Modifikasi": "Modified_XGBoost",
+      "Metrik_Modifikasi": "Acc=0.9885 AUC=0.9985 F1=0.9651",
+      "Status": "Selesai"
+    },
+    {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "-",
+      "Metrik_Repeated": "Menunggu Upload",
+      "Metode_Modifikasi": "-",
+      "Metrik_Modifikasi": "-",
+      "Status": "2/3 Selesai (Teks, Numerik), Gambar Menyusul"
+    }
+  ],
+  "champion_models": {
+    "Dokumen": {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "Model_Juara": "Spherical AE-CM vMF + FAISS",
+      "Metrik": "R10K P@5=0.9164 | Amz7 P@5=0.9384"
+    },
+    "Gambar": {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "Model_Juara": "Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM",
+      "Metrik": "Acc=92.13% | P@5=76.63%"
+    },
+    "Numerik": {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Model_Juara": "Modified_XGBoost",
+      "Metrik": "Acc=0.9885 AUC=0.9985 F1=0.9651"
+    },
+    "Teks": {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "Model_Juara": "Hybrid TF-IDF+L2-SLF/DSF+SVM",
+      "Metrik": "Elec W-F1=0.7921 Auto W-F1=0.8499 (M=0.4771)"
+    }
+  },
+  "a3_evaluated_modalities": {
+    "eval_dokumen_boubekki2021.json": {
+      "modality": "Dokumen",
+      "member": "A3 - Muhammad Ramadhan (09020624051)",
+      "paper_ref": "Boubekki et al. (2021), Machine Learning (s10994-021-06015-5)",
+      "selected_balanced_repeat_method": "AE-CMp (R10K, Table 13 exact hyper-parameters + internal L_sp selection & anti-collapse guard)",
+      "modified_method": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss + Max Cosine Silhouette) + FAISS IndexFlatIP (Banerjee et al., JMLR 2005; Johnson et al., IEEE TBD 2021)",
+      "generated_at": "2026-12-06 07:15:30",
+      "paper_targets": {
+        "R10K_AE_CMp": {
+          "ARI": 0.641,
+          "NMI": 0.6,
+          "ACC": 0.763
+        },
+        "20News_AE_CMr": {
+          "ARI": 0.315,
+          "NMI": 0.453,
+          "ACC": 0.433
+        }
+      },
+      "section1_repeat_r10k": {
+        "selected_by_Lsp": {
+          "ARI": 0.5615,
+          "NMI": 0.5993,
+          "ACC": 0.7605,
+          "n_active_clusters": 4,
+          "silhouette": 0.1043,
+          "davies_bouldin": 2.992,
+          "calinski_harabasz": 828.91,
+          "L_sp": 426.55,
+          "AE_KM_ref": {
+            "ARI": 0.5123,
+            "NMI": 0.5465,
+            "ACC": 0.721,
+            "n_active_clusters": 4,
+            "silhouette": 0.0624,
+            "davies_bouldin": 3.4074,
+            "calinski_harabasz": 637.38
+          }
+        },
+        "mean_across_runs": {
+          "ARI": 0.485,
+          "NMI": 0.5576,
+          "ACC": 0.7133
+        },
+        "std_across_runs": {
+          "ARI": 0.1227,
+          "NMI": 0.0632,
+          "ACC": 0.0905
+        }
+      },
+      "section1_repeat_20news": {
+        "ARI": 0.1986,
+        "NMI": 0.3282,
+        "ACC": 0.3615,
+        "n_active_clusters": 20,
+        "silhouette": 0.0202,
+        "davies_bouldin": 4.0945,
+        "calinski_harabasz": 193.41,
+        "L_sp": 11.93,
+        "AE_KM_ref": {
+          "ARI": 0.014,
+          "NMI": 0.0413,
+          "ACC": 0.1096,
+          "n_active_clusters": 20,
+          "silhouette": 0.0136,
+          "davies_bouldin": 4.3941,
+          "calinski_harabasz": 132.69
+        }
+      },
+      "section2_modifikasi_r10k": {
+        "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
+        "n_docs": 10000,
+        "k": 4,
+        "cosine_silhouette": 0.9635,
+        "ARI": 0.3155,
+        "NMI": 0.3186,
+        "ACC": 0.6276,
+        "n_active_clusters": 4,
+        "silhouette": 0.8139,
+        "davies_bouldin": 0.2755,
+        "calinski_harabasz": 64908.3,
+        "faiss_precision_at_5": 0.9164,
+        "faiss_hit_rate_at_5": 0.98
+      },
+      "section2_modifikasi_amazon_catalog": {
+        "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
+        "n_docs": 8955,
+        "k": 7,
+        "cosine_silhouette": 0.9676,
+        "ARI": 0.163,
+        "NMI": 0.28,
+        "ACC": 0.5386,
+        "n_active_clusters": 7,
+        "silhouette": 0.8263,
+        "davies_bouldin": 0.2511,
+        "calinski_harabasz": 36431.3,
+        "faiss_precision_at_5": 0.9384,
+        "faiss_hit_rate_at_5": 0.984,
+        "categories": [
+          "Toys & Games",
+          "Home & Kitchen",
+          "Clothing, Shoes & Jewelry",
+          "Sports & Outdoors",
+          "Baby Products",
+          "Arts, Crafts & Sewing",
+          "Office Products"
+        ]
+      },
+      "nibras_rag_index": {
+        "n_docs": 251,
+        "faiss_ntotal": 251,
+        "dim": 64
+      }
+    },
+    "eval_gambar_kolisnik2021.json": {
+      "modality": "Gambar",
+      "member": "A3 - Muhammad Ramadhan (09020624051)",
+      "paper_ref": "Kolisnik et al. (2021), Expert Systems With Applications 182:115195",
+      "selected_balanced_repeat_method": "Condition-CNN (VGG-16 B1-B2 Shared + B3-B4 Cloned + CPWM L2, 20 Epoch)",
+      "modified_method": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM, Tan & Le ICML 2019; Lin et al. ICLR 2014)",
+      "generated_at": "2026-12-06 06:03:23",
+      "paper_targets": {
+        "L1": 0.997559,
+        "L2": 0.980664,
+        "L3": 0.910449,
+        "params": 583560587
+      },
+      "section1_repeat": {
+        "model": "Repeat Condition-CNN (VGG-16 ImageNet B1-B2 Shared + B3-B4 Cloned + CPWM L2)",
+        "total_params": 77863051,
+        "trainable_params": 77848715,
+        "train_time_sec": 1095.39,
+        "L1_master_accuracy": 0.9973,
+        "L2_sub_accuracy": 0.9792,
+        "L3_article_accuracy": 0.9064,
+        "L3_macro_f1": 0.8682,
+        "L3_weighted_f1": 0.905
+      },
+      "section2_modifikasi": {
+        "model": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM 3-Level)",
+        "total_params": 4841454,
+        "trainable_params": 4631079,
+        "param_reduction_vs_paper_pct": 99.17,
+        "train_time_sec": 281.98,
+        "L1_master_accuracy": 0.9987,
+        "L2_sub_accuracy": 0.9823,
+        "L3_article_accuracy": 0.9129,
+        "L3_macro_precision": 0.8849,
+        "L3_macro_recall": 0.875,
+        "L3_macro_f1": 0.8759,
+        "L3_weighted_f1": 0.911
+      },
+      "nibras_visual_summary": {
+        "n_catalog": 251,
+        "matched_photos": 251,
+        "matched_web_photos": 251,
+        "zero_vectors": 0,
+        "l1_dist": {
+          "Apparel": 239,
+          "Accessories": 12
+        },
+        "refreshed_without_retrain_sec": 19.83
+      }
+    },
+    "eval_teks_rintyarna2019.json": {
+      "modality": "Teks",
+      "member": "A3 - Muhammad Ramadhan (09020624051)",
+      "paper_ref": "Rintyarna et al. (2019), Journal of Big Data 6:84",
+      "selected_balanced_repeat_method": "SLF+DSF (25 Fitur) + Random Tree (10-Fold Stratified CV)",
+      "modified_method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF (Wang & Manning, ACL 2012; Cortes & Vapnik, 1995)",
+      "generated_at": "2026-12-06 05:09:31",
+      "paper_targets": {
+        "electronics": {
+          "Setting": "SLF+DSF + Random Tree (None)",
+          "Precision": 0.757,
+          "Recall": 0.762,
+          "F_measure": 0.76
+        },
+        "automobile": {
+          "Setting": "SLF+DSF + Random Tree (PCA)",
+          "Precision": 0.825,
+          "Recall": 0.839,
+          "F_measure": 0.831
+        }
+      },
+      "section1_repeat": {
+        "electronics": {
+          "Domain": "Electronics",
+          "Method": "SLF+DSF + Random Tree (None)",
+          "n_samples": 5000,
+          "natural_class_pct": {
+            "2": 81.08,
+            "0": 11.13,
+            "1": 7.79
+          },
+          "Accuracy": 0.663,
+          "W_Precision": 0.6954,
+          "W_Recall": 0.663,
+          "W_F1": 0.6784,
+          "Macro_F1": 0.3576,
+          "Engine": "Python DecisionTree(entropy, log2)",
+          "Elapsed_sec": 256.29
+        },
+        "automobile": {
+          "Domain": "Automobile",
+          "Method": "SLF+DSF + Random Tree (PCA)",
+          "n_samples": 5000,
+          "natural_class_pct": {
+            "2": 87.4,
+            "1": 6.99,
+            "0": 5.6
+          },
+          "Accuracy": 0.753,
+          "W_Precision": 0.7788,
+          "W_Recall": 0.753,
+          "W_F1": 0.7655,
+          "Macro_F1": 0.3481,
+          "Engine": "Python DecisionTree(entropy, log2)",
+          "Elapsed_sec": 183.64
+        }
+      },
+      "section2_modifikasi": {
+        "electronics": {
+          "Domain": "Electronics",
+          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF",
+          "Accuracy": 0.8414,
+          "W_Precision": 0.8283,
+          "W_Recall": 0.8414,
+          "W_F1": 0.7921,
+          "Macro_F1": 0.4633,
+          "Holdout_Train_LogLoss": 0.0382,
+          "Holdout_Test_LogLoss": 0.4557,
+          "Confusion_Matrix_CV10": [
+            [
+              176,
+              1,
+              380
+            ],
+            [
+              18,
+              5,
+              366
+            ],
+            [
+              27,
+              1,
+              4026
+            ]
+          ],
+          "Elapsed_sec": 255.52
+        },
+        "automobile": {
+          "Domain": "Automobile",
+          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.60, balanced)",
+          "Accuracy": 0.8718,
+          "W_Precision": 0.8385,
+          "W_Recall": 0.8718,
+          "W_F1": 0.8499,
+          "Macro_F1": 0.4771,
+          "Holdout_Train_LogLoss": 0.143,
+          "Holdout_Test_LogLoss": 0.3676,
+          "Confusion_Matrix_CV10": [
+            [
+              57,
+              41,
+              182
+            ],
+            [
+              33,
+              57,
+              260
+            ],
+            [
+              33,
+              92,
+              4245
+            ]
+          ],
+          "Elapsed_sec": 87.51
+        }
+      },
+      "nibras_inference_summary": {
+        "n_products": 251,
+        "mean_pos_prob": 0.8966,
+        "dist": {
+          "Positif": 250,
+          "Netral": 1
+        }
+      },
+      "summary_table": [
+        {
+          "Domain": "Electronics",
+          "Paper_Target_W_F1": 0.76,
+          "Sec1_Repeat_W_Precision": 0.6954,
+          "Sec1_Repeat_W_Recall": 0.663,
+          "Sec1_Repeat_W_F1": 0.6784,
+          "Selisih_Repeat_vs_Paper": -0.0816,
+          "Sec2_Modif_W_Precision": 0.8283,
+          "Sec2_Modif_W_Recall": 0.8414,
+          "Sec1_Repeat_Macro_F1": 0.3576,
+          "Sec2_Modif_W_F1": 0.7921,
+          "Sec2_Modif_Macro_F1": 0.4633,
+          "Peningkatan_W_F1_vs_Repeat": 0.1137,
+          "Peningkatan_Macro_F1_vs_Repeat": 0.1057
+        },
+        {
+          "Domain": "Automobile",
+          "Paper_Target_W_F1": 0.831,
+          "Sec1_Repeat_W_Precision": 0.7788,
+          "Sec1_Repeat_W_Recall": 0.753,
+          "Sec1_Repeat_W_F1": 0.7655,
+          "Selisih_Repeat_vs_Paper": -0.0655,
+          "Sec2_Modif_W_Precision": 0.8385,
+          "Sec2_Modif_W_Recall": 0.8718,
+          "Sec1_Repeat_Macro_F1": 0.3481,
+          "Sec2_Modif_W_F1": 0.8499,
+          "Sec2_Modif_Macro_F1": 0.4771,
+          "Peningkatan_W_F1_vs_Repeat": 0.0844,
+          "Peningkatan_Macro_F1_vs_Repeat": 0.129
+        }
+      ]
+    }
+  },
+  "other_member_jsons": {
+    "A1_Gambar_ringkasan_akhir.json": {
+      "dataset": "Clothes Dataset (Gambar)",
+      "nim": "09010624003",
+      "metode_repeated": "UMDA (ResNet-50 + GeM + triplet batch-hard + FINCH + PLS7)",
+      "metode_modifikasi": "R101_GeM_Contrastive",
+      "iterasi": 600,
+      "sample_frac": 0.3,
+      "seed": 42,
+      "tabel": [
+        {
+          "model": "DF-BL (R101)",
+          "backbone": "resnet101",
+          "pooling": "gem",
+          "loss": "triplet",
+          "iterasi": 0,
+          "parameter_juta": 43.549,
+          "mAP": 34.461,
+          "Top-1": 54.155,
+          "Top-5": 90.544,
+          "Top-10": 95.702,
+          "Top-20": 98.567,
+          "Top-50": 99.713,
+          "Precision@5": 49.799,
+          "Recall@5": 2.86,
+          "F1@5": 5.301,
+          "metode": "Repeated"
+        },
+        {
+          "model": "UMDA-MLP (R101)",
+          "backbone": "resnet101",
+          "pooling": "gem",
+          "loss": "triplet (UMDA bila ada)",
+          "iterasi": 0,
+          "parameter_juta": 43.549,
+          "mAP": 33.869,
+          "Top-1": 51.862,
+          "Top-5": 86.819,
+          "Top-10": 95.702,
+          "Top-20": 98.854,
+          "Top-50": 99.713,
+          "Precision@5": 47.106,
+          "Recall@5": 2.687,
+          "F1@5": 4.989,
+          "metode": "Repeated"
+        },
+        {
+          "model": "UMDA-E2E (R101)",
+          "backbone": "resnet101",
+          "pooling": "gem",
+          "loss": "triplet (UMDA bila ada)",
+          "iterasi": 0,
+          "parameter_juta": 43.549,
+          "mAP": 33.856,
+          "Top-1": 54.728,
+          "Top-5": 87.966,
+          "Top-10": 96.275,
+          "Top-20": 99.14,
+          "Top-50": 99.713,
+          "Precision@5": 48.768,
+          "Recall@5": 2.75,
+          "F1@5": 5.114,
+          "metode": "Repeated"
+        },
+        {
+          "model": "DF-BL (R50)",
+          "backbone": "resnet50",
+          "pooling": "gem",
+          "loss": "triplet",
+          "iterasi": 0,
+          "parameter_juta": 24.557,
+          "mAP": 33.764,
+          "Top-1": 50.43,
+          "Top-5": 89.112,
+          "Top-10": 96.848,
+          "Top-20": 99.427,
+          "Top-50": 99.713,
+          "Precision@5": 47.049,
+          "Recall@5": 2.745,
+          "F1@5": 5.081,
+          "metode": "Repeated"
+        },
+        {
+          "model": "UMDA-MLP (R50)",
+          "backbone": "resnet50",
+          "pooling": "gem",
+          "loss": "triplet (UMDA bila ada)",
+          "iterasi": 0,
+          "parameter_juta": 24.557,
+          "mAP": 32.715,
+          "Top-1": 48.424,
+          "Top-5": 88.539,
+          "Top-10": 95.415,
+          "Top-20": 99.14,
+          "Top-50": 100.0,
+          "Precision@5": 45.673,
+          "Recall@5": 2.616,
+          "F1@5": 4.855,
+          "metode": "Repeated"
+        },
+        {
+          "model": "UMDA-E2E (R50)",
+          "backbone": "resnet50",
+          "pooling": "gem",
+          "loss": "triplet (UMDA bila ada)",
+          "iterasi": 0,
+          "parameter_juta": 24.557,
+          "mAP": 32.216,
+          "Top-1": 50.143,
+          "Top-5": 87.106,
+          "Top-10": 93.983,
+          "Top-20": 98.281,
+          "Top-50": 100.0,
+          "Precision@5": 44.527,
+          "Recall@5": 2.63,
+          "F1@5": 4.859,
+          "metode": "Repeated"
+        },
+        {
+          "model": "R101_GeM_Contrastive",
+          "backbone": "resnet101",
+          "pooling": "gem",
+          "loss": "contrastive",
+          "iterasi": 600,
+          "parameter_juta": 43.549,
+          "mAP": 33.663,
+          "Top-1": 51.003,
+          "Top-5": 82.235,
+          "Top-10": 94.269,
+          "Top-20": 97.994,
+          "Top-50": 100.0,
+          "Precision@5": 45.272,
+          "Recall@5": 2.567,
+          "F1@5": 4.778,
+          "metode": "Modifikasi"
+        }
+      ]
+    },
+    "A1_Numerik_ringkasan_akhir.json": {
+      "dataset": "Retail Rocket (Numerik)",
+      "nim": "09010624003",
+      "metode_repeated": "LSTM 3 lapis (embedding 140, unrolling 150 dtk, bin 4 jam, BCE, Adam 1e-3)",
+      "metode_modifikasi": [
+        "GRU-3",
+        "GRU-3 + Focal",
+        "Transformer",
+        "XGBoost"
+      ],
+      "model_modifikasi_terbaik": "Transformer",
+      "sample_frac": 0.3,
+      "seed": 42,
+      "tabel": [
+        {
+          "model": "LSTM-3",
+          "metode": "Repeated",
+          "AUC": 0.8811,
+          "AUC-PR": 0.0976,
+          "Precision": 0.0527,
+          "Recall": 0.6722,
+          "F1": 0.0978,
+          "Accuracy": 0.9027,
+          "parameter_juta": 6.5876
+        },
+        {
+          "model": "Transformer",
+          "metode": "Modifikasi",
+          "AUC": 0.886,
+          "AUC-PR": 0.1043,
+          "Precision": 0.053,
+          "Recall": 0.6752,
+          "F1": 0.0982,
+          "Accuracy": 0.9027,
+          "parameter_juta": 6.4954
+        },
+        {
+          "model": "GRU-3",
+          "metode": "Modifikasi",
+          "AUC": 0.8769,
+          "AUC-PR": 0.098,
+          "Precision": 0.0509,
+          "Recall": 0.6495,
+          "F1": 0.0945,
+          "Accuracy": 0.9023,
+          "parameter_juta": 6.487
+        },
+        {
+          "model": "GRU-3 + Focal",
+          "metode": "Modifikasi",
+          "AUC": 0.8751,
+          "AUC-PR": 0.0888,
+          "Precision": 0.0511,
+          "Recall": 0.6511,
+          "F1": 0.0947,
+          "Accuracy": 0.9024,
+          "parameter_juta": 6.487
+        },
+        {
+          "model": "XGBoost",
+          "metode": "Modifikasi",
+          "AUC": 0.8602,
+          "AUC-PR": 0.1114,
+          "Precision": 0.0516,
+          "Recall": 0.6586,
+          "F1": 0.0957,
+          "Accuracy": 0.9023,
+          "parameter_juta": NaN
+        }
+      ],
+      "bootstrap": [
+        {
+          "model": "GRU-3",
+          "selisih_AUC": -0.00423,
+          "CI95_bawah": -0.01077,
+          "CI95_atas": 0.00261,
+          "bermakna": "tidak (selang melewati 0)"
+        },
+        {
+          "model": "GRU-3 + Focal",
+          "selisih_AUC": -0.00608,
+          "CI95_bawah": -0.01289,
+          "CI95_atas": 0.00022,
+          "bermakna": "tidak (selang melewati 0)"
+        },
+        {
+          "model": "Transformer",
+          "selisih_AUC": 0.00486,
+          "CI95_bawah": -0.00187,
+          "CI95_atas": 0.01168,
+          "bermakna": "tidak (selang melewati 0)"
+        },
+        {
+          "model": "XGBoost",
+          "selisih_AUC": -0.02095,
+          "CI95_bawah": -0.03318,
+          "CI95_atas": -0.00869,
+          "bermakna": "ya"
+        }
+      ]
+    },
+    "A1_Numerik_ringkasan_eda.json": {
+      "n_event_penuh": 2756101,
+      "n_event_sampel": 832616,
+      "n_visitor_sampel": 423065,
+      "persen_pembeli": 0.8105137508420691,
+      "sesi_pendek_persen": 91.45379551605545,
+      "rasio_kelas": 122.3785360163313,
+      "auc_aturan_addtocart": 0.9393870753061185,
+      "sesi_ekstrem": 36156,
+      "dwell_gt150_persen": 48.32917064322023,
+      "duplikat_persen": 0.017775300979082795
+    },
+    "A1_Numerik_ringkasan_eda_modifikasi.json": {
+      "funnel": [
+        {
+          "tahap": "view",
+          "sesi": 422021,
+          "persen_dari_view": 100.0,
+          "persen_dari_tahap_sebelumnya": NaN
+        },
+        {
+          "tahap": "addtocart",
+          "sesi": 11364,
+          "persen_dari_view": 2.692756995504963,
+          "persen_dari_tahap_sebelumnya": 2.692756995504963
+        },
+        {
+          "tahap": "transaction",
+          "sesi": 3429,
+          "persen_dari_view": 0.8125188083057477,
+          "persen_dari_tahap_sebelumnya": 30.174234424498415
+        }
+      ],
+      "dwell_median": 147.391,
+      "dwell_batas_iqr": 6934.66,
+      "dwell_outlier_persen": 22.79704079520112,
+      "dwell_gt150_persen": 50.34054964896787,
+      "view_kategori_induk_persen": 90.29877676982616,
+      "kelengkapan": [
+        {
+          "kolom": "price_last",
+          "terisi_persen": 82.01389555040906
+        },
+        {
+          "kolom": "price_var",
+          "terisi_persen": 82.01389555040906
+        },
+        {
+          "kolom": "available_last",
+          "terisi_persen": 82.01389555040906
+        }
+      ]
+    },
+    "A1_Teks_ringkasan_akhir.json": {
+      "dataset": "Tokopedia Product Reviews 2025 (Teks)",
+      "nim": "09010624003",
+      "metode_repeated": "K-Means k=2 (TF-IDF 85, CFS 50)",
+      "metode_modifikasi_terbaik": "K-Means k=2",
+      "n_metode_modifikasi": 15,
+      "silhouette_repeated": 0.2132416169107194,
+      "silhouette_modifikasi": 0.2107522611005405,
+      "nmi_repeated": 0.007941389108198,
+      "nmi_modifikasi": 0.0172423280732656,
+      "proporsi_klaster_kecil_repeated_%": 15.209988649262202,
+      "presisi_klaster_kecil_vs_negatif": 0.04477611940298507,
+      "recall_klaster_kecil_vs_negatif": 0.07317073170731707,
+      "catatan": "kesimpulan ditulis sendiri di Cell 6"
+    },
+    "A1_Teks_ringkasan_eda.json": {
+      "n_populasi": 65544,
+      "n_sampel": 19503,
+      "label_sumber": "kolom sentiment_label;;;;;;;;;;;;;;;;;;;; (cadangan: rating)",
+      "pct_negatif": 1.1841875109323072,
+      "ulasan_kosong": 1,
+      "pct_negasi": 7.803927600881916,
+      "median_kata": 5.0,
+      "p95_kata": 26.0
+    },
+    "A1_Teks_ringkasan_panjang.json": {
+      "p95": 15.0,
+      "p99": 26.0,
+      "median": 4.0
+    },
+    "A1_Teks_ringkasan_slang.json": {
+      "pct_token_slang": 3.3885710704661633,
+      "pct_ulasan_ada_slang": 16.122221570582372,
+      "pct_slang_tidak_tercakup_stopword": 96.55172413793103
+    },
+    "A1_Teks_metode_terbaik.json": {
+      "metode": "K-Means k=2",
+      "alasan": "Silhouette tertinggi dengan syarat klaster terkecil >= 5% dan noise <= 30%"
+    },
+    "A2_Gambar_ringkasan_akhir.json": {
+      "modalitas": "Gambar",
+      "mahasiswa": "Najwa Clara Ayswaria (09040624094)",
+      "jurnal_utama": "Addagarla & Amalanathan (2020), Symmetry 12(11):1783",
+      "jurnal_pembanding": "Malhi et al. (2023), Applied Sciences 13(5):2828 (FIDC)",
+      "n_sampel_seimbang": 7520,
+      "jumlah_subkategori": 16,
+      "repeated_method": {
+        "dimensi_awal": 14400,
+        "komponen_utama": 144,
+        "varians_kumulatif_%": 88.5915,
+        "SC": 0.174337,
+        "CH": 640.8047,
+        "DB": 1.744745,
+        "ACC": 0.4144,
+        "NMI": 0.4989,
+        "ARI": 0.2382,
+        "Precision@5": 0.7994
+      },
+      "modifikasi_fidc": {
+        "cnn_input_dim": 4096,
+        "latent_dim": 256,
+        "SC": 0.391497,
+        "CH": 1778.0615,
+        "DB": 0.667168,
+        "ACC": 0.1029,
+        "NMI": 0.054,
+        "ARI": 0.0098,
+        "Precision@5": 0.6625
+      },
+      "generated_at": "2026-12-06 15:50:44"
+    },
+    "A2_Numerik_ringkasan_akhir.json": {
+      "modalitas": "Numerik (tabular)",
+      "jurnal_utama": "Satinet & Fouss (2022), Sustainability 14(3):1334",
+      "metode_repeated": "Random Forest (31 pohon), nested 5-fold CV, 32 fitur",
+      "jurnal_pembanding": "Romeiko et al. (2020), Sustainability 12(4):1481",
+      "metode_modifikasi": "GBRT ({'n_estimators': 2000, 'learning_rate': 0.01, 'subsample': 0.75, 'max_depth': 8}) pada dataset jurnal utama",
+      "n_sampel": 1136,
+      "metrik_repeated": {
+        "Accuracy": 0.912,
+        "Weighted_Precision": 0.9118,
+        "Weighted_Recall": 0.912,
+        "MSE": 0.1127,
+        "Tau_b": 0.9224,
+        "OCI": 0.1345,
+        "Accuracy_std_fold": 0.0185,
+        "Accuracy_mean_fold": 0.912
+      },
+      "metrik_modifikasi_gbrt": {
+        "Accuracy": 0.9067,
+        "Weighted_Precision": 0.9067,
+        "Weighted_Recall": 0.9067,
+        "MSE": 0.1065,
+        "Tau_b": 0.9253,
+        "OCI": 0.1409,
+        "Accuracy_std_fold": 0.0191,
+        "Accuracy_mean_fold": 0.9067
+      },
+      "evaluasi_ketat_group_cv": [
+        {
+          "Model": "RF - 5-fold acak (jurnal)",
+          "Accuracy": 0.912,
+          "Weighted_Precision": 0.9118,
+          "Weighted_Recall": 0.912,
+          "MSE": 0.1127,
+          "Tau_b": 0.9224,
+          "OCI": 0.1345,
+          "LogLoss": 0.2918,
+          "ECE": 0.0361,
+          "Confidence_rata2": 0.8941,
+          "Fit_s_per_fold": 6.5377
+        },
+        {
+          "Model": "RF - ketat (grup)",
+          "Accuracy": 0.86,
+          "Weighted_Precision": 0.8647,
+          "Weighted_Recall": 0.86,
+          "MSE": 0.1602,
+          "Tau_b": 0.894,
+          "OCI": 0.1987,
+          "LogLoss": 0.5427,
+          "ECE": 0.0253,
+          "Confidence_rata2": 0.8679,
+          "Fit_s_per_fold": 8.6007
+        },
+        {
+          "Model": "GBRT param Romeiko - acak",
+          "Accuracy": 0.9067,
+          "Weighted_Precision": 0.9067,
+          "Weighted_Recall": 0.9067,
+          "MSE": 0.1065,
+          "Tau_b": 0.9253,
+          "OCI": 0.1409,
+          "LogLoss": 0.7163,
+          "ECE": 0.0817,
+          "Confidence_rata2": 0.988,
+          "Fit_s_per_fold": 113.9256
+        },
+        {
+          "Model": "GBRT param Romeiko - ketat",
+          "Accuracy": 0.8768,
+          "Weighted_Precision": 0.8788,
+          "Weighted_Recall": 0.8768,
+          "MSE": 0.1417,
+          "Tau_b": 0.9063,
+          "OCI": 0.1784,
+          "LogLoss": 1.0993,
+          "ECE": 0.1097,
+          "Confidence_rata2": 0.986,
+          "Fit_s_per_fold": 113.8483
+        },
+        {
+          "Model": "GBRT teregularisasi - ketat",
+          "Accuracy": 0.8671,
+          "Weighted_Precision": 0.8672,
+          "Weighted_Recall": 0.8671,
+          "MSE": 0.1488,
+          "Tau_b": 0.9012,
+          "OCI": 0.1928,
+          "LogLoss": 0.4347,
+          "ECE": 0.0498,
+          "Confidence_rata2": 0.8952,
+          "Fit_s_per_fold": 4.1278
+        }
+      ],
+      "inflasi_akurasi_kembaran_pp": 5.19,
+      "fitur_dipakai": "32 fitur Satinet Figure 7; Manufacturing_location_*, Reusability_label, Drying_dryClean dibuang",
+      "uji_t_berpasangan_acc": {
+        "t": 1.1230378221762816,
+        "p": 0.32426771080001876
+      },
+      "error_vs_jurnal_utama": [
+        {
+          "Metrik": "Accuracy",
+          "Jurnal_Satinet2022": "0.91",
+          "Hasil_Repeated": "0.912",
+          "Selisih_Absolut": "0.002",
+          "Selisih_Relatif_%": "0.21",
+          "Dalam_Batas_2%": "True"
+        },
+        {
+          "Metrik": "Weighted_Precision",
+          "Jurnal_Satinet2022": "0.91",
+          "Hasil_Repeated": "0.9118",
+          "Selisih_Absolut": "0.0018",
+          "Selisih_Relatif_%": "0.2",
+          "Dalam_Batas_2%": "True"
+        },
+        {
+          "Metrik": "Weighted_Recall",
+          "Jurnal_Satinet2022": "0.91",
+          "Hasil_Repeated": "0.912",
+          "Selisih_Absolut": "0.002",
+          "Selisih_Relatif_%": "0.22",
+          "Dalam_Batas_2%": "True"
+        },
+        {
+          "Metrik": "MSE",
+          "Jurnal_Satinet2022": "0.11",
+          "Hasil_Repeated": "0.1127",
+          "Selisih_Absolut": "0.0027",
+          "Selisih_Relatif_%": "2.43",
+          "Dalam_Batas_2%": "False"
+        },
+        {
+          "Metrik": "Tau_b",
+          "Jurnal_Satinet2022": "0.92",
+          "Hasil_Repeated": "0.9224",
+          "Selisih_Absolut": "0.0024",
+          "Selisih_Relatif_%": "0.26",
+          "Dalam_Batas_2%": "True"
+        },
+        {
+          "Metrik": "OCI",
+          "Jurnal_Satinet2022": "0.14",
+          "Hasil_Repeated": "0.1345",
+          "Selisih_Absolut": "0.0055",
+          "Selisih_Relatif_%": "3.92",
+          "Dalam_Batas_2%": "False"
+        }
+      ],
+      "keterbatasan": [
+        "Dataset kecil (~1,1 ribu produk) sehingga hasil sensitif terhadap pembagian fold; ukuran sampel belum tentu jenuh (4.6).",
+        "Label berasal dari skor tunggal TOPSIS-like dengan bobot subjektif; model memprediksi label tersebut, bukan dampak lingkungan sebenarnya.",
+        "GBRT jurnal pembanding aslinya regresi pada data jagung; adaptasi ke klasifikasi ordinal mengubah tugas sehingga perbandingan angka tidak 1:1.",
+        "Label dihitung dari rumus skor tunggal atas atribut produk, sehingga akurasi tinggi wajar: model mempelajari rumus tersebut, bukan dampak lingkungan yang diukur langsung.",
+        "Sekitar 70% baris punya kembaran (atribut sama, lokasi pakai/jarak diacak); skema 5-fold acak jurnal menggelembungkan akurasi, evaluasi ketat (group CV) lebih jujur.",
+        "Model offline: perubahan tren material/produk memerlukan retraining."
+      ],
+      "generated_at": "2026-12-06 10:40:16"
+    },
+    "A4_Dokumen_jurnal3_summary_metrics.json": {
+      "nim": "09040624090",
+      "nama": "Muhammad Fanisam",
+      "jurnal": "Alvarez et al. (2026) - TREC 2025 Product Search & Recommendation + TREC Document Clustering",
+      "task1_max_repeated_diff_pct": 1.67,
+      "task1_modifikasi_agg_ndcg": 0.5933,
+      "task2_modifikasi_comp_ndcg": 1.0,
+      "trec_docs_analyzed": 14500
+    },
+    "A4_Gambar_jurnal1_summary_metrics.json": {
+      "nim": "09040624090",
+      "nama": "Muhammad Fanisam",
+      "jurnal": "Greeshma K V & Sreekumar K (2019) - Fashion-MNIST HOG + SVM",
+      "paper_accuracy_pct": 86.53,
+      "repeated_accuracy_pct": 87.38,
+      "repeated_abs_diff_pct": 0.85,
+      "best_modified_model": "Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM",
+      "best_modified_accuracy_pct": 92.13,
+      "visual_retrieval_precision_at_5_pct": 76.63
+    },
+    "A4_Teks_jurnal2_summary_metrics.json": {
+      "nim": "09040624090",
+      "nama": "Muhammad Fanisam",
+      "jurnal": "Akritidis et al. - UPM Self-Verifying Product Title Matching",
+      "mean_repeated_abs_diff_pct": 0.48,
+      "dishwashers_repeated_f1": 0.6746,
+      "dishwashers_mod_merge_f1": 0.6832,
+      "total_raw_offers_processed": 35311,
+      "total_golden_skus_formed": 17095
+    },
+    "A4_Teks_upm_lexicon_and_combo_stats.json": {
+      "CPUs": {
+        "repeated_clusters": 1974,
+        "mod_merge_clusters": 1976,
+        "repeated_f1": 0.6558,
+        "mod_merge_f1": 0.6473,
+        "Lw_vocab_size": 2447,
+        "Lc_combo_size": 1881267
+      },
+      "Dishwashers": {
+        "repeated_clusters": 1779,
+        "mod_merge_clusters": 1802,
+        "repeated_f1": 0.6746,
+        "mod_merge_f1": 0.6832,
+        "Lw_vocab_size": 2212,
+        "Lc_combo_size": 99967
+      },
+      "Microwaves": {
+        "repeated_clusters": 1074,
+        "mod_merge_clusters": 1098,
+        "repeated_f1": 0.658,
+        "mod_merge_f1": 0.6643,
+        "Lw_vocab_size": 1629,
+        "Lc_combo_size": 95866
+      },
+      "Washing Machines": {
+        "repeated_clusters": 1786,
+        "mod_merge_clusters": 1796,
+        "repeated_f1": 0.6554,
+        "mod_merge_f1": 0.6755,
+        "Lw_vocab_size": 2147,
+        "Lc_combo_size": 139913
+      }
+    },
+    "A5_Numerik_metadata_numerik_crawling.json": {
+      "notebook": "crawling_new_data.ipynb",
+      "modality": "numerik",
+      "crawl_file": "dataset_crawling.csv",
+      "model_used": "none",
+      "crawl_rows": 400,
+      "merged_rows": 6030,
+      "crawl_churn_actual_count": {
+        "0": 330,
+        "1": 70
+      },
+      "crawl_churn_pred_count": {
+        "0": 330,
+        "1": 70
+      }
+    },
+    "A5_Numerik_metrics_numerik_modified.json": {
+      "best_model": "Modified_XGBoost",
+      "metrics": [
+        {
+          "notebook": "modified_method.ipynb",
+          "modality": "numerik",
+          "model_variant": "Modified_XGBoost",
+          "accuracy": 0.9885,
+          "precision_binary": 0.9836,
+          "recall_binary": 0.9474,
+          "f1_binary": 0.9651,
+          "roc_auc": 0.9985,
+          "macro_precision": 0.9865,
+          "macro_recall": 0.9721,
+          "macro_f1": 0.9791
+        },
+        {
+          "notebook": "modified_method.ipynb",
+          "modality": "numerik",
+          "model_variant": "Modified_RandomForest",
+          "accuracy": 0.9769,
+          "precision_binary": 0.9184,
+          "recall_binary": 0.9474,
+          "f1_binary": 0.9326,
+          "roc_auc": 0.9957,
+          "macro_precision": 0.9538,
+          "macro_recall": 0.9651,
+          "macro_f1": 0.9594
+        }
+      ]
+    },
+    "A5_Numerik_metrics_numerik_repeated.json": {
+      "baseline": {
+        "notebook": "repeated_journal.ipynb",
+        "modality": "numerik",
+        "model_variant": "Baseline_XGBoost",
+        "accuracy": 0.992,
+        "precision_binary": 0.984,
+        "recall_binary": 0.9684,
+        "f1_binary": 0.9761,
+        "roc_auc": 0.9991,
+        "macro_precision": 0.9888,
+        "macro_recall": 0.9826,
+        "macro_f1": 0.9857
+      },
+      "optimized": {
+        "notebook": "repeated_journal.ipynb",
+        "modality": "numerik",
+        "model_variant": "Optimized_XGBoost_GridSearchCV",
+        "accuracy": 0.9885,
+        "precision_binary": 0.9784,
+        "recall_binary": 0.9526,
+        "f1_binary": 0.9653,
+        "roc_auc": 0.9974,
+        "macro_precision": 0.9844,
+        "macro_recall": 0.9742,
+        "macro_f1": 0.9792,
+        "best_cv_f1": 0.8747
+      },
+      "best_params": {
+        "xgb__colsample_bytree": 0.8,
+        "xgb__learning_rate": 0.1,
+        "xgb__max_depth": 8,
+        "xgb__min_child_weight": 1,
+        "xgb__n_estimators": 300,
+        "xgb__subsample": 1.0
+      }
+    },
+    "A5_Teks_metadata_teks_crawling.json": {
+      "notebook": "crawling_new_data.ipynb",
+      "modality": "teks",
+      "crawl_file": "crawling_teks_tambahan.csv",
+      "crawl_rows": 300,
+      "merged_rows": 22649,
+      "sentiment_distribution_crawl": {
+        "Positive": 200,
+        "Negative": 60,
+        "Neutral": 40
+      },
+      "class_distribution_crawl": {
+        "Tops": 140,
+        "Bottoms": 60,
+        "Dresses": 40,
+        "Jackets": 20,
+        "Intimate": 20,
+        "Trend": 20
+      }
+    },
+    "A5_Teks_metrics_teks_modified.json": {
+      "notebook": "modified_method.ipynb",
+      "modality": "teks",
+      "method_name": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
+      "train_rows": 18096,
+      "test_rows": 4525,
+      "accuracy": 0.8457,
+      "macro_precision": 0.654,
+      "macro_recall": 0.6774,
+      "macro_f1": 0.6643
+    },
+    "A5_Teks_metrics_teks_repeated.json": {
+      "notebook": "repeated_journal.ipynb",
+      "modality": "teks",
+      "journal_reference": "Muflih & Karyadiputra (2025)",
+      "model_name": "j-hartmann/emotion-english-distilroberta-base",
+      "total_records": 22621,
+      "accuracy": 0.6526,
+      "macro_precision": 0.4731,
+      "macro_recall": 0.519,
+      "macro_f1": 0.4771
+    }
+  },
+  "other_member_csv_summaries": {
+    "A1_Gambar_tabel4_res50_vs_res101_seen.csv": [
+      {
+        "backbone": "Res50",
+        "model": "DF-BL",
+        "mAP": 27.01,
+        "Top-1": 37.77,
+        "Top-5": 80.71,
+        "Top-10": 94.26,
+        "Top-20": 98.26,
+        "Top-50": 99.13
+      },
+      {
+        "backbone": "Res50",
+        "model": "UMDA-MLP",
+        "mAP": 26.11,
+        "Top-1": 36.86,
+        "Top-5": 79.61,
+        "Top-10": 89.04,
+        "Top-20": 97.97,
+        "Top-50": 100.0
+      },
+      {
+        "backbone": "Res50",
+        "model": "UMDA-E2E",
+        "mAP": 25.6,
+        "Top-1": 39.93,
+        "Top-5": 78.45,
+        "Top-10": 87.32,
+        "Top-20": 96.35,
+        "Top-50": 100.0
+      },
+      {
+        "backbone": "Res101",
+        "model": "DF-BL",
+        "mAP": 27.11,
+        "Top-1": 42.3,
+        "Top-5": 81.48,
+        "Top-10": 90.8,
+        "Top-20": 96.44,
+        "Top-50": 99.13
+      },
+      {
+        "backbone": "Res101",
+        "model": "UMDA-MLP",
+        "mAP": 26.58,
+        "Top-1": 39.94,
+        "Top-5": 76.27,
+        "Top-10": 89.31,
+        "Top-20": 96.62,
+        "Top-50": 99.23
+      },
+      {
+        "backbone": "Res101",
+        "model": "UMDA-E2E",
+        "mAP": 26.64,
+        "Top-1": 41.74,
+        "Top-5": 77.66,
+        "Top-10": 90.58,
+        "Top-20": 97.49,
+        "Top-50": 99.13
+      }
+    ],
+    "A1_Gambar_tabel4_res50_vs_res101_unseen.csv": [
+      {
+        "backbone": "Res50",
+        "model": "DF-BL",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      },
+      {
+        "backbone": "Res50",
+        "model": "UMDA-MLP",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      },
+      {
+        "backbone": "Res50",
+        "model": "UMDA-E2E",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      },
+      {
+        "backbone": "Res101",
+        "model": "DF-BL",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      },
+      {
+        "backbone": "Res101",
+        "model": "UMDA-MLP",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      },
+      {
+        "backbone": "Res101",
+        "model": "UMDA-E2E",
+        "mAP": "",
+        "Top-1": "",
+        "Top-5": "",
+        "Top-10": "",
+        "Top-20": "",
+        "Top-50": ""
+      }
+    ],
+    "A1_Gambar_keseimbangan_metrik.csv": [
+      {
+        "model": "DF-BL (R101)",
+        "mAP": 34.461,
+        "Top-1": 54.155,
+        "Top-5": 90.544,
+        "Precision@5": 49.799,
+        "selisih_maks_min": 56.083,
+        "koef_variasi_%": 35.941,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-MLP (R101)",
+        "mAP": 33.869,
+        "Top-1": 51.862,
+        "Top-5": 86.819,
+        "Precision@5": 47.106,
+        "selisih_maks_min": 52.951,
+        "koef_variasi_%": 35.628,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-E2E (R101)",
+        "mAP": 33.856,
+        "Top-1": 54.728,
+        "Top-5": 87.966,
+        "Precision@5": 48.768,
+        "selisih_maks_min": 54.11,
+        "koef_variasi_%": 35.122,
+        "metode": "Repeated"
+      },
+      {
+        "model": "DF-BL (R50)",
+        "mAP": 33.764,
+        "Top-1": 50.43,
+        "Top-5": 89.112,
+        "Precision@5": 47.049,
+        "selisih_maks_min": 55.347,
+        "koef_variasi_%": 37.408,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-MLP (R50)",
+        "mAP": 32.715,
+        "Top-1": 48.424,
+        "Top-5": 88.539,
+        "Precision@5": 45.673,
+        "selisih_maks_min": 55.824,
+        "koef_variasi_%": 38.81,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-E2E (R50)",
+        "mAP": 32.216,
+        "Top-1": 50.143,
+        "Top-5": 87.106,
+        "Precision@5": 44.527,
+        "selisih_maks_min": 54.89,
+        "koef_variasi_%": 38.241,
+        "metode": "Repeated"
+      },
+      {
+        "model": "R101_GeM_Contrastive",
+        "mAP": 33.663,
+        "Top-1": 51.003,
+        "Top-5": 82.235,
+        "Precision@5": 45.272,
+        "selisih_maks_min": 48.572,
+        "koef_variasi_%": 33.886,
+        "metode": "Modifikasi"
+      }
+    ],
+    "A1_Gambar_perbandingan_repeated_vs_modifikasi.csv": [
+      {
+        "model": "DF-BL (R101)",
+        "backbone": "resnet101",
+        "pooling": "gem",
+        "loss": "triplet",
+        "iterasi": 0,
+        "parameter_juta": 43.5492,
+        "waktu_latih_dtk": "",
+        "mAP": 34.4612,
+        "Top-1": 54.1547,
+        "Top-5": 90.5444,
+        "Top-10": 95.702,
+        "Top-20": 98.5673,
+        "Top-50": 99.7135,
+        "Precision@5": 49.7994,
+        "Recall@5": 2.8596,
+        "F1@5": 5.3011,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-MLP (R101)",
+        "backbone": "resnet101",
+        "pooling": "gem",
+        "loss": "triplet (UMDA bila ada)",
+        "iterasi": 0,
+        "parameter_juta": 43.5492,
+        "waktu_latih_dtk": "",
+        "mAP": 33.8688,
+        "Top-1": 51.8625,
+        "Top-5": 86.8195,
+        "Top-10": 95.702,
+        "Top-20": 98.8539,
+        "Top-50": 99.7135,
+        "Precision@5": 47.106,
+        "Recall@5": 2.687,
+        "F1@5": 4.9895,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-E2E (R101)",
+        "backbone": "resnet101",
+        "pooling": "gem",
+        "loss": "triplet (UMDA bila ada)",
+        "iterasi": 0,
+        "parameter_juta": 43.5492,
+        "waktu_latih_dtk": "",
+        "mAP": 33.8556,
+        "Top-1": 54.7278,
+        "Top-5": 87.9656,
+        "Top-10": 96.2751,
+        "Top-20": 99.1404,
+        "Top-50": 99.7135,
+        "Precision@5": 48.7679,
+        "Recall@5": 2.7499,
+        "F1@5": 5.1137,
+        "metode": "Repeated"
+      },
+      {
+        "model": "DF-BL (R50)",
+        "backbone": "resnet50",
+        "pooling": "gem",
+        "loss": "triplet",
+        "iterasi": 0,
+        "parameter_juta": 24.5571,
+        "waktu_latih_dtk": "",
+        "mAP": 33.7644,
+        "Top-1": 50.4298,
+        "Top-5": 89.1117,
+        "Top-10": 96.8481,
+        "Top-20": 99.4269,
+        "Top-50": 99.7135,
+        "Precision@5": 47.0487,
+        "Recall@5": 2.7447,
+        "F1@5": 5.0807,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-MLP (R50)",
+        "backbone": "resnet50",
+        "pooling": "gem",
+        "loss": "triplet (UMDA bila ada)",
+        "iterasi": 0,
+        "parameter_juta": 24.5571,
+        "waktu_latih_dtk": "",
+        "mAP": 32.7151,
+        "Top-1": 48.4241,
+        "Top-5": 88.5387,
+        "Top-10": 95.4155,
+        "Top-20": 99.1404,
+        "Top-50": 100.0,
+        "Precision@5": 45.6734,
+        "Recall@5": 2.6155,
+        "F1@5": 4.8548,
+        "metode": "Repeated"
+      },
+      {
+        "model": "UMDA-E2E (R50)",
+        "backbone": "resnet50",
+        "pooling": "gem",
+        "loss": "triplet (UMDA bila ada)",
+        "iterasi": 0,
+        "parameter_juta": 24.5571,
+        "waktu_latih_dtk": "",
+        "mAP": 32.2159,
+        "Top-1": 50.1433,
+        "Top-5": 87.106,
+        "Top-10": 93.9828,
+        "Top-20": 98.2808,
+        "Top-50": 100.0,
+        "Precision@5": 44.5272,
+        "Recall@5": 2.6302,
+        "F1@5": 4.8591,
+        "metode": "Repeated"
+      },
+      {
+        "model": "R101_GeM_Contrastive",
+        "backbone": "resnet101",
+        "pooling": "gem",
+        "loss": "contrastive",
+        "iterasi": 600,
+        "parameter_juta": 43.5492,
+        "waktu_latih_dtk": 1435.6193,
+        "mAP": 33.6633,
+        "Top-1": 51.0029,
+        "Top-5": 82.235,
+        "Top-10": 94.2693,
+        "Top-20": 97.9943,
+        "Top-50": 100.0,
+        "Precision@5": 45.2722,
+        "Recall@5": 2.5674,
+        "F1@5": 4.7785,
+        "metode": "Modifikasi"
+      }
+    ],
+    "A1_Gambar_perbandingan_seen_unseen.csv": [
+      {
+        "metode": "Repeated",
+        "status": "seen",
+        "mAP": 21.103,
+        "Top-1": 20.72,
+        "Top-5": 60.55,
+        "Top-10": 80.234,
+        "Top-20": 89.877,
+        "Top-50": 100.0
+      },
+      {
+        "metode": "Modifikasi (R101_GeM_Contrastive)",
+        "status": "seen",
+        "mAP": 20.962,
+        "Top-1": 20.886,
+        "Top-5": 62.024,
+        "Top-10": 84.557,
+        "Top-20": 98.071,
+        "Top-50": 100.0
+      }
+    ],
+    "A1_Numerik_keseimbangan_metrik.csv": [
+      {
+        "model": "LSTM-3",
+        "AUC": 0.8811,
+        "Precision": 0.0527,
+        "Recall": 0.6722,
+        "F1": 0.0978,
+        "selisih_maks_min": 0.8284,
+        "koef_variasi_%": 84.225,
+        "metode": "Repeated"
+      },
+      {
+        "model": "Transformer",
+        "AUC": 0.886,
+        "Precision": 0.053,
+        "Recall": 0.6752,
+        "F1": 0.0982,
+        "selisih_maks_min": 0.833,
+        "koef_variasi_%": 84.2473,
+        "metode": "Modifikasi"
+      },
+      {
+        "model": "GRU-3",
+        "AUC": 0.8769,
+        "Precision": 0.0509,
+        "Recall": 0.6495,
+        "F1": 0.0945,
+        "selisih_maks_min": 0.826,
+        "koef_variasi_%": 84.8939,
+        "metode": "Modifikasi"
+      },
+      {
+        "model": "GRU-3 + Focal",
+        "AUC": 0.8751,
+        "Precision": 0.0511,
+        "Recall": 0.6511,
+        "F1": 0.0947,
+        "selisih_maks_min": 0.824,
+        "koef_variasi_%": 84.7908,
+        "metode": "Modifikasi"
+      },
+      {
+        "model": "XGBoost",
+        "AUC": 0.8602,
+        "Precision": 0.0516,
+        "Recall": 0.6586,
+        "F1": 0.0957,
+        "selisih_maks_min": 0.8086,
+        "koef_variasi_%": 84.1667,
+        "metode": "Modifikasi"
+      }
+    ],
+    "A1_Numerik_perbandingan_repeated_vs_modifikasi.csv": [
+      {
+        "model": "LSTM-3",
+        "metode": "Repeated",
+        "AUC": 0.8811,
+        "AUC-PR": 0.0976,
+        "Precision": 0.0527,
+        "Recall": 0.6722,
+        "F1": 0.0978,
+        "Accuracy": 0.9027,
+        "parameter_juta": 6.5876,
+        "waktu_latih_dtk": ""
+      },
+      {
+        "model": "Transformer",
+        "metode": "Modifikasi",
+        "AUC": 0.886,
+        "AUC-PR": 0.1043,
+        "Precision": 0.053,
+        "Recall": 0.6752,
+        "F1": 0.0982,
+        "Accuracy": 0.9027,
+        "parameter_juta": 6.4954,
+        "waktu_latih_dtk": 99.6991
+      },
+      {
+        "model": "GRU-3",
+        "metode": "Modifikasi",
+        "AUC": 0.8769,
+        "AUC-PR": 0.098,
+        "Precision": 0.0509,
+        "Recall": 0.6495,
+        "F1": 0.0945,
+        "Accuracy": 0.9023,
+        "parameter_juta": 6.487,
+        "waktu_latih_dtk": 72.3664
+      },
+      {
+        "model": "GRU-3 + Focal",
+        "metode": "Modifikasi",
+        "AUC": 0.8751,
+        "AUC-PR": 0.0888,
+        "Precision": 0.0511,
+        "Recall": 0.6511,
+        "F1": 0.0947,
+        "Accuracy": 0.9024,
+        "parameter_juta": 6.487,
+        "waktu_latih_dtk": 70.6873
+      },
+      {
+        "model": "XGBoost",
+        "metode": "Modifikasi",
+        "AUC": 0.8602,
+        "AUC-PR": 0.1114,
+        "Precision": 0.0516,
+        "Recall": 0.6586,
+        "F1": 0.0957,
+        "Accuracy": 0.9023,
+        "parameter_juta": "",
+        "waktu_latih_dtk": 1.3045
+      }
+    ],
+    "A1_Numerik_hasil_numerik_modifikasi.csv": [
+      {
+        "model": "Transformer",
+        "jenis": "Modifikasi",
+        "AUC": 0.886,
+        "AUC-PR": 0.1043,
+        "Precision": 0.053,
+        "Recall": 0.6752,
+        "F1": 0.0982,
+        "Accuracy": 0.9027,
+        "parameter_juta": 6.4954,
+        "waktu_latih_dtk": 99.6991
+      },
+      {
+        "model": "LSTM-3",
+        "jenis": "Repeated",
+        "AUC": 0.8811,
+        "AUC-PR": 0.0976,
+        "Precision": 0.0527,
+        "Recall": 0.6722,
+        "F1": 0.0978,
+        "Accuracy": 0.9027,
+        "parameter_juta": 6.5876,
+        "waktu_latih_dtk": ""
+      },
+      {
+        "model": "GRU-3",
+        "jenis": "Modifikasi",
+        "AUC": 0.8769,
+        "AUC-PR": 0.098,
+        "Precision": 0.0509,
+        "Recall": 0.6495,
+        "F1": 0.0945,
+        "Accuracy": 0.9023,
+        "parameter_juta": 6.487,
+        "waktu_latih_dtk": 72.3664
+      },
+      {
+        "model": "GRU-3 + Focal",
+        "jenis": "Modifikasi",
+        "AUC": 0.8751,
+        "AUC-PR": 0.0888,
+        "Precision": 0.0511,
+        "Recall": 0.6511,
+        "F1": 0.0947,
+        "Accuracy": 0.9024,
+        "parameter_juta": 6.487,
+        "waktu_latih_dtk": 70.6873
+      },
+      {
+        "model": "XGBoost",
+        "jenis": "Modifikasi",
+        "AUC": 0.8602,
+        "AUC-PR": 0.1114,
+        "Precision": 0.0516,
+        "Recall": 0.6586,
+        "F1": 0.0957,
+        "Accuracy": 0.9023,
+        "parameter_juta": "",
+        "waktu_latih_dtk": 1.3045
+      }
+    ],
+    "A1_Teks_keseimbangan_metrik.csv": [
+      {
+        "metode": "LDA 3 topik",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.6042,
+        "DB_inv": 0.6569,
+        "ARI": 0.0016,
+        "NMI": 0.002,
+        "rata_metrik": 0.3162,
+        "koef_variasi_%": 115.0127
+      },
+      {
+        "metode": "LDA 4 topik",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.5976,
+        "DB_inv": 0.6461,
+        "ARI": -0.0003,
+        "NMI": 0.0011,
+        "rata_metrik": 0.3111,
+        "koef_variasi_%": 115.5023
+      },
+      {
+        "metode": "LDA 5 topik",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.5756,
+        "DB_inv": 0.6227,
+        "ARI": -0.0025,
+        "NMI": 0.001,
+        "rata_metrik": 0.2992,
+        "koef_variasi_%": 115.9319
+      },
+      {
+        "metode": "Agglomerative Ward k=2",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.6595,
+        "DB_inv": 0.4163,
+        "ARI": 0.0529,
+        "NMI": 0.0263,
+        "rata_metrik": 0.2888,
+        "koef_variasi_%": 105.4671
+      },
+      {
+        "metode": "HDBSCAN mcs=17",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.5136,
+        "DB_inv": 0.5605,
+        "ARI": -0.0231,
+        "NMI": 0.0226,
+        "rata_metrik": 0.2684,
+        "koef_variasi_%": 116.0176
+      },
+      {
+        "metode": "Agglomerative Ward k=5",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1533,
+        "DB_inv": 0.3764,
+        "ARI": -0.0329,
+        "NMI": 0.0461,
+        "rata_metrik": 0.1357,
+        "koef_variasi_%": 130.9339
+      },
+      {
+        "metode": "Agglomerative Ward k=4",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1479,
+        "DB_inv": 0.3553,
+        "ARI": -0.0503,
+        "NMI": 0.0446,
+        "rata_metrik": 0.1244,
+        "koef_variasi_%": 139.8172
+      },
+      {
+        "metode": "K-Means k=6",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1485,
+        "DB_inv": 0.3432,
+        "ARI": -0.0641,
+        "NMI": 0.0417,
+        "rata_metrik": 0.1173,
+        "koef_variasi_%": 148.1422
+      },
+      {
+        "metode": "Agglomerative Ward k=3",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1469,
+        "DB_inv": 0.2907,
+        "ARI": -0.0503,
+        "NMI": 0.0428,
+        "rata_metrik": 0.1075,
+        "koef_variasi_%": 136.0579
+      },
+      {
+        "metode": "K-Means k=5",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1431,
+        "DB_inv": 0.3285,
+        "ARI": -0.0804,
+        "NMI": 0.0361,
+        "rata_metrik": 0.1068,
+        "koef_variasi_%": 162.6271
+      },
+      {
+        "metode": "K-Means k=2 (Repeated)",
+        "metode_grup": "Repeated",
+        "silhouette": 0.2132,
+        "DB_inv": 0.2502,
+        "ARI": -0.048,
+        "NMI": 0.0079,
+        "rata_metrik": 0.1058,
+        "koef_variasi_%": 139.75
+      },
+      {
+        "metode": "Agglomerative Ward k=6",
+        "metode_grup": "Modifikasi",
+        "silhouette": 0.1364,
+        "DB_inv": 0.2767,
+        "ARI": -0.0276,
+        "NMI": 0.0325,
+        "rata_metrik": 0.1045,
+        "koef_variasi_%": 127.5553
+      }
+    ],
+    "A1_Teks_tabel_perbandingan.csv": [
+      {
+        "metode": "Agglomerative Ward k=2",
+        "keluarga": "Agglomerative",
+        "n_klaster": 2,
+        "noise_%": 0.0,
+        "silhouette": 0.6595,
+        "davies_bouldin": 1.4019,
+        "calinski_harabasz": 29.9988,
+        "inertia": "",
+        "klaster_terkecil_%": 0.5675,
+        "ARI": 0.0529,
+        "NMI": 0.0263,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.4163,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "Agglomerative Ward k=3",
+        "keluarga": "Agglomerative",
+        "n_klaster": 3,
+        "noise_%": 0.0,
+        "silhouette": 0.1469,
+        "davies_bouldin": 2.4399,
+        "calinski_harabasz": 29.4884,
+        "inertia": "",
+        "klaster_terkecil_%": 0.5675,
+        "ARI": -0.0503,
+        "NMI": 0.0428,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2907,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "Agglomerative Ward k=4",
+        "keluarga": "Agglomerative",
+        "n_klaster": 4,
+        "noise_%": 0.0,
+        "silhouette": 0.1479,
+        "davies_bouldin": 1.8145,
+        "calinski_harabasz": 29.0784,
+        "inertia": "",
+        "klaster_terkecil_%": 0.1135,
+        "ARI": -0.0503,
+        "NMI": 0.0446,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.3553,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "Agglomerative Ward k=5",
+        "keluarga": "Agglomerative",
+        "n_klaster": 5,
+        "noise_%": 0.0,
+        "silhouette": 0.1533,
+        "davies_bouldin": 1.6567,
+        "calinski_harabasz": 28.5177,
+        "inertia": "",
+        "klaster_terkecil_%": 0.1135,
+        "ARI": -0.0329,
+        "NMI": 0.0461,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.3764,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "Agglomerative Ward k=6",
+        "keluarga": "Agglomerative",
+        "n_klaster": 6,
+        "noise_%": 0.0,
+        "silhouette": 0.1364,
+        "davies_bouldin": 2.614,
+        "calinski_harabasz": 28.2701,
+        "inertia": "",
+        "klaster_terkecil_%": 0.1135,
+        "ARI": -0.0276,
+        "NMI": 0.0325,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2767,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "DBSCAN eps=1.000",
+        "keluarga": "DBSCAN",
+        "n_klaster": 1,
+        "noise_%": 0.0,
+        "silhouette": "",
+        "davies_bouldin": "",
+        "calinski_harabasz": "",
+        "inertia": "",
+        "klaster_terkecil_%": 100.0,
+        "ARI": 0.0,
+        "NMI": 0.0,
+        "eps": 1.0,
+        "min_samples": 5.0,
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": "",
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "HDBSCAN mcs=17",
+        "keluarga": "HDBSCAN",
+        "n_klaster": 12,
+        "noise_%": 44.8354,
+        "silhouette": 0.5136,
+        "davies_bouldin": 0.784,
+        "calinski_harabasz": 55.8159,
+        "inertia": "",
+        "klaster_terkecil_%": 3.7037,
+        "ARI": -0.0231,
+        "NMI": 0.0226,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": 17.0,
+        "perplexity": "",
+        "DB_inv": 0.5605,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "K-Means k=2",
+        "keluarga": "K-Means",
+        "n_klaster": 2,
+        "noise_%": 0.0,
+        "silhouette": 0.2108,
+        "davies_bouldin": 2.8922,
+        "calinski_harabasz": 45.838,
+        "inertia": 27220.744,
+        "klaster_terkecil_%": 14.1884,
+        "ARI": -0.0672,
+        "NMI": 0.0172,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2569,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "K-Means k=2 (Repeated)",
+        "keluarga": "Repeated",
+        "n_klaster": 2,
+        "noise_%": 0.0,
+        "silhouette": 0.2132,
+        "davies_bouldin": 2.9964,
+        "calinski_harabasz": 45.8973,
+        "inertia": 27218.9962,
+        "klaster_terkecil_%": 15.21,
+        "ARI": -0.048,
+        "NMI": 0.0079,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2502,
+        "metode_grup": "Repeated"
+      },
+      {
+        "metode": "K-Means k=3",
+        "keluarga": "K-Means",
+        "n_klaster": 3,
+        "noise_%": 0.0,
+        "silhouette": 0.1189,
+        "davies_bouldin": 2.8787,
+        "calinski_harabasz": 34.3227,
+        "inertia": 26563.4188,
+        "klaster_terkecil_%": 5.3348,
+        "ARI": -0.0296,
+        "NMI": 0.0174,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2578,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "K-Means k=4",
+        "keluarga": "K-Means",
+        "n_klaster": 4,
+        "noise_%": 0.0,
+        "silhouette": 0.1125,
+        "davies_bouldin": 2.6095,
+        "calinski_harabasz": 39.5994,
+        "inertia": 25223.4813,
+        "klaster_terkecil_%": 4.5403,
+        "ARI": -0.0217,
+        "NMI": 0.0185,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.2771,
+        "metode_grup": "Modifikasi"
+      },
+      {
+        "metode": "K-Means k=5",
+        "keluarga": "K-Means",
+        "n_klaster": 5,
+        "noise_%": 0.0,
+        "silhouette": 0.1431,
+        "davies_bouldin": 2.044,
+        "calinski_harabasz": 36.0727,
+        "inertia": 24589.9125,
+        "klaster_terkecil_%": 0.454,
+        "ARI": -0.0804,
+        "NMI": 0.0361,
+        "eps": "",
+        "min_samples": "",
+        "min_cluster_size": "",
+        "perplexity": "",
+        "DB_inv": 0.3285,
+        "metode_grup": "Modifikasi"
+      }
+    ],
+    "A1_Teks_perbandingan_metrik.csv": [
+      {
+        "metode": "K-Means k=2",
+        "n_klaster": 2,
+        "silhouette": 0.2108,
+        "davies_bouldin": 2.8922,
+        "calinski_harabasz": 45.838,
+        "ARI": -0.0672,
+        "NMI": 0.0172
+      },
+      {
+        "metode": "K-Means k=2 (Repeated)",
+        "n_klaster": 2,
+        "silhouette": 0.2132,
+        "davies_bouldin": 2.9964,
+        "calinski_harabasz": 45.8973,
+        "ARI": -0.048,
+        "NMI": 0.0079
+      },
+      {
+        "metode": "LDA 3 topik",
+        "n_klaster": 3,
+        "silhouette": 0.6042,
+        "davies_bouldin": 0.5224,
+        "calinski_harabasz": 1758.777,
+        "ARI": 0.0016,
+        "NMI": 0.002
+      },
+      {
+        "metode": "LDA 4 topik",
+        "n_klaster": 4,
+        "silhouette": 0.5976,
+        "davies_bouldin": 0.5477,
+        "calinski_harabasz": 1273.0835,
+        "ARI": -0.0003,
+        "NMI": 0.0011
+      },
+      {
+        "metode": "LDA 5 topik",
+        "n_klaster": 5,
+        "silhouette": 0.5756,
+        "davies_bouldin": 0.6059,
+        "calinski_harabasz": 930.8663,
+        "ARI": -0.0025,
+        "NMI": 0.001
+      }
+    ],
+    "A2_Gambar_analisis_keseimbangan_metrik.csv": [
+      {
+        "Pendekatan": "Repeated (PCA-SVD + K-Means++)",
+        "Mean_Score": 0.4877,
+        "Max_Min_Spread": 0.5612,
+        "Coeff_Variation_%": 41.63
+      },
+      {
+        "Pendekatan": "Modifikasi (FIDC Deep Clustering)",
+        "Mean_Score": 0.2073,
+        "Max_Min_Spread": 0.6527,
+        "Coeff_Variation_%": 127.77
+      }
+    ],
+    "A2_Gambar_keseimbangan_repeated_vs_modif.csv": [
+      {
+        "Metode": "Repeated (PCA-SVD + K-Means++ + Manhattan)",
+        "ARI": 0.217,
+        "NMI": 0.475,
+        "FMS": 0.3034,
+        "Precision@5": 0.8133,
+        "Selisih_Max_Min": 0.5963,
+        "Koef_Variasi_%": 50.4786
+      },
+      {
+        "Metode": "Modif: Adaptive VPKNN (PCA-SVD 144-D)",
+        "ARI": 0.7561,
+        "NMI": 0.8206,
+        "FMS": 0.7713,
+        "Precision@5": 0.8234,
+        "Selisih_Max_Min": 0.0673,
+        "Koef_Variasi_%": 3.7414
+      },
+      {
+        "Metode": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+        "ARI": 0.8365,
+        "NMI": 0.8787,
+        "FMS": 0.8466,
+        "Precision@5": 0.8722,
+        "Selisih_Max_Min": 0.0422,
+        "Koef_Variasi_%": 2.0335
+      }
+    ],
+    "A2_Gambar_keseimbangan_table1.csv": [
+      {
+        "Algoritma": "K-Means++",
+        "SC": 0.1576,
+        "CH": 638.0195,
+        "DB": 1.8157,
+        "Fit_s": 2.4355,
+        "SC_s": 1.0739,
+        "CH_s": 0.0043,
+        "DB_s": 0.0102,
+        "Rank_SC": 1.0,
+        "Rank_CH": 1.0,
+        "Rank_DB": 1.0,
+        "Mean_Rank": 1.0,
+        "Spread_Rank": 0.0
+      },
+      {
+        "Algoritma": "Agglomerative",
+        "SC": 0.1531,
+        "CH": 582.1534,
+        "DB": 1.8318,
+        "Fit_s": 3.1077,
+        "SC_s": 0.7259,
+        "CH_s": 0.0045,
+        "DB_s": 0.0085,
+        "Rank_SC": 2.0,
+        "Rank_CH": 3.0,
+        "Rank_DB": 2.0,
+        "Mean_Rank": 2.3333,
+        "Spread_Rank": 1.0
+      },
+      {
+        "Algoritma": "Birch",
+        "SC": 0.1482,
+        "CH": 588.7343,
+        "DB": 1.89,
+        "Fit_s": 5.0683,
+        "SC_s": 0.7275,
+        "CH_s": 0.0044,
+        "DB_s": 0.0082,
+        "Rank_SC": 3.0,
+        "Rank_CH": 2.0,
+        "Rank_DB": 3.0,
+        "Mean_Rank": 2.6667,
+        "Spread_Rank": 1.0
+      },
+      {
+        "Algoritma": "K-Medoids",
+        "SC": 0.1086,
+        "CH": 558.5954,
+        "DB": 1.9705,
+        "Fit_s": 0.4839,
+        "SC_s": 0.7264,
+        "CH_s": 0.0042,
+        "DB_s": 0.0083,
+        "Rank_SC": 5.0,
+        "Rank_CH": 4.0,
+        "Rank_DB": 4.0,
+        "Mean_Rank": 4.3333,
+        "Spread_Rank": 1.0
+      },
+      {
+        "Algoritma": "MiniBatch",
+        "SC": 0.1197,
+        "CH": 552.8439,
+        "DB": 2.0542,
+        "Fit_s": 0.0437,
+        "SC_s": 0.7198,
+        "CH_s": 0.004,
+        "DB_s": 0.0107,
+        "Rank_SC": 4.0,
+        "Rank_CH": 5.0,
+        "Rank_DB": 5.0,
+        "Mean_Rank": 4.6667,
+        "Spread_Rank": 1.0
+      },
+      {
+        "Algoritma": "GMM",
+        "SC": -0.0099,
+        "CH": 312.7068,
+        "DB": 2.3486,
+        "Fit_s": 1.058,
+        "SC_s": 0.723,
+        "CH_s": 0.0036,
+        "DB_s": 0.0078,
+        "Rank_SC": 6.0,
+        "Rank_CH": 6.0,
+        "Rank_DB": 6.0,
+        "Mean_Rank": 6.0,
+        "Spread_Rank": 0.0
+      }
+    ],
+    "A2_Gambar_modif_ari_nmi_fms_precision5.csv": [
+      {
+        "Metode": "Modif: Adaptive VPKNN (PCA-SVD 144-D)",
+        "ARI": 0.7561,
+        "NMI": 0.8206,
+        "FMS": 0.7713,
+        "Precision@5": 0.8234
+      },
+      {
+        "Metode": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+        "ARI": 0.8365,
+        "NMI": 0.8787,
+        "FMS": 0.8466,
+        "Precision@5": 0.8722
+      }
+    ],
+    "A2_Gambar_modif_train_vs_test_metrics.csv": [
+      {
+        "Model": "Adaptive VPKNN (PCA-SVD 144-D)",
+        "Split": "Train",
+        "LogLoss": 1.3705,
+        "Accuracy": 0.88,
+        "Precision": 0.8816,
+        "Recall": 0.88,
+        "F1": 0.8797
+      },
+      {
+        "Model": "Adaptive VPKNN (PCA-SVD 144-D)",
+        "Split": "Test",
+        "LogLoss": 1.4087,
+        "Accuracy": 0.871,
+        "Precision": 0.8731,
+        "Recall": 0.871,
+        "F1": 0.8703
+      },
+      {
+        "Model": "Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+        "Split": "Train",
+        "LogLoss": 0.9129,
+        "Accuracy": 0.9156,
+        "Precision": 0.9185,
+        "Recall": 0.9156,
+        "F1": 0.9156
+      },
+      {
+        "Model": "Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+        "Split": "Test",
+        "LogLoss": 0.9504,
+        "Accuracy": 0.9162,
+        "Precision": 0.9189,
+        "Recall": 0.9162,
+        "F1": 0.916
+      }
+    ],
+    "A2_Gambar_modifikasi_fidc_vs_baselines.csv": [
+      {
+        "Model": "Repeated: PCA-SVD (144-D) + K-Means++",
+        "ACC": 0.4144,
+        "NMI": 0.4989,
+        "ARI": 0.2382,
+        "FMS": 0.3287,
+        "SC": 0.1743,
+        "CH": 640.8047,
+        "DB": 1.7447
+      },
+      {
+        "Model": "Baseline Pembanding: CNN (4096-D) + K-Means",
+        "ACC": 0.7471,
+        "NMI": 0.7393,
+        "ARI": 0.6029,
+        "FMS": 0.6293,
+        "SC": 0.1094,
+        "CH": 294.6924,
+        "DB": 2.59
+      },
+      {
+        "Model": "Baseline Pembanding: DSAE (256-D) + K-Means",
+        "ACC": 0.1237,
+        "NMI": 0.0649,
+        "ARI": 0.0176,
+        "FMS": 0.0877,
+        "SC": 0.3781,
+        "CH": 32240.7773,
+        "DB": 0.7158
+      },
+      {
+        "Model": "Modifikasi: FIDC (Joint DSAE + KL Clustering)",
+        "ACC": 0.1029,
+        "NMI": 0.054,
+        "ARI": 0.0098,
+        "FMS": 0.1974,
+        "SC": 0.3915,
+        "CH": 1778.0615,
+        "DB": 0.6672
+      }
+    ],
+    "A2_Gambar_perbandingan_final.csv": [
+      {
+        "Sumber / Eksperimen": "Jurnal Utama (Addagarla & Amalanathan, 2020)",
+        "Metode": "PCA-SVD (144-D) + K-Means++ (K=16)",
+        "SC": 0.1414,
+        "CH": 669.44,
+        "DB": 1.8538,
+        "ACC": "",
+        "NMI": "",
+        "ARI": "",
+        "Precision@5": ""
+      },
+      {
+        "Sumber / Eksperimen": "Repeated Notebook (Replikasi)",
+        "Metode": "PCA-SVD (144-D) + K-Means++ (K=16)",
+        "SC": 0.1743,
+        "CH": 640.8047,
+        "DB": 1.7447,
+        "ACC": 0.4144,
+        "NMI": 0.4989,
+        "ARI": 0.2382,
+        "Precision@5": 0.7994
+      },
+      {
+        "Sumber / Eksperimen": "Modifikasi Notebook (FIDC)",
+        "Metode": "CNN 4096-D + DSAE (256-D) + Joint KL Clustering",
+        "SC": 0.3915,
+        "CH": 1778.0615,
+        "DB": 0.6672,
+        "ACC": 0.1029,
+        "NMI": 0.054,
+        "ARI": 0.0098,
+        "Precision@5": 0.6625
+      },
+      {
+        "Sumber / Eksperimen": "Jurnal Pembanding (Malhi et al., 2023 - Amazon Fashion)",
+        "Metode": "FIDC (CNN-F 4096-D + DSAE 256-D + Joint KL)",
+        "SC": "",
+        "CH": "",
+        "DB": "",
+        "ACC": 0.84,
+        "NMI": 0.78,
+        "ARI": 0.72,
+        "Precision@5": ""
+      }
+    ],
+    "A2_Gambar_perbandingan_repeated_modif_jurnal_pembanding.csv": [
+      {
+        "Sumber": "Jurnal Utama (Addagarla 2020)",
+        "Metode": "PCA-SVD + K-Means++",
+        "SC": 0.1414,
+        "CH": 669.44,
+        "DB": 1.8538,
+        "Accuracy": "",
+        "F1": "",
+        "Precision@5": ""
+      },
+      {
+        "Sumber": "Repeated (Implementasi)",
+        "Metode": "PCA-SVD + K-Means++ (K=16)",
+        "SC": 0.1576,
+        "CH": 638.0195,
+        "DB": 1.8157,
+        "Accuracy": "",
+        "F1": "",
+        "Precision@5": 0.8133
+      },
+      {
+        "Sumber": "Modifikasi (Implementasi)",
+        "Metode": "Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+        "SC": "",
+        "CH": "",
+        "DB": "",
+        "Accuracy": 0.9162,
+        "F1": 0.916,
+        "Precision@5": 0.8722
+      },
+      {
+        "Sumber": "Jurnal Pembanding (Sabitha 2025)",
+        "Metode": "Adaptive VPKNN-net (VGG16+PCA+KNN)",
+        "SC": "",
+        "CH": "",
+        "DB": "",
+        "Accuracy": 0.9869,
+        "F1": 0.9576,
+        "Precision@5": ""
+      }
+    ],
+    "A2_Numerik_modif_gbrt_metrics.csv": [
+      {
+        "Metode": "Modifikasi: GBRT Classifier (param Romeiko)",
+        "Accuracy": 0.9067,
+        "Weighted_Precision": 0.9067,
+        "Weighted_Recall": 0.9067,
+        "MSE": 0.1065,
+        "Tau_b": 0.9253,
+        "OCI": 0.1409,
+        "Accuracy_std_fold": 0.0191,
+        "Accuracy_mean_fold": 0.9067
+      }
+    ],
+    "A2_Numerik_perbandingan_repeated_modif_jurnal_pembanding.csv": [
+      {
+        "Sumber": "Jurnal Utama (Satinet 2022)",
+        "Data": "Pakaian, 1136 produk, klasifikasi 5 kelas",
+        "Metode": "Random Forest (81 pohon)",
+        "Accuracy": 0.91,
+        "CV_corr": "",
+        "R2": "",
+        "MSE": 0.11,
+        "Train_s": ""
+      },
+      {
+        "Sumber": "Repeated (implementasi)",
+        "Data": "Dataset Satinet, n=1136",
+        "Metode": "Random Forest (31 pohon)",
+        "Accuracy": 0.912,
+        "CV_corr": 0.9553,
+        "R2": 0.9105,
+        "MSE": 0.1127,
+        "Train_s": 6.5377
+      },
+      {
+        "Sumber": "Modifikasi (implementasi)",
+        "Data": "Dataset Satinet, n=1136",
+        "Metode": "GBRT Classifier (param Romeiko)",
+        "Accuracy": 0.9067,
+        "CV_corr": 0.9577,
+        "R2": 0.9154,
+        "MSE": 0.1065,
+        "Train_s": 113.9256
+      },
+      {
+        "Sumber": "Jurnal Pembanding (Romeiko 2020) - GW",
+        "Data": "Jagung Midwest, regresi GW",
+        "Metode": "GBRT",
+        "Accuracy": "",
+        "CV_corr": 0.8,
+        "R2": 0.63,
+        "MSE": 0.27,
+        "Train_s": 112.0
+      },
+      {
+        "Sumber": "Jurnal Pembanding (Romeiko 2020) - EU",
+        "Data": "Jagung Midwest, regresi EU",
+        "Metode": "GBRT",
+        "Accuracy": "",
+        "CV_corr": 0.87,
+        "R2": 0.75,
+        "MSE": 10.0,
+        "Train_s": 128.0
+      },
+      {
+        "Sumber": "Repeated - evaluasi ketat",
+        "Data": "Dataset Satinet, n=1136",
+        "Metode": "Random Forest (31 pohon), group CV",
+        "Accuracy": 0.86,
+        "CV_corr": 0.9382,
+        "R2": 0.8728,
+        "MSE": 0.1602,
+        "Train_s": 8.6007
+      },
+      {
+        "Sumber": "Modifikasi - evaluasi ketat",
+        "Data": "Dataset Satinet, n=1136",
+        "Metode": "GBRT teregularisasi, group CV",
+        "Accuracy": 0.8671,
+        "CV_corr": 0.9405,
+        "R2": 0.8819,
+        "MSE": 0.1488,
+        "Train_s": 4.1278
+      }
+    ],
+    "A2_Numerik_perbandingan_repeated_vs_modifikasi.csv": [
+      {
+        "Metode": "Repeated: Random Forest",
+        "Accuracy": 0.912,
+        "Weighted_Precision": 0.9118,
+        "Weighted_Recall": 0.912,
+        "MSE": 0.1127,
+        "Tau_b": 0.9224,
+        "OCI": 0.1345
+      },
+      {
+        "Metode": "Modifikasi: GBRT Classifier",
+        "Accuracy": 0.9067,
+        "Weighted_Precision": 0.9067,
+        "Weighted_Recall": 0.9067,
+        "MSE": 0.1065,
+        "Tau_b": 0.9253,
+        "OCI": 0.1409
+      }
+    ],
+    "A2_Numerik_repeated_metrics.csv": [
+      {
+        "Metode": "Repeated: Random Forest (nested 5-fold, trees=31)",
+        "Accuracy": 0.912,
+        "Weighted_Precision": 0.9118,
+        "Weighted_Recall": 0.912,
+        "MSE": 0.1127,
+        "Tau_b": 0.9224,
+        "OCI": 0.1345,
+        "Accuracy_std_fold": 0.0185,
+        "Accuracy_mean_fold": 0.912
+      }
+    ],
+    "A2_Numerik_relasi_ringkasan.csv": [
+      {
+        "Relasi": "Fitur numerik/biner signifikan thd label (p<0.05, Spearman)",
+        "Jumlah": 21
+      },
+      {
+        "Relasi": "Fitur signifikan thd label (p<0.05, ANOVA/Chi2)",
+        "Jumlah": 31
+      },
+      {
+        "Relasi": "Total fitur dianalisis",
+        "Jumlah": 41
+      }
+    ],
+    "A2_Teks_modif_tabelIII_accuracy_hadir.csv": [
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Classification Algorithm": "KNN (K=7)",
+        "Accuracy% Bigram": 80.09,
+        "Accuracy% Trigram": 79.88,
+        "Average Accuracy": 79.98
+      },
+      {
+        "Dataset": "Baby",
+        "Classification Algorithm": "KNN (K=7)",
+        "Accuracy% Bigram": 78.97,
+        "Accuracy% Trigram": 78.97,
+        "Average Accuracy": 78.97
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Classification Algorithm": "KNN (K=7)",
+        "Accuracy% Bigram": 78.96,
+        "Accuracy% Trigram": 78.97,
+        "Average Accuracy": 78.96
+      }
+    ],
+    "A2_Teks_modif_tabelV_prf_hadir.csv": [
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Classification Algorithm": "KNN (K=7)",
+        "Bi-gram Recall": 80.09,
+        "Bi-gram Precision": 64.14,
+        "Bi-gram F-score": 71.23,
+        "Tri-gram Recall": 79.88,
+        "Tri-gram Precision": 65.64,
+        "Tri-gram F-score": 71.26,
+        "Avg F-score": 71.25
+      },
+      {
+        "Dataset": "Baby",
+        "Classification Algorithm": "KNN (K=7)",
+        "Bi-gram Recall": 78.97,
+        "Bi-gram Precision": 62.36,
+        "Bi-gram F-score": 69.69,
+        "Tri-gram Recall": 78.97,
+        "Tri-gram Precision": 62.36,
+        "Tri-gram F-score": 69.69,
+        "Avg F-score": 69.69
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Classification Algorithm": "KNN (K=7)",
+        "Bi-gram Recall": 78.96,
+        "Bi-gram Precision": 67.88,
+        "Bi-gram F-score": 69.69,
+        "Tri-gram Recall": 78.97,
+        "Tri-gram Precision": 73.42,
+        "Tri-gram F-score": 69.7,
+        "Avg F-score": 69.69
+      }
+    ],
+    "A2_Teks_tabel11_accuracy_Clothing_Shoes_Jewelry.csv": [
+      {
+        "Algorithms": "LR",
+        "Accuracy %": 81.04
+      }
+    ],
+    "A2_Teks_tabel13_accuracy_Baby.csv": [
+      {
+        "Algorithms": "LR",
+        "Accuracy %": 80.45
+      }
+    ],
+    "A2_Teks_tabel15_accuracy_Pet_Supplies.csv": [
+      {
+        "Algorithms": "LR",
+        "Accuracy %": 79.64
+      }
+    ],
+    "A2_Teks_tabel16_ringkasan_unfair_reviews.csv": [
+      {
+        "Experiments": "Results on Clothing_Shoes_Jewelry",
+        "Unfair negative reviews % of LR": 2.72,
+        "Unfair neutral reviews % of LR": 0.37,
+        "Unfair positive reviews % of LR": 78.94,
+        "Accuracy of LR %": 81.04
+      },
+      {
+        "Experiments": "Results on Baby",
+        "Unfair negative reviews % of LR": 2.33,
+        "Unfair neutral reviews % of LR": 0.26,
+        "Unfair positive reviews % of LR": 80.87,
+        "Accuracy of LR %": 80.45
+      },
+      {
+        "Experiments": "Results on Pet_Supplies",
+        "Unfair negative reviews % of LR": 1.59,
+        "Unfair neutral reviews % of LR": 0.01,
+        "Unfair positive reviews % of LR": 88.97,
+        "Accuracy of LR %": 79.64
+      }
+    ],
+    "A4_Dokumen_jurnal3_audit_repeated_task1.csv": [
+      {
+        "Sistem (Repeated Task 1)": "bm25",
+        "Stratum": "Complex",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.1046,
+        "Nilai Repeated": 0.1078,
+        "Selisih Absolut (%)": 0.32,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "bm25",
+        "Stratum": "Aggregate",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.2274,
+        "Nilai Repeated": 0.2394,
+        "Selisih Absolut (%)": 1.2,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "garamp_rm3_f40d5_w05",
+        "Stratum": "Complex",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.3131,
+        "Nilai Repeated": 0.3238,
+        "Selisih Absolut (%)": 1.07,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "garamp_rm3_f40d5_w05",
+        "Stratum": "Hard",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.4655,
+        "Nilai Repeated": 0.4722,
+        "Selisih Absolut (%)": 0.67,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "garamp_rm3_f40d5_w05",
+        "Stratum": "Aggregate",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.3893,
+        "Nilai Repeated": 0.398,
+        "Selisih Absolut (%)": 0.87,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "garamp_rm3_f40d5_w05",
+        "Stratum": "Aggregate",
+        "Metrik": "map",
+        "Nilai Jurnal (Gbr. 3)": 0.2116,
+        "Nilai Repeated": 0.2014,
+        "Selisih Absolut (%)": 1.02,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "llmbaseline_g27b",
+        "Stratum": "Complex",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.3238,
+        "Nilai Repeated": 0.3071,
+        "Selisih Absolut (%)": 1.67,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      },
+      {
+        "Sistem (Repeated Task 1)": "llmbaseline_g27b",
+        "Stratum": "Aggregate",
+        "Metrik": "task_ndcg",
+        "Nilai Jurnal (Gbr. 3)": 0.3717,
+        "Nilai Repeated": 0.3781,
+        "Selisih Absolut (%)": 0.64,
+        "Status (<= 2.00%)": "LULUS (<= 2%)"
+      }
+    ],
+    "A4_Dokumen_jurnal3_evaluasi_klasterisasi_dokumen_trec.csv": [
+      {
+        "Metode Klasterisasi Dokumen (collection.trec)": "K-Means++ (k=7)",
+        "Klaster Aktif": 7,
+        "Proporsi Noise/Outlier (%)": 0.0,
+        "Silhouette (Cosine, Tinggi=Baik)": 0.0909,
+        "Calinski-Harabasz (Tinggi=Baik)": 149.94,
+        "Davies-Bouldin (Rendah=Baik)": 3.423
+      },
+      {
+        "Metode Klasterisasi Dokumen (collection.trec)": "Agglomerative Ward (k=7)",
+        "Klaster Aktif": 7,
+        "Proporsi Noise/Outlier (%)": 0.0,
+        "Silhouette (Cosine, Tinggi=Baik)": 0.0702,
+        "Calinski-Harabasz (Tinggi=Baik)": 115.81,
+        "Davies-Bouldin (Rendah=Baik)": 4.0757
+      },
+      {
+        "Metode Klasterisasi Dokumen (collection.trec)": "Modifikasi: Spherical LSA + DBSCAN (eps=0.174)",
+        "Klaster Aktif": 41,
+        "Proporsi Noise/Outlier (%)": 41.84,
+        "Silhouette (Cosine, Tinggi=Baik)": 0.1863,
+        "Calinski-Harabasz (Tinggi=Baik)": 53.13,
+        "Davies-Bouldin (Rendah=Baik)": 1.5749
+      }
+    ],
+    "A4_Dokumen_jurnal3_ringkasan_task1_search.csv": [
+      {
+        "Metode Task 1": "Modifikasi_Adaptive_RRF",
+        "Complex Task nDCG": 0.5752,
+        "Hard Task nDCG": 0.6114,
+        "Aggregate Task nDCG": 0.5933,
+        "Aggregate MAP": 0.5223,
+        "Ess. Recall@100": 1.0
+      },
+      {
+        "Metode Task 1": "garamp_rm3_f40d5_w05",
+        "Complex Task nDCG": 0.3238,
+        "Hard Task nDCG": 0.4722,
+        "Aggregate Task nDCG": 0.398,
+        "Aggregate MAP": 0.2014,
+        "Ess. Recall@100": 0.4007
+      },
+      {
+        "Metode Task 1": "llmbaseline_g27b",
+        "Complex Task nDCG": 0.3071,
+        "Hard Task nDCG": 0.4491,
+        "Aggregate Task nDCG": 0.3781,
+        "Aggregate MAP": 0.1884,
+        "Ess. Recall@100": 0.2923
+      },
+      {
+        "Metode Task 1": "bm25",
+        "Complex Task nDCG": 0.1078,
+        "Hard Task nDCG": 0.371,
+        "Aggregate Task nDCG": 0.2394,
+        "Aggregate MAP": 0.1096,
+        "Ess. Recall@100": 0.3161
+      },
+      {
+        "Metode Task 1": "reform_iter8_bad",
+        "Complex Task nDCG": 0.0,
+        "Hard Task nDCG": 0.0,
+        "Aggregate Task nDCG": 0.0,
+        "Aggregate MAP": 0.0,
+        "Ess. Recall@100": 0.0
+      }
+    ],
+    "A4_Dokumen_jurnal3_ringkasan_task2_rekomendasi.csv": [
+      {
+        "Model Task 2": "jbnu_r01_repeated",
+        "Complementary nDCG": 0.1952,
+        "Substitute nDCG": 0.4693,
+        "Pool nDCG (1/2 credit)": 0.5938,
+        "Cohen's Kappa": 0.0909
+      },
+      {
+        "Model Task 2": "Modifikasi_Compat_Graph",
+        "Complementary nDCG": 1.0,
+        "Substitute nDCG": 1.0,
+        "Pool nDCG (1/2 credit)": 1.0,
+        "Cohen's Kappa": 1.0
+      }
+    ],
+    "A4_Dokumen_trec_eda_summary.csv": [
+      {
+        "Atribut Dokumen": "char_count",
+        "Mean": 1757.601,
+        "Std": 1657.093,
+        "Min": 25.0,
+        "Q1 (25%)": 425.75,
+        "Median (50%)": 1400.0,
+        "Q3 (75%)": 2592.25,
+        "Max": 36031.0
+      },
+      {
+        "Atribut Dokumen": "word_count",
+        "Mean": 283.508,
+        "Std": 268.759,
+        "Min": 6.0,
+        "Q1 (25%)": 66.75,
+        "Median (50%)": 223.0,
+        "Q3 (75%)": 421.0,
+        "Max": 5605.0
+      },
+      {
+        "Atribut Dokumen": "unique_words",
+        "Mean": 113.527,
+        "Std": 93.502,
+        "Min": 2.0,
+        "Q1 (25%)": 30.0,
+        "Median (50%)": 97.0,
+        "Q3 (75%)": 172.0,
+        "Max": 984.0
+      },
+      {
+        "Atribut Dokumen": "lexical_diversity",
+        "Mean": 0.446,
+        "Std": 0.11,
+        "Min": 0.05,
+        "Q1 (25%)": 0.363,
+        "Median (50%)": 0.444,
+        "Q3 (75%)": 0.516,
+        "Max": 1.071
+      }
+    ],
+    "A4_Gambar_jurnal1_audit_repeated_tabel3.csv": [
+      {
+        "Metode (Tabel III)": "SGD Classifier [1]",
+        "Akurasi Jurnal (%)": 81.9,
+        "Akurasi Repeated (%)": 82.02,
+        "Selisih Absolut (%)": 0.12,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 77.84
+      },
+      {
+        "Metode (Tabel III)": "Linear SVC [1]",
+        "Akurasi Jurnal (%)": 83.6,
+        "Akurasi Repeated (%)": 84.3,
+        "Selisih Absolut (%)": 0.7,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 220.85
+      },
+      {
+        "Metode (Tabel III)": "HOG (4x4) + Multiclass SVM (Repeated)",
+        "Akurasi Jurnal (%)": 86.53,
+        "Akurasi Repeated (%)": 87.38,
+        "Selisih Absolut (%)": 0.85,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 355.1
+      }
+    ],
+    "A4_Gambar_jurnal1_evaluasi_komparatif_semua_model.csv": [
+      {
+        "Model": "Baseline 1: SGD Classifier (Piksel)",
+        "Accuracy (%)": 82.02,
+        "Delta vs Jurnal 86.53%": -4.51,
+        "Macro Precision": 0.8182,
+        "Macro Recall": 0.8202,
+        "Macro F1": 0.8127,
+        "Weighted F1": 0.8127,
+        "Waktu Latih+Uji (dtk)": 77.84
+      },
+      {
+        "Model": "Baseline 2: Linear SVC (Piksel)",
+        "Accuracy (%)": 84.3,
+        "Delta vs Jurnal 86.53%": -2.23,
+        "Macro Precision": 0.8408,
+        "Macro Recall": 0.843,
+        "Macro F1": 0.8402,
+        "Weighted F1": 0.8402,
+        "Waktu Latih+Uji (dtk)": 220.85
+      },
+      {
+        "Model": "Repeated: HOG (4x4) + Linear SVM",
+        "Accuracy (%)": 87.38,
+        "Delta vs Jurnal 86.53%": 0.85,
+        "Macro Precision": 0.872,
+        "Macro Recall": 0.8738,
+        "Macro F1": 0.8723,
+        "Weighted F1": 0.8723,
+        "Waktu Latih+Uji (dtk)": 355.1
+      },
+      {
+        "Model": "Modifikasi 1: HOG (4x4) + RBF SVM",
+        "Accuracy (%)": 91.62,
+        "Delta vs Jurnal 86.53%": 5.09,
+        "Macro Precision": 0.9161,
+        "Macro Recall": 0.9162,
+        "Macro F1": 0.916,
+        "Weighted F1": 0.916,
+        "Waktu Latih+Uji (dtk)": 279.7
+      },
+      {
+        "Model": "Modifikasi 2: Multi-Scale HOG + Lum + RBF SVM",
+        "Accuracy (%)": 92.13,
+        "Delta vs Jurnal 86.53%": 5.6,
+        "Macro Precision": 0.9213,
+        "Macro Recall": 0.9213,
+        "Macro F1": 0.9212,
+        "Weighted F1": 0.9212,
+        "Waktu Latih+Uji (dtk)": 300.68
+      },
+      {
+        "Model": "Modifikasi 3: Multi-Scale HOG + Deep MLP",
+        "Accuracy (%)": 90.57,
+        "Delta vs Jurnal 86.53%": 4.04,
+        "Macro Precision": 0.9058,
+        "Macro Recall": 0.9057,
+        "Macro F1": 0.9054,
+        "Weighted F1": 0.9054,
+        "Waktu Latih+Uji (dtk)": 30.36
+      }
+    ],
+    "A4_Gambar_jurnal1_perbandingan_akurasi_per_kelas.csv": [
+      {
+        "Label": 0,
+        "Kelas": "T-shirt/top",
+        "Jurnal Asli (%)": 83.5,
+        "Repeated (%)": 84.0,
+        "Modifikasi Terbaik (%)": 87.9,
+        "Gain Modifikasi vs Repeated (%)": 3.9,
+        "Gain Modifikasi vs Jurnal (%)": 4.4
+      },
+      {
+        "Label": 1,
+        "Kelas": "Trouser",
+        "Jurnal Asli (%)": 96.3,
+        "Repeated (%)": 97.6,
+        "Modifikasi Terbaik (%)": 99.0,
+        "Gain Modifikasi vs Repeated (%)": 1.4,
+        "Gain Modifikasi vs Jurnal (%)": 2.7
+      },
+      {
+        "Label": 2,
+        "Kelas": "Pullover",
+        "Jurnal Asli (%)": 76.5,
+        "Repeated (%)": 79.2,
+        "Modifikasi Terbaik (%)": 85.7,
+        "Gain Modifikasi vs Repeated (%)": 6.5,
+        "Gain Modifikasi vs Jurnal (%)": 9.2
+      },
+      {
+        "Label": 3,
+        "Kelas": "Dress",
+        "Jurnal Asli (%)": 87.1,
+        "Repeated (%)": 90.0,
+        "Modifikasi Terbaik (%)": 93.7,
+        "Gain Modifikasi vs Repeated (%)": 3.7,
+        "Gain Modifikasi vs Jurnal (%)": 6.6
+      },
+      {
+        "Label": 4,
+        "Kelas": "Coat",
+        "Jurnal Asli (%)": 79.6,
+        "Repeated (%)": 83.1,
+        "Modifikasi Terbaik (%)": 88.8,
+        "Gain Modifikasi vs Repeated (%)": 5.7,
+        "Gain Modifikasi vs Jurnal (%)": 9.2
+      },
+      {
+        "Label": 5,
+        "Kelas": "Sandal",
+        "Jurnal Asli (%)": 95.0,
+        "Repeated (%)": 94.0,
+        "Modifikasi Terbaik (%)": 97.2,
+        "Gain Modifikasi vs Repeated (%)": 3.2,
+        "Gain Modifikasi vs Jurnal (%)": 2.2
+      },
+      {
+        "Label": 6,
+        "Kelas": "Shirt",
+        "Jurnal Asli (%)": 61.2,
+        "Repeated (%)": 60.7,
+        "Modifikasi Terbaik (%)": 76.8,
+        "Gain Modifikasi vs Repeated (%)": 16.1,
+        "Gain Modifikasi vs Jurnal (%)": 15.6
+      },
+      {
+        "Label": 7,
+        "Kelas": "Sneaker",
+        "Jurnal Asli (%)": 95.2,
+        "Repeated (%)": 93.4,
+        "Modifikasi Terbaik (%)": 96.7,
+        "Gain Modifikasi vs Repeated (%)": 3.3,
+        "Gain Modifikasi vs Jurnal (%)": 1.5
+      },
+      {
+        "Label": 8,
+        "Kelas": "Bag",
+        "Jurnal Asli (%)": 96.5,
+        "Repeated (%)": 96.7,
+        "Modifikasi Terbaik (%)": 98.7,
+        "Gain Modifikasi vs Repeated (%)": 2.0,
+        "Gain Modifikasi vs Jurnal (%)": 2.2
+      },
+      {
+        "Label": 9,
+        "Kelas": "Ankle boot",
+        "Jurnal Asli (%)": 94.4,
+        "Repeated (%)": 95.1,
+        "Modifikasi Terbaik (%)": 96.8,
+        "Gain Modifikasi vs Repeated (%)": 1.7,
+        "Gain Modifikasi vs Jurnal (%)": 2.4
+      }
+    ],
+    "A4_Gambar_fashion_mnist_eda_class_summary.csv": [
+      {
+        "Label": 0,
+        "Nama Kelas (Tabel I)": "T-shirt/top",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 9.75,
+        "Q1 Mean-Pix": 60.6,
+        "Median Mean-Pix": 86.45,
+        "Q3 Mean-Pix": 105.21,
+        "Max Mean-Pix": 186.32,
+        "Rata-rata Ink Coverage (%)": 55.12
+      },
+      {
+        "Label": 1,
+        "Nama Kelas (Tabel I)": "Trouser",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 15.57,
+        "Q1 Mean-Pix": 47.4,
+        "Median Mean-Pix": 56.35,
+        "Q3 Mean-Pix": 64.59,
+        "Max Mean-Pix": 177.75,
+        "Rata-rata Ink Coverage (%)": 34.02
+      },
+      {
+        "Label": 2,
+        "Nama Kelas (Tabel I)": "Pullover",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 13.18,
+        "Q1 Mean-Pix": 70.24,
+        "Median Mean-Pix": 100.88,
+        "Q3 Mean-Pix": 120.96,
+        "Max Mean-Pix": 181.13,
+        "Rata-rata Ink Coverage (%)": 62.6
+      },
+      {
+        "Label": 3,
+        "Nama Kelas (Tabel I)": "Dress",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 9.16,
+        "Q1 Mean-Pix": 50.24,
+        "Median Mean-Pix": 66.35,
+        "Q3 Mean-Pix": 81.59,
+        "Max Mean-Pix": 156.95,
+        "Rata-rata Ink Coverage (%)": 40.56
+      },
+      {
+        "Label": 4,
+        "Nama Kelas (Tabel I)": "Coat",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 11.09,
+        "Q1 Mean-Pix": 83.28,
+        "Median Mean-Pix": 103.09,
+        "Q3 Mean-Pix": 117.09,
+        "Max Mean-Pix": 172.93,
+        "Rata-rata Ink Coverage (%)": 57.67
+      },
+      {
+        "Label": 5,
+        "Nama Kelas (Tabel I)": "Sandal",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 4.94,
+        "Q1 Mean-Pix": 22.55,
+        "Median Mean-Pix": 32.25,
+        "Q3 Mean-Pix": 43.88,
+        "Max Mean-Pix": 118.8,
+        "Rata-rata Ink Coverage (%)": 26.95
+      },
+      {
+        "Label": 6,
+        "Nama Kelas (Tabel I)": "Shirt",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 10.0,
+        "Q1 Mean-Pix": 59.16,
+        "Median Mean-Pix": 85.81,
+        "Q3 Mean-Pix": 110.55,
+        "Max Mean-Pix": 191.82,
+        "Rata-rata Ink Coverage (%)": 59.93
+      },
+      {
+        "Label": 7,
+        "Nama Kelas (Tabel I)": "Sneaker",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 10.35,
+        "Q1 Mean-Pix": 33.95,
+        "Median Mean-Pix": 41.38,
+        "Q3 Mean-Pix": 50.78,
+        "Max Mean-Pix": 118.32,
+        "Rata-rata Ink Coverage (%)": 30.73
+      },
+      {
+        "Label": 8,
+        "Nama Kelas (Tabel I)": "Bag",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 15.06,
+        "Q1 Mean-Pix": 70.28,
+        "Median Mean-Pix": 89.3,
+        "Q3 Mean-Pix": 109.18,
+        "Max Mean-Pix": 187.21,
+        "Rata-rata Ink Coverage (%)": 54.71
+      },
+      {
+        "Label": 9,
+        "Nama Kelas (Tabel I)": "Ankle boot",
+        "Train": 6000,
+        "Test": 1000,
+        "Total": 7000,
+        "Proporsi (%)": 10.0,
+        "Min Mean-Pix": 15.45,
+        "Q1 Mean-Pix": 64.46,
+        "Median Mean-Pix": 75.8,
+        "Q3 Mean-Pix": 89.4,
+        "Max Mean-Pix": 143.49,
+        "Rata-rata Ink Coverage (%)": 44.7
+      }
+    ],
+    "A4_Teks_jurnal2_audit_repeated_f1.csv": [
+      {
+        "Dataset PriceRunner": "CPUs",
+        "Jumlah Judul": 3862,
+        "K* (Pers. 8)": 4,
+        "U-UPM F1": 0.2975,
+        "UPM Jurnal (F1)": 0.657,
+        "UPM Repeated (F1)": 0.6558,
+        "Selisih Absolut (%)": 0.12,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 33.34
+      },
+      {
+        "Dataset PriceRunner": "Dishwashers",
+        "Jumlah Judul": 3424,
+        "K* (Pers. 8)": 3,
+        "U-UPM F1": 0.3127,
+        "UPM Jurnal (F1)": 0.67,
+        "UPM Repeated (F1)": 0.6746,
+        "Selisih Absolut (%)": 0.46,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 3.33
+      },
+      {
+        "Dataset PriceRunner": "Microwaves",
+        "Jumlah Judul": 2342,
+        "K* (Pers. 8)": 3,
+        "U-UPM F1": 0.4474,
+        "UPM Jurnal (F1)": 0.65,
+        "UPM Repeated (F1)": 0.658,
+        "Selisih Absolut (%)": 0.8,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 1.82
+      },
+      {
+        "Dataset PriceRunner": "Washing Machines",
+        "Jumlah Judul": 4044,
+        "K* (Pers. 8)": 3,
+        "U-UPM F1": 0.3752,
+        "UPM Jurnal (F1)": 0.65,
+        "UPM Repeated (F1)": 0.6554,
+        "Selisih Absolut (%)": 0.54,
+        "Status (<= 2.00%)": "LULUS (<= 2%)",
+        "Waktu (dtk)": 4.13
+      }
+    ],
+    "A4_Teks_jurnal2_evaluasi_modifikasi_lengkap.csv": [
+      {
+        "Kategori": "CPUs",
+        "Metode": "Baseline: U-UPM (Tanpa Verifikasi)",
+        "Precision": 0.1841,
+        "Recall": 0.7754,
+        "F1": 0.2975,
+        "ARI": 0.2969,
+        "NMI": 0.9082,
+        "Jumlah Klaster": 982,
+        "Waktu (dtk)": 20.0
+      },
+      {
+        "Kategori": "CPUs",
+        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Precision": 0.6095,
+        "Recall": 0.7097,
+        "F1": 0.6558,
+        "ARI": 0.6556,
+        "NMI": 0.9636,
+        "Jumlah Klaster": 1974,
+        "Waktu (dtk)": 33.34
+      },
+      {
+        "Kategori": "CPUs",
+        "Metode": "Modifikasi 1: UPM + Subword Hybrid Sim",
+        "Precision": 0.6058,
+        "Recall": 0.6974,
+        "F1": 0.6484,
+        "ARI": 0.6482,
+        "NMI": 0.9625,
+        "Jumlah Klaster": 1991,
+        "Waktu (dtk)": 54.91
+      },
+      {
+        "Kategori": "CPUs",
+        "Metode": "Modifikasi 2: H-UPM-Merge (Stage 4)",
+        "Precision": 0.6021,
+        "Recall": 0.6999,
+        "F1": 0.6473,
+        "ARI": 0.6471,
+        "NMI": 0.9623,
+        "Jumlah Klaster": 1976,
+        "Waktu (dtk)": 58.88
+      },
+      {
+        "Kategori": "CPUs",
+        "Metode": "Modifikasi 3: TF-IDF LSA + HCA + Alg. 4",
+        "Precision": 0.4641,
+        "Recall": 0.3482,
+        "F1": 0.3979,
+        "ARI": 0.3976,
+        "NMI": 0.9478,
+        "Jumlah Klaster": 2306,
+        "Waktu (dtk)": 45.79
+      },
+      {
+        "Kategori": "Dishwashers",
+        "Metode": "Baseline: U-UPM (Tanpa Verifikasi)",
+        "Precision": 0.2189,
+        "Recall": 0.5475,
+        "F1": 0.3127,
+        "ARI": 0.3118,
+        "NMI": 0.9014,
+        "Jumlah Klaster": 1067,
+        "Waktu (dtk)": 2.0
+      },
+      {
+        "Kategori": "Dishwashers",
+        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Precision": 0.8264,
+        "Recall": 0.5699,
+        "F1": 0.6746,
+        "ARI": 0.6744,
+        "NMI": 0.9594,
+        "Jumlah Klaster": 1779,
+        "Waktu (dtk)": 3.33
+      },
+      {
+        "Kategori": "Dishwashers",
+        "Metode": "Modifikasi 1: UPM + Subword Hybrid Sim",
+        "Precision": 0.8273,
+        "Recall": 0.5751,
+        "F1": 0.6786,
+        "ARI": 0.6783,
+        "NMI": 0.9599,
+        "Jumlah Klaster": 1780,
+        "Waktu (dtk)": 5.69
+      },
+      {
+        "Kategori": "Dishwashers",
+        "Metode": "Modifikasi 2: H-UPM-Merge (Stage 4)",
+        "Precision": 0.8404,
+        "Recall": 0.5755,
+        "F1": 0.6832,
+        "ARI": 0.6829,
+        "NMI": 0.9604,
+        "Jumlah Klaster": 1802,
+        "Waktu (dtk)": 15.98
+      },
+      {
+        "Kategori": "Dishwashers",
+        "Metode": "Modifikasi 3: TF-IDF LSA + HCA + Alg. 4",
+        "Precision": 0.4587,
+        "Recall": 0.3127,
+        "F1": 0.3719,
+        "ARI": 0.3714,
+        "NMI": 0.9276,
+        "Jumlah Klaster": 1813,
+        "Waktu (dtk)": 13.38
+      },
+      {
+        "Kategori": "Microwaves",
+        "Metode": "Baseline: U-UPM (Tanpa Verifikasi)",
+        "Precision": 0.3655,
+        "Recall": 0.5765,
+        "F1": 0.4474,
+        "ARI": 0.4463,
+        "NMI": 0.9152,
+        "Jumlah Klaster": 749,
+        "Waktu (dtk)": 1.09
+      },
+      {
+        "Kategori": "Microwaves",
+        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Precision": 0.7652,
+        "Recall": 0.5772,
+        "F1": 0.658,
+        "ARI": 0.6576,
+        "NMI": 0.9494,
+        "Jumlah Klaster": 1074,
+        "Waktu (dtk)": 1.82
+      }
+    ],
+    "A4_Teks_pricerunner_table3_eda_summary.csv": [
+      {
+        "Dataset (PriceRunner)": "CPUs",
+        "|V| (Vendor)": 37,
+        "|P| (Klaster Produk)": 1975,
+        "Titles (Dataset)": 3862,
+        "Titles (Tabel 3 Jurnal)": 3862,
+        "Avg Token lt": 11.243,
+        "Avg lt Jurnal": 11.285,
+        "K* Optimal (Pers. 8)": 4
+      },
+      {
+        "Dataset (PriceRunner)": "Digital Cameras",
+        "|V| (Vendor)": 103,
+        "|P| (Klaster Produk)": 713,
+        "Titles (Dataset)": 2697,
+        "Titles (Tabel 3 Jurnal)": 2697,
+        "Avg Token lt": 9.391,
+        "Avg lt Jurnal": 9.605,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Dishwashers",
+        "|V| (Vendor)": 94,
+        "|P| (Klaster Produk)": 1368,
+        "Titles (Dataset)": 3424,
+        "Titles (Tabel 3 Jurnal)": 3424,
+        "Avg Token lt": 6.729,
+        "Avg lt Jurnal": 6.819,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Microwaves",
+        "|V| (Vendor)": 114,
+        "|P| (Klaster Produk)": 785,
+        "Titles (Dataset)": 2342,
+        "Titles (Tabel 3 Jurnal)": 2342,
+        "Avg Token lt": 7.512,
+        "Avg lt Jurnal": 7.591,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Mobile Phones",
+        "|V| (Vendor)": 84,
+        "|P| (Klaster Produk)": 1704,
+        "Titles (Dataset)": 4081,
+        "Titles (Tabel 3 Jurnal)": 4081,
+        "Avg Token lt": 8.255,
+        "Avg lt Jurnal": 8.416,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Refrigerators",
+        "|V| (Vendor)": 118,
+        "|P| (Klaster Produk)": 4131,
+        "Titles (Dataset)": 11297,
+        "Titles (Tabel 3 Jurnal)": 11291,
+        "Avg Token lt": 7.693,
+        "Avg lt Jurnal": 7.847,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "TVs",
+        "|V| (Vendor)": 129,
+        "|P| (Klaster Produk)": 1280,
+        "Titles (Dataset)": 3564,
+        "Titles (Tabel 3 Jurnal)": 3564,
+        "Avg Token lt": 9.816,
+        "Avg lt Jurnal": 10.263,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Washing Machines",
+        "|V| (Vendor)": 87,
+        "|P| (Klaster Produk)": 1277,
+        "Titles (Dataset)": 4044,
+        "Titles (Tabel 3 Jurnal)": 4044,
+        "Avg Token lt": 7.779,
+        "Avg lt Jurnal": 7.931,
+        "K* Optimal (Pers. 8)": 3
+      },
+      {
+        "Dataset (PriceRunner)": "Aggregate",
+        "|V| (Vendor)": 306,
+        "|P| (Klaster Produk)": 13233,
+        "Titles (Dataset)": 35311,
+        "Titles (Tabel 3 Jurnal)": 35305,
+        "Avg Token lt": 8.395,
+        "Avg lt Jurnal": 8.56,
+        "K* Optimal (Pers. 8)": 3
+      }
+    ]
+  },
+  "parquet_metric_tables": {
+    "A1_Gambar_retrieval_per_model.parquet": [
+      {
+        "model": "UMDA-E2E",
+        "mAP": 26.64,
+        "Top-1": 41.74,
+        "Top-5": 77.66,
+        "Top-10": 90.58,
+        "Top-20": 97.49,
+        "Top-50": 99.13
+      },
+      {
+        "model": "UMDA-MLP",
+        "mAP": 26.58,
+        "Top-1": 39.94,
+        "Top-5": 76.27,
+        "Top-10": 89.31,
+        "Top-20": 96.62,
+        "Top-50": 99.23
+      },
+      {
+        "model": "DF-BL",
+        "mAP": 27.11,
+        "Top-1": 42.3,
+        "Top-5": 81.48,
+        "Top-10": 90.8,
+        "Top-20": 96.44,
+        "Top-50": 99.13
+      }
+    ],
+    "A1_Gambar_evaluasi_retrieval.parquet": [
+      {
+        "model": "DF-BL",
+        "mAP": 27.11,
+        "Top-1": 42.3,
+        "Top-5": 81.48,
+        "Top-10": 90.8,
+        "Top-20": 96.44,
+        "Top-50": 99.13
+      },
+      {
+        "model": "UMDA-MLP",
+        "mAP": 26.58,
+        "Top-1": 39.94,
+        "Top-5": 76.27,
+        "Top-10": 89.31,
+        "Top-20": 96.62,
+        "Top-50": 99.23
+      },
+      {
+        "model": "UMDA-E2E",
+        "mAP": 26.64,
+        "Top-1": 41.74,
+        "Top-5": 77.66,
+        "Top-10": 90.58,
+        "Top-20": 97.49,
+        "Top-50": 99.13
+      }
+    ],
+    "A1_Gambar_finch_pls7_log.parquet": [
+      {
+        "kategori": "dresses",
+        "n_source": 75,
+        "n_target": 52,
+        "klaster": 24,
+        "klaster_campuran": 22,
+        "target_berlabel": 52,
+        "cosine_rata2": 0.3523
+      },
+      {
+        "kategori": "outerwear",
+        "n_source": 398,
+        "n_target": 279,
+        "klaster": 123,
+        "klaster_campuran": 103,
+        "target_berlabel": 269,
+        "cosine_rata2": 0.4262
+      },
+      {
+        "kategori": "pants",
+        "n_source": 228,
+        "n_target": 160,
+        "klaster": 70,
+        "klaster_campuran": 55,
+        "target_berlabel": 147,
+        "cosine_rata2": 0.4511
+      },
+      {
+        "kategori": "skirts",
+        "n_source": 84,
+        "n_target": 59,
+        "klaster": 36,
+        "klaster_campuran": 29,
+        "target_berlabel": 54,
+        "cosine_rata2": 0.3682
+      },
+      {
+        "kategori": "tops",
+        "n_source": 369,
+        "n_target": 258,
+        "klaster": 122,
+        "klaster_campuran": 96,
+        "target_berlabel": 234,
+        "cosine_rata2": 0.4441
+      }
+    ]
+  },
+  "bda_nibras_eval": {
+    "evaluated_at": "2026-12-06 19:12:55",
+    "n_catalog_products": 251,
+    "n_with_real_photo": 251,
+    "n_top_pick": 76,
+    "n_standar": 175,
+    "protocol": "PySpark 1x Unified Load + 3-Modality INNER JOIN + LOO Multimodal Retrieval + Native Price K-Means++",
+    "native_price_silhouette": 0.7412,
+    "native_price_dbi": 0.4391,
+    "native_price_chi": 449.24,
+    "precision_at_1": 0.8805,
+    "precision_at_5": 0.8454,
+    "hit_rate_at_5": 0.996,
+    "map_at_5": 0.9139,
+    "mean_similar_cosine": 0.626,
+    "mean_sarimbit_harmony": 0.9695
+  }
+}

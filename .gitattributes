@@ -1,0 +1,6 @@
+*.pkl binary
+*.keras binary
+*.h5 binary
+*.index binary
+*.npy binary
+*.parquet binary

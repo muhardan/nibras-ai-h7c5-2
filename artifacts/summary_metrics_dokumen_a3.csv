@@ -1,0 +1,6 @@
+Corpus,Stage,Method,N_Docs,K_Active,ARI,NMI,ACC,Silhouette,Cosine_Silhouette,DBI,FAISS_P5,FAISS_Hit5
+R10K,Paper Target (Boubekki et al. 2021),AE-CMp (Pre-trained),10000,4/4,0.641,0.6,0.763,,,,,
+R10K,Section 1 Repeat,AE-CMp (Selected by L_sp),10000,4/4,0.5615,0.5993,0.7605,0.1043,,2.992,,
+20Newsgroups,Section 1 Repeat,AE-CMr (Random Init),18846,20/20,0.1986,0.3282,0.3615,0.0202,,4.0945,,
+R10K,Section 2 Modifikasi,"Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",10000,4/4,0.3155,0.3186,0.6276,0.8139,0.9635,0.2755,0.9164,0.98
+Amazon Catalog 2020 (Pure Top-7),Section 2 Modifikasi,"Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",8955,7/7,0.163,0.28,0.5386,0.8263,0.9676,0.2511,0.9384,0.984

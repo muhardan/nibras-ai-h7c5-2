@@ -1,0 +1,114 @@
+{
+  "modality": "Dokumen",
+  "member": "A3 - Muhammad Ramadhan (09020624051)",
+  "paper_ref": "Boubekki et al. (2021), Machine Learning (s10994-021-06015-5)",
+  "selected_balanced_repeat_method": "AE-CMp (R10K, Table 13 exact hyper-parameters + internal L_sp selection & anti-collapse guard)",
+  "modified_method": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss + Max Cosine Silhouette) + FAISS IndexFlatIP (Banerjee et al., JMLR 2005; Johnson et al., IEEE TBD 2021)",
+  "generated_at": "2026-12-06 07:15:30",
+  "paper_targets": {
+    "R10K_AE_CMp": {
+      "ARI": 0.641,
+      "NMI": 0.6,
+      "ACC": 0.763
+    },
+    "20News_AE_CMr": {
+      "ARI": 0.315,
+      "NMI": 0.453,
+      "ACC": 0.433
+    }
+  },
+  "section1_repeat_r10k": {
+    "selected_by_Lsp": {
+      "ARI": 0.5615,
+      "NMI": 0.5993,
+      "ACC": 0.7605,
+      "n_active_clusters": 4,
+      "silhouette": 0.1043,
+      "davies_bouldin": 2.992,
+      "calinski_harabasz": 828.91,
+      "L_sp": 426.55,
+      "AE_KM_ref": {
+        "ARI": 0.5123,
+        "NMI": 0.5465,
+        "ACC": 0.721,
+        "n_active_clusters": 4,
+        "silhouette": 0.0624,
+        "davies_bouldin": 3.4074,
+        "calinski_harabasz": 637.38
+      }
+    },
+    "mean_across_runs": {
+      "ARI": 0.485,
+      "NMI": 0.5576,
+      "ACC": 0.7133
+    },
+    "std_across_runs": {
+      "ARI": 0.1227,
+      "NMI": 0.0632,
+      "ACC": 0.0905
+    }
+  },
+  "section1_repeat_20news": {
+    "ARI": 0.1986,
+    "NMI": 0.3282,
+    "ACC": 0.3615,
+    "n_active_clusters": 20,
+    "silhouette": 0.0202,
+    "davies_bouldin": 4.0945,
+    "calinski_harabasz": 193.41,
+    "L_sp": 11.93,
+    "AE_KM_ref": {
+      "ARI": 0.014,
+      "NMI": 0.0413,
+      "ACC": 0.1096,
+      "n_active_clusters": 20,
+      "silhouette": 0.0136,
+      "davies_bouldin": 4.3941,
+      "calinski_harabasz": 132.69
+    }
+  },
+  "section2_modifikasi_r10k": {
+    "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
+    "n_docs": 10000,
+    "k": 4,
+    "cosine_silhouette": 0.9635,
+    "ARI": 0.3155,
+    "NMI": 0.3186,
+    "ACC": 0.6276,
+    "n_active_clusters": 4,
+    "silhouette": 0.8139,
+    "davies_bouldin": 0.2755,
+    "calinski_harabasz": 64908.3,
+    "faiss_precision_at_5": 0.9164,
+    "faiss_hit_rate_at_5": 0.98
+  },
+  "section2_modifikasi_amazon_catalog": {
+    "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
+    "n_docs": 8955,
+    "k": 7,
+    "cosine_silhouette": 0.9676,
+    "ARI": 0.163,
+    "NMI": 0.28,
+    "ACC": 0.5386,
+    "n_active_clusters": 7,
+    "silhouette": 0.8263,
+    "davies_bouldin": 0.2511,
+    "calinski_harabasz": 36431.3,
+    "faiss_precision_at_5": 0.9384,
+    "faiss_hit_rate_at_5": 0.984,
+    "categories": [
+      "Toys & Games",
+      "Home & Kitchen",
+      "Clothing, Shoes & Jewelry",
+      "Sports & Outdoors",
+      "Baby Products",
+      "Arts, Crafts & Sewing",
+      "Office Products"
+    ]
+  },
+  "nibras_rag_index": {
+    "n_docs": 251,
+    "faiss_ntotal": 251,
+    "dim": 64
+  }
+}

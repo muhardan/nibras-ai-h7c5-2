@@ -1,0 +1,7 @@
+Domain,Stage,Method,Accuracy,W_Precision,W_Recall,W_F1,Macro_F1,Holdout_Test_LogLoss
+Electronics,Paper Target (Rintyarna et al. 2019),SLF+DSF + Random Tree (None),,0.757,0.762,0.76,,
+Electronics,Section 1 Repeat,SLF+DSF + Random Tree (None),0.663,0.6954,0.663,0.6784,0.3576,
+Electronics,Section 2 Modifikasi,"Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF",0.8414,0.8283,0.8414,0.7921,0.4633,0.4557
+Automobile,Paper Target (Rintyarna et al. 2019),SLF+DSF + Random Tree (PCA),,0.825,0.839,0.831,,
+Automobile,Section 1 Repeat,SLF+DSF + Random Tree (PCA),0.753,0.7788,0.753,0.7655,0.3481,
+Automobile,Section 2 Modifikasi,"Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.60, balanced)",0.8718,0.8385,0.8718,0.8499,0.4771,0.3676

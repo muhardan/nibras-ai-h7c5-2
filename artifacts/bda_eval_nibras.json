@@ -1,0 +1,17 @@
+{
+  "evaluated_at": "2026-12-06 19:12:55",
+  "n_catalog_products": 251,
+  "n_with_real_photo": 251,
+  "n_top_pick": 76,
+  "n_standar": 175,
+  "protocol": "PySpark 1x Unified Load + 3-Modality INNER JOIN + LOO Multimodal Retrieval + Native Price K-Means++",
+  "native_price_silhouette": 0.7412,
+  "native_price_dbi": 0.4391,
+  "native_price_chi": 449.24,
+  "precision_at_1": 0.8805,
+  "precision_at_5": 0.8454,
+  "hit_rate_at_5": 0.996,
+  "map_at_5": 0.9139,
+  "mean_similar_cosine": 0.626,
+  "mean_sarimbit_harmony": 0.9695
+}

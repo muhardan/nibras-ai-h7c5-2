@@ -1,0 +1,50 @@
+{
+  "modality": "Gambar",
+  "member": "A3 - Muhammad Ramadhan (09020624051)",
+  "paper_ref": "Kolisnik et al. (2021), Expert Systems With Applications 182:115195",
+  "selected_balanced_repeat_method": "Condition-CNN (VGG-16 B1-B2 Shared + B3-B4 Cloned + CPWM L2, 20 Epoch)",
+  "modified_method": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM, Tan & Le ICML 2019; Lin et al. ICLR 2014)",
+  "generated_at": "2026-12-06 06:03:23",
+  "paper_targets": {
+    "L1": 0.997559,
+    "L2": 0.980664,
+    "L3": 0.910449,
+    "params": 583560587
+  },
+  "section1_repeat": {
+    "model": "Repeat Condition-CNN (VGG-16 ImageNet B1-B2 Shared + B3-B4 Cloned + CPWM L2)",
+    "total_params": 77863051,
+    "trainable_params": 77848715,
+    "train_time_sec": 1095.39,
+    "L1_master_accuracy": 0.9973,
+    "L2_sub_accuracy": 0.9792,
+    "L3_article_accuracy": 0.9064,
+    "L3_macro_f1": 0.8682,
+    "L3_weighted_f1": 0.905
+  },
+  "section2_modifikasi": {
+    "model": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM 3-Level)",
+    "total_params": 4841454,
+    "trainable_params": 4631079,
+    "param_reduction_vs_paper_pct": 99.17,
+    "train_time_sec": 281.98,
+    "L1_master_accuracy": 0.9987,
+    "L2_sub_accuracy": 0.9823,
+    "L3_article_accuracy": 0.9129,
+    "L3_macro_precision": 0.8849,
+    "L3_macro_recall": 0.875,
+    "L3_macro_f1": 0.8759,
+    "L3_weighted_f1": 0.911
+  },
+  "nibras_visual_summary": {
+    "n_catalog": 251,
+    "matched_photos": 251,
+    "matched_web_photos": 251,
+    "zero_vectors": 0,
+    "l1_dist": {
+      "Apparel": 239,
+      "Accessories": 12
+    },
+    "refreshed_without_retrain_sec": 19.83
+  }
+}

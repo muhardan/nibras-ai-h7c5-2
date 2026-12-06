@@ -1,0 +1,158 @@
+{
+  "modality": "Teks",
+  "member": "A3 - Muhammad Ramadhan (09020624051)",
+  "paper_ref": "Rintyarna et al. (2019), Journal of Big Data 6:84",
+  "selected_balanced_repeat_method": "SLF+DSF (25 Fitur) + Random Tree (10-Fold Stratified CV)",
+  "modified_method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF (Wang & Manning, ACL 2012; Cortes & Vapnik, 1995)",
+  "generated_at": "2026-12-06 05:09:31",
+  "paper_targets": {
+    "electronics": {
+      "Setting": "SLF+DSF + Random Tree (None)",
+      "Precision": 0.757,
+      "Recall": 0.762,
+      "F_measure": 0.76
+    },
+    "automobile": {
+      "Setting": "SLF+DSF + Random Tree (PCA)",
+      "Precision": 0.825,
+      "Recall": 0.839,
+      "F_measure": 0.831
+    }
+  },
+  "section1_repeat": {
+    "electronics": {
+      "Domain": "Electronics",
+      "Method": "SLF+DSF + Random Tree (None)",
+      "n_samples": 5000,
+      "natural_class_pct": {
+        "2": 81.08,
+        "0": 11.13,
+        "1": 7.79
+      },
+      "Accuracy": 0.663,
+      "W_Precision": 0.6954,
+      "W_Recall": 0.663,
+      "W_F1": 0.6784,
+      "Macro_F1": 0.3576,
+      "Engine": "Python DecisionTree(entropy, log2)",
+      "Elapsed_sec": 256.29
+    },
+    "automobile": {
+      "Domain": "Automobile",
+      "Method": "SLF+DSF + Random Tree (PCA)",
+      "n_samples": 5000,
+      "natural_class_pct": {
+        "2": 87.4,
+        "1": 6.99,
+        "0": 5.6
+      },
+      "Accuracy": 0.753,
+      "W_Precision": 0.7788,
+      "W_Recall": 0.753,
+      "W_F1": 0.7655,
+      "Macro_F1": 0.3481,
+      "Engine": "Python DecisionTree(entropy, log2)",
+      "Elapsed_sec": 183.64
+    }
+  },
+  "section2_modifikasi": {
+    "electronics": {
+      "Domain": "Electronics",
+      "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF",
+      "Accuracy": 0.8414,
+      "W_Precision": 0.8283,
+      "W_Recall": 0.8414,
+      "W_F1": 0.7921,
+      "Macro_F1": 0.4633,
+      "Holdout_Train_LogLoss": 0.0382,
+      "Holdout_Test_LogLoss": 0.4557,
+      "Confusion_Matrix_CV10": [
+        [
+          176,
+          1,
+          380
+        ],
+        [
+          18,
+          5,
+          366
+        ],
+        [
+          27,
+          1,
+          4026
+        ]
+      ],
+      "Elapsed_sec": 255.52
+    },
+    "automobile": {
+      "Domain": "Automobile",
+      "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.60, balanced)",
+      "Accuracy": 0.8718,
+      "W_Precision": 0.8385,
+      "W_Recall": 0.8718,
+      "W_F1": 0.8499,
+      "Macro_F1": 0.4771,
+      "Holdout_Train_LogLoss": 0.143,
+      "Holdout_Test_LogLoss": 0.3676,
+      "Confusion_Matrix_CV10": [
+        [
+          57,
+          41,
+          182
+        ],
+        [
+          33,
+          57,
+          260
+        ],
+        [
+          33,
+          92,
+          4245
+        ]
+      ],
+      "Elapsed_sec": 87.51
+    }
+  },
+  "nibras_inference_summary": {
+    "n_products": 251,
+    "mean_pos_prob": 0.8966,
+    "dist": {
+      "Positif": 250,
+      "Netral": 1
+    }
+  },
+  "summary_table": [
+    {
+      "Domain": "Electronics",
+      "Paper_Target_W_F1": 0.76,
+      "Sec1_Repeat_W_Precision": 0.6954,
+      "Sec1_Repeat_W_Recall": 0.663,
+      "Sec1_Repeat_W_F1": 0.6784,
+      "Selisih_Repeat_vs_Paper": -0.0816,
+      "Sec2_Modif_W_Precision": 0.8283,
+      "Sec2_Modif_W_Recall": 0.8414,
+      "Sec1_Repeat_Macro_F1": 0.3576,
+      "Sec2_Modif_W_F1": 0.7921,
+      "Sec2_Modif_Macro_F1": 0.4633,
+      "Peningkatan_W_F1_vs_Repeat": 0.1137,
+      "Peningkatan_Macro_F1_vs_Repeat": 0.1057
+    },
+    {
+      "Domain": "Automobile",
+      "Paper_Target_W_F1": 0.831,
+      "Sec1_Repeat_W_Precision": 0.7788,
+      "Sec1_Repeat_W_Recall": 0.753,
+      "Sec1_Repeat_W_F1": 0.7655,
+      "Selisih_Repeat_vs_Paper": -0.0655,
+      "Sec2_Modif_W_Precision": 0.8385,
+      "Sec2_Modif_W_Recall": 0.8718,
+      "Sec1_Repeat_Macro_F1": 0.3481,
+      "Sec2_Modif_W_F1": 0.8499,
+      "Sec2_Modif_Macro_F1": 0.4771,
+      "Peningkatan_W_F1_vs_Repeat": 0.0844,
+      "Peningkatan_Macro_F1_vs_Repeat": 0.129
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Panduan Deploy Streamlit Community Cloud Private App (Anti-OOM < 1 GB RAM)
+
+Aplikasi web ini merupakan antarmuka produksi **Kelompok 2 Kelas H7C.5 (`H7C.5-2`)** untuk topik *"Pemahaman Produk dan Pelanggan untuk Pencarian, RAG & Rekomendasi E-Commerce (Studi Kasus: Nibras House Surabaya)"*.
+
+## 1. Fitur Keamanan Lapis Ganda (Double Access Control)
+1. **Lapis 1 - Streamlit Community Cloud Private App**: repositori GitHub di-set **Private**, lalu visibilitas aplikasi di `share.streamlit.io` di-set **Private** sehingga hanya akun dosen pengampu dan 5 anggota kelompok yang dapat membuka URL.
+2. **Lapis 2 - In-App Authentication (`app.py`)**: gerbang login `APP_USERNAME` dan `APP_PASSWORD` dibaca dari `st.secrets` menggunakan `hmac.compare_digest` (fail-closed tanpa kredensial *hardcode*).
+
+## 2. Arsitektur Anti-OOM (< 1 GB RAM) & Offline FAISS RAG
+- `tensorflow` tidak diimpor saat startup modul (`server_engine.py`).
+- Startup hanya memuat katalog 251 produk Nibras, 71 foto gerai lokal terkompresi, JSON evaluasi, dan lookup HSV lalu menjalankan `gc.collect()` (< 250 MB RSS).
+- Indeks FAISS IndexFlatIP, model `SVM RBF`, `Spherical AE-CM W_enc`, `Native Price K-Means++`, dan `Condition-CNN .keras` dimuat secara **lazy** per tab.
+- Asisten Belanja Tab 3 berjalan 100% offline berbasis **FAISS IndexFlatIP + Synthesized Ranking** tanpa ketergantungan API eksternal.
+- Tab 5 memisahkan secara eksplisit **Juara Benchmark Jurnal per Modalitas** (`A4 Gambar 92,13%`, `A5 Numerik 98,85%`, `A3 Teks 84,99%`, `A3 Dokumen P@5 93,84%`) dan **Engine Produksi Katalog Nibras (Tab 1-4)**.
+
+## 3. Langkah Deploy ke GitHub Private & Streamlit Community Cloud
+1. Pastikan kode ter-push ke repositori GitHub Private `muhardan/nibras-ai-h7c5-2` (branch `main`, berkas utama `app.py`).
+2. Buka `share.streamlit.io` -> **Create app**:
+   - Repository: `muhardan/nibras-ai-h7c5-2`
+   - Branch: `main`
+   - Main file path: `app.py`
+   - Buka **Advanced settings** -> isi **Secrets**:
+     ```toml
+     APP_USERNAME = "kelompok_h7c5_2"
+     APP_PASSWORD = "<buat-password-kuat-anda>"
+     ```
+3. Klik **Deploy**, verifikasi 5 tab interaktif, lalu ubah **Settings -> Sharing -> Make private** dan undang email dosen pengampu serta seluruh anggota kelompok.

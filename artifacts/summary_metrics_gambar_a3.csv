@@ -1,0 +1,4 @@
+Stage,Model,L1_Accuracy,L2_Accuracy,L3_Accuracy,L3_Weighted_F1,L3_Macro_F1,Total_Params,Param_Reduction_Pct,Train_Time_Sec,Nibras_Matched_Photos
+Paper Target (Kolisnik et al. 2021 Table 4),Condition-CNN (VGG-16 Dense 4096),0.997559,0.980664,0.910449,,,583560587,0.0,,
+Section 1 Repeat,Repeat Condition-CNN (VGG-16 ImageNet B1-B2 Shared + B3-B4 Cloned + CPWM L2),0.9973,0.9792,0.9064,0.905,0.8682,77863051,86.66,1095.39,
+Section 2 Modifikasi,Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM 3-Level),0.9987,0.9823,0.9129,0.911,0.8759,4841454,99.17,281.98,251.0
