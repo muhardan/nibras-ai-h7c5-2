@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+import colorsys
 import gc
 import json
 import os
@@ -98,13 +99,13 @@ class NibrasRecommendationServer:
         self.artifact_dir = self.artifact_dirs[0] if self.artifact_dirs else self.here
 
         self.models_status = {
-            "condition_cnn_file": bool(self._find_artifact("model_id10_condition_cnn_modified.keras")),
+            "condition_cnn_file": bool(self._find_artifact("model_id10_condition_cnn_modified.onnx")),
             "condition_cnn_loaded": False,
             "svm_rbf": bool(self._find_artifact("model_id11_svm_rbf.pkl")),
             "doc_aecm": bool(self._find_artifact("model_id12_doc_tfidf_faiss.pkl")),
             "nibras_price_kmeans": bool(self._find_artifact("nibras_price_kmeans.pkl")),
             "faiss_rag": False,
-            "tf_available": None,
+            "onnx_available": None,
         }
 
         self._svm_bundle = None
@@ -112,8 +113,8 @@ class NibrasRecommendationServer:
         self._doc_aecm_bundle = None
         self._cond_hierarchy = None
         self._vgg_classes = ["Accessories", "Apparel", "Footwear", "Personal Care"]
-        self._cond_cnn_model = None
-        self._cond_cnn_dual_model = None
+        self._cond_cnn_session = None
+        self._cond_cnn_input_name = "image"
         self._vis_embeddings = None
         self._amazon_cluster_counts = None
 
@@ -144,6 +145,7 @@ class NibrasRecommendationServer:
         self.catalog_df = self._load_catalog()
         self.catalog_color_names = {}
         self.catalog_color_vecs = {}
+        self.catalog_hsv_raw = {}
         self._load_precomputed_hsv()
         gc.collect()
 
@@ -367,8 +369,20 @@ class NibrasRecommendationServer:
         df["Segmen_Harga_AE_Live"] = df.apply(
             lambda r: self.predict_price_segment_ae(r["price_idr"], r.get("category"))["label"], axis=1
         )
+        df["Garment_Type"] = [self._infer_garment_type(n, c) for n, c in zip(df["product_name"], df["category"])]
         df["Resolved_Image"] = df.apply(self._find_best_image_for_row, axis=1)
         return df.reset_index(drop=True)
+
+    @staticmethod
+    def _infer_garment_type(product_name, category):
+        n = str(product_name or "").lower()
+        if "koko" in n or "kemeja" in n:
+            return "koko"
+        if any(k in n for k in ("gamis", "tunik", "dress", "blouse", "abaya")):
+            return "gamis"
+        if any(k in n for k in ("vest", "rompi", "jaket")):
+            return "outer"
+        return "koko" if re.search(r"cowo|cowok", str(category or "").lower()) else "gamis"
 
     def _find_best_image_for_row(self, row):
         npid = self._norm_key(row.get("product_id", ""))
@@ -393,8 +407,11 @@ class NibrasRecommendationServer:
     @staticmethod
     def _hsv_vec_to_color_name(vec):
         h, s, v = float(vec[0]), float(vec[1]), float(vec[2])
-        if s < 0.14:
-            if v > 0.82:
+        # Keep chromatic navy/maroon/emerald distinct from black when saturation is clear
+        if v < 0.06 or (v < 0.18 and s < 0.25):
+            return "Hitam / Gelap"
+        if s < 0.12:
+            if v > 0.80:
                 return "Putih / Broken White"
             if v > 0.35:
                 return "Abu-abu Netral"
@@ -423,6 +440,7 @@ class NibrasRecommendationServer:
                     pid = row["product_id"]
                     v = np.asarray(hsv[idx], dtype=np.float32)
                     nrm = float(np.linalg.norm(v))
+                    self.catalog_hsv_raw[pid] = v
                     self.catalog_color_vecs[pid] = (v / nrm) if nrm > 1e-8 else v
                     self.catalog_color_names[pid] = self._hsv_vec_to_color_name(v)
         except Exception:
@@ -431,14 +449,47 @@ class NibrasRecommendationServer:
     @staticmethod
     def extract_foreground_color_features(pil_img):
         img = ImageOps.exif_transpose(pil_img).convert("RGB")
-        w, h = img.size
-        crop = img.crop((int(w * 0.18), int(h * 0.18), int(w * 0.82), int(h * 0.88))).resize((64, 64))
-        hsv_img = np.asarray(crop.convert("HSV"), dtype=np.float32) / 255.0
-        med_hsv = np.median(hsv_img.reshape(-1, 3), axis=0).astype(np.float32)
-        nrm = float(np.linalg.norm(med_hsv))
-        vec = (med_hsv / nrm) if nrm > 1e-8 else med_hsv
-        cname = NibrasRecommendationServer._hsv_vec_to_color_name(med_hsv)
-        return vec, cname, cname.lower().split("/")
+        img.thumbnail((160, 160))
+        a = np.asarray(img, dtype=np.float32)
+        h, w, _ = a.shape
+        ring = np.zeros((h, w), dtype=bool)
+        b = max(3, int(0.10 * min(h, w)))
+        ring[:b], ring[-b:], ring[:, :b], ring[:, -b:] = True, True, True, True
+        q = (a // 20).astype(np.int32)
+        key = q[..., 0] * 256 + q[..., 1] * 16 + q[..., 2]
+        ks, cs = np.unique(key[ring], return_counts=True)
+        pal = [np.median(a[ring & (key == k)], axis=0) for k, c in zip(ks, cs) if c / ring.sum() >= 0.08]
+
+        # Focus on center chest/torso region to avoid head/skin and side background bleed
+        y0, y1, x0, x1 = int(h * 0.36), int(h * 0.72), int(w * 0.36), int(w * 0.64)
+        reg = a[y0:y1, x0:x1].reshape(-1, 3)
+        keep = np.ones(len(reg), dtype=bool)
+        for pc in pal:
+            keep &= np.linalg.norm(reg - pc, axis=1) > 55.0
+        r, g, bb = reg[:, 0], reg[:, 1], reg[:, 2]
+        cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * bb
+        cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * bb
+        keep &= ~((cr > 133.0) & (cr < 175.0) & (cb > 77.0) & (cb < 128.0))
+        if keep.sum() < 0.08 * len(reg):
+            keep = np.ones(len(reg), dtype=bool)
+        px = reg[keep]
+        qk = (px // 24).astype(np.int32)
+        kk = qk[:, 0] * 144 + qk[:, 1] * 12 + qk[:, 2]
+        u, c = np.unique(kk, return_counts=True)
+        sel = px[kk == u[np.argmax(c)]]
+        rgb = np.median(sel, axis=0) / 255.0
+        hh, ss, vv = colorsys.rgb_to_hsv(float(rgb[0]), float(rgb[1]), float(rgb[2]))
+        raw_hsv = np.array([hh, ss, vv], dtype=np.float32)
+        cname = NibrasRecommendationServer._hsv_vec_to_color_name(raw_hsv)
+        return raw_hsv, cname, cname.lower().split("/")
+
+    @staticmethod
+    def _hsv_similarity(q_hsv, cat_hsv):
+        dh = abs(float(q_hsv[0]) - float(cat_hsv[0]))
+        dh = min(dh, 1.0 - dh)
+        ds = abs(float(q_hsv[1]) - float(cat_hsv[1]))
+        dv = abs(float(q_hsv[2]) - float(cat_hsv[2]))
+        return float(np.clip(1.0 - (1.4 * dh + 0.45 * ds + 0.25 * dv), 0.0, 1.0))
 
     # ------------------------------------------------------------------
     # LAZY LOADERS PER TAB + gc.collect()
@@ -490,88 +541,40 @@ class NibrasRecommendationServer:
         return self._cond_hierarchy
 
     def _lazy_load_condition_cnn(self):
-        if self._cond_cnn_model is not None:
-            return self._cond_cnn_model
-        ram_now = get_runtime_ram_mb()
-        if ram_now is not None and ram_now > 620.0:
-            self.models_status["tf_available"] = False
-            return None
-        cond_path = self._find_artifact("model_id10_condition_cnn_modified.keras")
-        if not cond_path:
+        if self._cond_cnn_session is not None:
+            return self._cond_cnn_session
+        onnx_path = self._find_artifact("model_id10_condition_cnn_modified.onnx")
+        if not onnx_path:
+            self.models_status["onnx_available"] = False
             return None
         try:
-            import tensorflow as tf
+            import onnxruntime as ort
 
-            self.models_status["tf_available"] = True
-
-            class CPWMLayer(tf.keras.layers.Layer):
-                def __init__(self, n_parent, n_child, norm_mode="softmax", **kwargs):
-                    super().__init__(**kwargs)
-                    self.n_parent = int(n_parent)
-                    self.n_child = int(n_child)
-                    self.norm_mode = str(norm_mode)
-
-                def build(self, input_shape):
-                    self.raw_cpwm = self.add_weight(
-                        name="raw_cpwm", shape=(self.n_parent, self.n_child),
-                        initializer="zeros", trainable=True, dtype=tf.float32,
-                    )
-
-                def call(self, inputs):
-                    parent_dist, child_logits = inputs
-                    if self.norm_mode == "l2":
-                        cpwm_prob = tf.math.l2_normalize(tf.nn.softplus(self.raw_cpwm), axis=-1)
-                    else:
-                        cpwm_prob = tf.nn.softmax(self.raw_cpwm, axis=-1)
-                    p_hat = tf.matmul(tf.cast(parent_dist, tf.float32), cpwm_prob)
-                    return tf.nn.softmax(tf.cast(child_logits, tf.float32) + p_hat, axis=-1)
-
-                def get_config(self):
-                    cfg = super().get_config()
-                    cfg.update({"n_parent": self.n_parent, "n_child": self.n_child, "norm_mode": self.norm_mode})
-                    return cfg
-
-            self._cond_cnn_model = tf.keras.models.load_model(
-                cond_path,
-                custom_objects={"CPWMLayer": CPWMLayer, "A3ConditionCNN>CPWMLayer": CPWMLayer},
-                compile=False,
-            )
-            layer_names = {ly.name for ly in self._cond_cnn_model.layers}
-            if "shared_gap_1280" in layer_names:
-                gap_out = self._cond_cnn_model.get_layer("shared_gap_1280").output
-                emb_src = "shared_gap_1280"
-            elif "vis_shared_map" in layer_names:
-                gap_out = tf.keras.layers.GlobalAveragePooling2D()(self._cond_cnn_model.get_layer("vis_shared_map").output)
-                emb_src = "vis_shared_map+GAP"
-            elif "m1_sep" in layer_names:
-                gap_out = tf.keras.layers.GlobalAveragePooling2D()(self._cond_cnn_model.get_layer("m1_sep").input)
-                emb_src = "efficientnetb0(m1_sep.input)+GAP"
-            elif "efficientnetb0" in layer_names:
-                bb_ly = self._cond_cnn_model.get_layer("efficientnetb0")
-                map_out = bb_ly.get_output_at(-1) if hasattr(bb_ly, "get_output_at") else bb_ly(self._cond_cnn_model.input)
-                gap_out = tf.keras.layers.GlobalAveragePooling2D()(map_out)
-                emb_src = "efficientnetb0+GAP"
-            elif "m3_gap" in layer_names:
-                gap_out = self._cond_cnn_model.get_layer("m3_gap").output
-                emb_src = "m3_gap"
-            else:
-                gap_out = self._cond_cnn_model.outputs[2]
-                emb_src = "outputs[2]"
-
-            self._cond_cnn_dual_model = tf.keras.Model(
-                self._cond_cnn_model.input,
-                [self._cond_cnn_model.outputs[0], self._cond_cnn_model.outputs[1], self._cond_cnn_model.outputs[2], gap_out],
-            )
+            sess = ort.InferenceSession(onnx_path, providers=["CPUExecutionProvider"])
+            self._cond_cnn_session = sess
+            self._cond_cnn_input_name = sess.get_inputs()[0].name
+            self.models_status["onnx_available"] = True
             self.models_status["condition_cnn_loaded"] = True
-            self.models_status["condition_cnn_emb_layer"] = emb_src
+            self.models_status["condition_cnn_emb_layer"] = "ONNX CPUExecutionProvider (1280-D)"
             self.models_status["condition_cnn_error"] = None
             gc.collect()
-            return self._cond_cnn_model
+            return self._cond_cnn_session
         except Exception as exc:
-            self.models_status["tf_available"] = False
+            self.models_status["onnx_available"] = False
             self.models_status["condition_cnn_error"] = f"{type(exc).__name__}: {exc}"
-            self._cond_cnn_model = None
+            self._cond_cnn_session = None
             return None
+
+    def _infer_condition_cnn_onnx(self, pil_img):
+        sess = self._lazy_load_condition_cnn()
+        if sess is None:
+            return None
+        img_r = ImageOps.exif_transpose(pil_img).convert("RGB").resize((224, 224))
+        arr = np.expand_dims(np.asarray(img_r, dtype=np.float32), axis=0)
+        p1, p2, p3, gvec = sess.run(None, {self._cond_cnn_input_name: arr})
+        v = np.asarray(gvec[0], dtype=np.float32).flatten()
+        nrm = float(np.linalg.norm(v))
+        return p1[0], p2[0], p3[0], ((v / nrm) if nrm > 1e-8 else v)
 
     def _ensure_rag_index(self):
         if self.rag_embeddings is not None:
@@ -623,7 +626,7 @@ class NibrasRecommendationServer:
         gc.collect()
 
     # ------------------------------------------------------------------
-    # TAB 1: LIVE IMAGE 3-LEVEL & VISUAL SEARCH
+    # TAB 1: LIVE IMAGE 3-LEVEL & VISUAL SEARCH (ONNX + DYNAMIC THRESHOLD)
     # ------------------------------------------------------------------
     def match_image_and_text(
         self,
@@ -632,10 +635,7 @@ class NibrasRecommendationServer:
         category_filter="Semua",
         max_price=0,
         top_k=6,
-        w_visual=0.55,
-        w_text=0.30,
-        w_quality=0.15,
-        use_deep_cnn=False,
+        use_deep_cnn=True,
     ):
         df = self.catalog_df.copy()
         if category_filter and category_filter != "Semua":
@@ -647,62 +647,120 @@ class NibrasRecommendationServer:
             return df, pd.DataFrame(), {
                 "detected_color": "-", "l1_pred": "-", "l2_pred": "-", "l3_pred": "-",
                 "cnn_conf": 0.0, "visual_engine": "-", "svm_sentiment_score": 0.0, "svm_engine": "-",
+                "detected_garment_type": "Tidak Ada Filter Cocok", "empty_reason": "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.",
             }
 
-        q_cvec, q_cname, q_ckws = (None, "Netral", [])
+        q_cvec, q_cname = (None, "Netral")
         l1_pred, l2_pred, l3_pred, cnn_conf = "Apparel", "Topwear", "Kurtas", 0.0
-        visual_engine = "Foreground HSV + Condition-CNN Visual Embedding Cosine"
+        p2_max = 0.0
+        visual_engine = "HSV + Embedding Visual"
         q_vis_vec = None
 
         if uploaded_pil_image is not None:
-            q_cvec, q_cname, q_ckws = self.extract_foreground_color_features(uploaded_pil_image)
+            q_cvec, q_cname, _ = self.extract_foreground_color_features(uploaded_pil_image)
             if use_deep_cnn:
-                model = self._lazy_load_condition_cnn()
-                if model is not None and self._cond_cnn_dual_model is not None:
-                    try:
-                        img_r = ImageOps.exif_transpose(uploaded_pil_image).convert("RGB").resize((224, 224))
-                        arr = np.expand_dims(np.asarray(img_r, dtype=np.float32), axis=0)
-                        p1, p2, p3, gvec = self._cond_cnn_dual_model.predict(arr, verbose=0)
-                        meta = self._get_hierarchy_meta()
-                        c1 = meta.get("l1_classes", self._vgg_classes)
-                        c2 = meta.get("l2_classes", [])
-                        c3 = meta.get("l3_classes", [])
-                        i1, i2, i3 = int(np.argmax(p1[0])), int(np.argmax(p2[0])), int(np.argmax(p3[0]))
-                        l1_pred = c1[i1] if i1 < len(c1) else "Apparel"
-                        l2_pred = c2[i2] if i2 < len(c2) else "Topwear"
-                        l3_pred = c3[i3] if i3 < len(c3) else "Kurtas"
-                        cnn_conf = round(float(p3[0][i3]), 4)
-                        v = np.asarray(gvec, dtype=np.float32).flatten()
-                        nrm = float(np.linalg.norm(v))
-                        q_vis_vec = (v / nrm) if nrm > 1e-8 else v
-                        visual_engine = "Modified Condition-CNN (.keras Live Inference)"
-                    except Exception:
-                        q_vis_vec = None
+                res_full = self._infer_condition_cnn_onnx(uploaded_pil_image)
+                if res_full is not None:
+                    p1, p2, p3, gf = res_full
+                    img_t = ImageOps.exif_transpose(uploaded_pil_image).convert("RGB")
+                    iw, ih = img_t.size
+                    torso_img = img_t.crop((int(iw * 0.15), int(ih * 0.20), int(iw * 0.85), int(ih * 0.88)))
+                    res_torso = self._infer_condition_cnn_onnx(torso_img)
+                    if res_torso is not None:
+                        gm = gf + res_torso[3]
+                        gn = float(np.linalg.norm(gm))
+                        q_vis_vec = (gm / gn) if gn > 1e-8 else gf
+                    else:
+                        q_vis_vec = gf
+
+                    meta = self._get_hierarchy_meta()
+                    c1 = meta.get("l1_classes", self._vgg_classes)
+                    c2 = meta.get("l2_classes", [])
+                    c3 = meta.get("l3_classes", [])
+                    i1, i2, i3 = int(np.argmax(p1)), int(np.argmax(p2)), int(np.argmax(p3))
+                    l1_pred = c1[i1] if i1 < len(c1) else "Apparel"
+                    l2_pred = c2[i2] if i2 < len(c2) else "Topwear"
+                    l3_pred = c3[i3] if i3 < len(c3) else "Kurtas"
+                    p2_max = float(p2[i2]) if i2 < len(p2) else 0.0
+                    cnn_conf = round(float(p3[i3]), 4)
+                    visual_engine = "Condition-CNN ONNX Runtime (1280-D + HSV)"
 
         vis_embs = self._get_vis_embeddings()
-        vis_scores = []
+        raw_cos_scores = {}
         hsv_sims = {}
+        vis_scores = []
         for idx in df.index:
             pid = df.at[idx, "product_id"]
+            if q_cvec is not None and pid in self.catalog_hsv_raw:
+                c_sim = self._hsv_similarity(q_cvec, self.catalog_hsv_raw[pid])
+            else:
+                c_sim = 0.5
+            hsv_sims[idx] = c_sim
+
             if q_vis_vec is not None and vis_embs is not None and idx < len(vis_embs) and len(q_vis_vec) == vis_embs.shape[1]:
-                s_v = float(np.clip(np.dot(q_vis_vec, vis_embs[idx]), 0.0, 1.0))
-            elif q_cvec is not None and pid in self.catalog_color_vecs:
-                s_v = float(np.clip(np.dot(q_cvec, self.catalog_color_vecs[pid]), 0.0, 1.0))
-                hsv_sims[idx] = s_v
+                cos_v = float(np.clip(np.dot(q_vis_vec, vis_embs[idx]), 0.0, 1.0))
+                raw_cos_scores[idx] = cos_v
+                s_v = 0.78 * cos_v + 0.22 * c_sim
+            elif q_cvec is not None:
+                s_v = c_sim
             else:
                 s_v = 0.5
             vis_scores.append(s_v)
 
-        if uploaded_pil_image is not None and q_vis_vec is None and len(hsv_sims) > 0:
-            best_i = max(hsv_sims, key=hsv_sims.get)
-            l1_pred = str(df.at[best_i, "Pred_Visual_L1"] or "Apparel")
-            l2_pred = str(df.at[best_i, "Pred_Visual_L2"] or "Topwear")
-            l3_pred = str(df.at[best_i, "Pred_Visual_L3"] or "Kurtas")
-            cnn_conf = round(float(hsv_sims[best_i]), 4)
+        df["Match_Visual"] = np.round(vis_scores, 4)
 
-        q_text = f"{user_text or ''} {' '.join(q_ckws)}".strip().lower()
+        # Fashion / garment gate + automatic garment type alignment
+        detected_garment_type = "Pencarian Teks"
+        empty_reason = ""
+        if uploaded_pil_image is not None:
+            max_cos = max(raw_cos_scores.values()) if raw_cos_scores else 0.0
+            valid_l2 = {"Topwear", "Dress", "Loungewear and Nightwear", "Saree"}
+            is_fashion = (q_vis_vec is None) or (
+                l1_pred == "Apparel" and ((l2_pred in valid_l2 and p2_max >= 0.45) or max_cos >= 0.65)
+            )
+            if not is_fashion:
+                gc.collect()
+                return df.iloc[0:0].copy(), pd.DataFrame(), {
+                    "detected_color": q_cname,
+                    "l1_pred": l1_pred,
+                    "l2_pred": l2_pred,
+                    "l3_pred": l3_pred,
+                    "cnn_conf": cnn_conf,
+                    "visual_engine": visual_engine,
+                    "svm_sentiment_score": 0.0,
+                    "svm_engine": "-",
+                    "detected_garment_type": "Bukan Busana Nibras",
+                    "empty_reason": "Foto yang diunggah tidak terdeteksi sebagai busana yang sesuai dengan koleksi Nibras House. Coba foto busana lebih dekat dengan latar belakang polos.",
+                }
+
+            # Weighted kNN over top visual matches to keep koko vs gamis aligned
+            if raw_cos_scores:
+                top_idx = sorted(raw_cos_scores, key=raw_cos_scores.get, reverse=True)[:5]
+                votes = {}
+                for tidx in top_idx:
+                    gt = df.at[tidx, "Garment_Type"]
+                    votes[gt] = votes.get(gt, 0.0) + max(raw_cos_scores[tidx], 0.0) ** 4
+                tot_v = sum(votes.values()) or 1.0
+                best_gt = max(votes, key=votes.get)
+                gt_share = votes[best_gt] / tot_v
+            else:
+                best_gt, gt_share = "gamis", 0.0
+
+            if category_filter == "Semua":
+                if (l3_pred == "Shirts" and cnn_conf >= 0.45) or (best_gt == "koko" and gt_share >= 0.55):
+                    detected_garment_type = "Koko / Kemeja Pria"
+                    df = df[df["Garment_Type"] == "koko"]
+                elif best_gt == "gamis" and gt_share >= 0.60:
+                    detected_garment_type = "Gamis / Busana Muslimah"
+                    df = df[df["Garment_Type"] == "gamis"]
+                else:
+                    detected_garment_type = "Busana Muslim"
+            else:
+                detected_garment_type = category_filter
+
+        q_text = str(user_text or "").strip().lower()
         sent_info = self.predict_live_review(user_text or "busana muslim nyaman")
-        if SKLEARN_AVAILABLE and q_text:
+        if SKLEARN_AVAILABLE and q_text and not df.empty:
             vec_q = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
             docs = (
                 df["product_name"].astype(str) + " " + df["category"].astype(str) + " "
@@ -711,15 +769,42 @@ class NibrasRecommendationServer:
             mat = vec_q.fit_transform(docs + [q_text])
             txt_scores = cosine_similarity(mat[:-1], mat[-1:]).flatten().tolist()
         else:
-            txt_scores = [0.5] * len(df)
+            txt_scores = [0.0 if uploaded_pil_image is not None else 0.5] * len(df)
 
         qual_scores = df["Skor_Cascading"].astype(float).clip(0.0, 1.0).tolist()
-        df["Match_Visual"] = np.round(vis_scores, 4)
         df["Match_Teks"] = np.round(txt_scores, 4)
+
+        if uploaded_pil_image is not None:
+            if q_text:
+                w_v, w_t, w_q = 0.72, 0.18, 0.10
+            else:
+                w_v, w_t, w_q = 0.88, 0.0, 0.12
+        else:
+            w_v, w_t, w_q = 0.25, 0.60, 0.15
+
         df["Match_Score"] = np.round(
-            w_visual * df["Match_Visual"] + w_text * df["Match_Teks"] + w_quality * pd.Series(qual_scores, index=df.index),
+            w_v * df["Match_Visual"] + w_t * df["Match_Teks"] + w_q * pd.Series(qual_scores, index=df.index),
             4,
         )
+
+        # Dynamic Threshold (0..top_k) instead of forcing fixed count
+        if uploaded_pil_image is not None and not df.empty:
+            best_vis = float(df["Match_Visual"].max())
+            min_vis_floor = 0.37
+            if best_vis < min_vis_floor:
+                df = df.iloc[0:0].copy()
+                empty_reason = "Belum ditemukan koleksi Nibras yang cukup mirip dengan foto ini. Coba foto busana lebih dekat dengan latar polos atau ubah filter."
+            else:
+                gap = 0.12 if best_vis >= 0.78 else (0.08 if best_vis >= 0.52 else 0.06)
+                cutoff = max(min_vis_floor, best_vis - gap)
+                df = df[df["Match_Visual"] >= cutoff]
+                if df.empty:
+                    empty_reason = "Belum ditemukan koleksi Nibras yang memenuhi batas kemiripan."
+        elif q_text and not df.empty:
+            df = df[df["Match_Teks"] > 0.05]
+            if df.empty:
+                empty_reason = "Belum ditemukan busana yang sesuai dengan kata kunci catatan Anda."
+
         top_df = df.sort_values("Match_Score", ascending=False).head(int(top_k)).copy()
 
         mix_df = pd.DataFrame()
@@ -741,6 +826,8 @@ class NibrasRecommendationServer:
             "visual_engine": visual_engine,
             "svm_sentiment_score": sent_info["skor_sentimen_svm"],
             "svm_engine": sent_info["engine"],
+            "detected_garment_type": detected_garment_type,
+            "empty_reason": empty_reason,
         }
 
     # ------------------------------------------------------------------
@@ -956,11 +1043,49 @@ class NibrasRecommendationServer:
             val *= 1000.0
         return int(val)
 
+    @staticmethod
+    def _parse_rag_constraints(query_low):
+        cats = None
+        is_anak = any(w in query_low for w in ("anak", "bocah", "kids"))
+        is_dewasa = any(w in query_low for w in ("dewasa", "pria", "bapak", "ayah", "wanita", "ibu", "bunda", "muslimah"))
+        if any(w in query_low for w in ("koko", "kemeja", "pria", "cowo", "cowok", "ayah", "bapak")):
+            if is_anak and not is_dewasa:
+                cats = ["Baju Cowok Anak"]
+            elif is_dewasa and not is_anak:
+                cats = ["Baju Cowo Dewasa"]
+            else:
+                cats = ["Baju Cowo Dewasa", "Baju Cowok Anak"]
+        elif any(w in query_low for w in ("gamis", "tunik", "dress", "wanita", "cewe", "cewek", "ibu", "bunda", "muslimah")):
+            if is_anak and not is_dewasa:
+                cats = ["Baju Cewe Anak"]
+            elif is_dewasa and not is_anak:
+                cats = ["Baju Cewe Dewasa"]
+            else:
+                cats = ["Baju Cewe Dewasa", "Baju Cewe Anak"]
+        elif is_anak:
+            cats = ["Baju Cowok Anak", "Baju Cewe Anak"]
+
+        color_tokens = {
+            "Biru / Navy / Denim": ("biru", "navy", "denim", "dongker", "blue"),
+            "Hijau / Sage / Olive": ("hijau", "sage", "olive", "emerald", "moss", "green"),
+            "Merah / Maroon": ("merah", "maroon", "marun", "red"),
+            "Putih / Broken White": ("putih", "white", "broken white"),
+            "Hitam / Gelap": ("hitam", "gelap", "black"),
+            "Terracotta / Cokelat Hangat": ("cokelat", "coklat", "terracotta", "mocca", "brown", "truffle"),
+            "Ungu / Lavender / Plum": ("ungu", "lilac", "lavender", "plum", "mauve", "purple"),
+            "Abu-abu Netral": ("abu", "grey", "gray"),
+            "Krem / Gold / Kuning": ("krem", "cream", "gold", "kuning", "yellow"),
+        }
+        req_colors = [cname for cname, kws in color_tokens.items() if any(re.search(rf"\b{k}\b", query_low) for k in kws)]
+        return cats, req_colors
+
     def rag_search_nibras(self, query, top_k=5):
         t0 = time.perf_counter()
         self._ensure_rag_index()
         q_clean = str(query or "").strip() or "gamis ibu nyaman"
-        budget = self._parse_budget_constraint(q_clean.lower())
+        q_low = q_clean.lower()
+        budget = self._parse_budget_constraint(q_low)
+        req_cats, req_colors = self._parse_rag_constraints(q_low)
 
         q_vec = None
         if self.rag_vectorizer is not None and self.rag_svd is not None:
@@ -969,32 +1094,33 @@ class NibrasRecommendationServer:
 
         n_total = len(self.catalog_df)
         if q_vec is not None and self.rag_faiss_index is not None:
-            k_scan = min(n_total, max(top_k * 4, 25))
-            sims, idxs = self.rag_faiss_index.search(q_vec, k_scan)
+            sims, idxs = self.rag_faiss_index.search(q_vec, n_total)
             cand_indices = list(idxs[0])
             cand_scores = list(sims[0])
         elif q_vec is not None and self.rag_embeddings is not None:
             all_sims = (self.rag_embeddings @ q_vec.T).flatten()
-            order = np.argsort(-all_sims)[: min(n_total, max(top_k * 4, 25))]
+            order = np.argsort(-all_sims)
             cand_indices = list(order)
             cand_scores = [float(all_sims[i]) for i in order]
         else:
-            cand_indices = list(range(min(n_total, int(top_k))))
+            cand_indices = list(range(n_total))
             cand_scores = [0.5] * len(cand_indices)
 
         cand_df = self.catalog_df.iloc[cand_indices].copy()
         cand_df["RAG_Similarity"] = np.round(cand_scores, 4)
 
-        budget_relaxed = False
+        if req_cats:
+            cand_df = cand_df[cand_df["category"].isin(req_cats)]
+        if req_colors:
+            cand_df = cand_df[
+                cand_df["product_id"].map(lambda p: self.catalog_color_names.get(p, "") in req_colors)
+                | cand_df["product_name"].astype(str).str.lower().apply(lambda nm: any(c.split("/")[0].strip().lower() in nm for c in req_colors))
+            ]
         if budget is not None:
-            under = cand_df[(cand_df["price_idr"] > 0) & (cand_df["price_idr"] != 99999) & (cand_df["price_idr"] <= budget)]
-            if not under.empty:
-                cand_df = under
-            else:
-                budget_relaxed = True
+            cand_df = cand_df[(cand_df["price_idr"] > 0) & (cand_df["price_idr"] != 99999) & (cand_df["price_idr"] <= budget)]
 
         ret_df = cand_df.head(int(top_k)).copy()
-        answer = self._offline_rag_synthesis(q_clean, ret_df, budget, budget_relaxed)
+        answer = self._offline_rag_synthesis(q_clean, ret_df, budget, req_cats, req_colors)
         engine_mode = f"Offline FAISS Synthesis ({self.rag_backend_name})"
 
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
@@ -1004,22 +1130,29 @@ class NibrasRecommendationServer:
             "engine_mode": engine_mode,
             "latency_ms": latency_ms,
             "budget_detected": budget,
-            "budget_relaxed": budget_relaxed,
+            "budget_relaxed": False,
         }
 
     @staticmethod
-    def _offline_rag_synthesis(query, top_df, budget, budget_relaxed):
+    def _offline_rag_synthesis(query, top_df, budget=None, req_cats=None, req_colors=None):
         if top_df.empty:
-            return "Maaf, belum ditemukan produk Nibras yang cocok pada indeks katalog saat ini."
-        lines = [f"**Ringkasan Rekomendasi RAG Nibras (Top-{len(top_df)})** untuk kueri: *\"{query}\"*:\n"]
-        if budget and budget_relaxed:
-            lines.append(f"> Catatan: Tidak ada produk persis <= Rp {budget:,}, menampilkan opsi terdekat yang tersedia.\n".replace(",", "."))
+            syarat = []
+            if req_cats:
+                syarat.append("kategori " + " / ".join(req_cats))
+            if req_colors:
+                syarat.append("warna " + ", ".join(req_colors))
+            if budget:
+                syarat.append(f"harga maksimal Rp {budget:,}".replace(",", "."))
+            syarat_txt = f" ({'; '.join(syarat)})" if syarat else ""
+            return f"Belum ditemukan koleksi Nibras yang memenuhi semua syarat pencarian Anda{syarat_txt}. Coba longgarkan batas harga atau ubah kata kunci."
+        lines = [f"**Rekomendasi Busana Nibras ({len(top_df)} pilihan)** untuk pencarian *\"{query}\"*:\n"]
         for r_i, (_, r) in enumerate(top_df.iterrows(), 1):
             mix = str(r.get("Mix_and_Match_Recommendation", "") or "-")
+            seg = str(r.get("Segmen_Harga_AE_Live", "")).split("(")[0].strip()
             lines.append(
                 f"{r_i}. **{r['product_name']}** (`{r['product_id']}`) - **{r['category']}** | "
                 f"Harga: **{r['Harga_Display']}** | Rating `{r['rating']:.1f}/5` | "
-                f"Segmen: `{r['Segmen_Harga_AE_Live']}` | Pasangan Sarimbit: `{mix}` (Skor FAISS: `{r.get('RAG_Similarity', 0):.3f}`)"
+                f"Kelas Harga: `{seg}` | Pasangan Keluarga: `{mix}`"
             )
         return "\n".join(lines)
 

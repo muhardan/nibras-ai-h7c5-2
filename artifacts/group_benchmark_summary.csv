@@ -13,4 +13,4 @@ A4,Muhammad Fanisam,09040624090,Teks,UPM Asli (Alg. 1-4),Dishwashers F1=0.6746,H
 A4,Muhammad Fanisam,09040624090,Dokumen,TREC Baseline + K-Means++,Task1 diff=1.67% | Sil=0.0909,Adaptive RRF + Compat + Sph-LSA,Task1 nDCG=0.5933 Task2=1.0 Sil=0.1863,Selesai
 A5,Ryo Satriagung Hidayat,09010624015,Teks,DistilRoBERTa Emotion,Acc=0.6526 Macro-F1=0.4771,TFIDF_1_2gram_plus_Attributes_LogReg_Balanced,Acc=0.8457 Macro-F1=0.6643,Selesai
 A5,Ryo Satriagung Hidayat,09010624015,Numerik,Baseline_XGBoost,Acc=0.992 AUC=0.9991,Modified_XGBoost,Acc=0.9885 AUC=0.9985 F1=0.9651,Selesai
-A5,Ryo Satriagung Hidayat,09010624015,Gambar,-,Menunggu Upload,-,-,"2/3 Selesai (Teks, Numerik), Gambar Menyusul"
+A5,Ryo Satriagung Hidayat,09010624015,Gambar,KNN_Cosine_k6,Acc=0.4583 Macro-F1=0.2407,Modified_RandomForest_Fusion,Acc=0.9867 Macro-F1=0.7917,Selesai

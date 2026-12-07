@@ -210,15 +210,15 @@ def render_product_card(row, show_match=False, show_rag=False, rank_num=None):
         rat_val = float(row.get("rating", 4.7))
         st.caption(f"{cat_txt} | **{prc_txt}** | Rating {rat_val:.1f}/5")
         if show_match:
-            st.caption(
-                f"Match: `{float(row.get('Match_Score', 0)):.3f}` "
-                f"(Visual `{float(row.get('Match_Visual', 0)):.2f}` / Teks `{float(row.get('Match_Teks', 0)):.2f}`)"
-            )
+            pct = int(round(float(row.get("Match_Score", 0)) * 100))
+            st.caption(f"Tingkat Kemiripan: **{pct}%**")
         if show_rag:
-            st.caption(f"Skor FAISS RAG: `{float(row.get('RAG_Similarity', 0)):.4f}`")
-        seg_txt = html.escape(str(row.get("Segmen_Harga_AE_Live", "-")))
+            rpct = int(round(max(0.0, float(row.get("RAG_Similarity", 0))) * 100))
+            st.caption(f"Kesesuaian Pencarian: **{rpct}%**")
+        seg_raw = str(row.get("Segmen_Harga_AE_Live", "-")).split("(")[0].strip()
+        seg_txt = html.escape(seg_raw)
         stat_txt = html.escape(str(row.get("Status_Rekomendasi", "-")))
-        st.caption(f"Segmen: `{seg_txt}` | `{stat_txt}`")
+        st.caption(f"Kelas Harga: `{seg_txt}` | `{stat_txt}`")
 
 
 def _render_card_panel(tag, title, detail):
@@ -246,65 +246,58 @@ def render_main_app():
     # SIDEBAR
     # ------------------------------------------------------------------
     with st.sidebar:
-        st.markdown("### Kelompok 2 - H7C.5-2 (UINSA)")
-        st.caption("Tim Aktif (5 Anggota): Aprilia (A1), Najwa (A2), Ramadhan (A3), Fanisam (A4), Ryo (A5)")
+        st.markdown("### Asisten Belanja Nibras House")
+        st.caption("Temukan busana muslim keluarga, cek ulasan, dan konsultasi pilihan harga sesuai kebutuhan Anda.")
         auth_user = st.session_state.get("auth_user", "Authorized")
-        st.success(f"Sesi Terautentikasi: `{auth_user}`")
+        st.success(f"Masuk sebagai: `{auth_user}`")
         if st.button("Keluar / Logout", width="stretch"):
             st.session_state["authenticated"] = False
             st.session_state.pop("auth_user", None)
             st.rerun()
 
-        ram_mb = get_runtime_ram_mb()
-        if ram_mb is not None:
-            st.metric("Memori Proses (Anti-OOM)", f"{ram_mb:.1f} MB", delta="Batas 1024 MB", delta_color="normal")
-
         st.divider()
-        st.markdown("### Arsitektur RAG Offline")
-        st.info("Mode: Offline FAISS IndexFlatIP (Zero API Eksternal)")
-        st.caption("Indeks semantik 64-D dibangun langsung dari 251 dokumen katalog Nibras + parser budget otomatis.")
-
-        st.divider()
-        st.markdown("### Ringkasan Katalog Nibras")
+        st.markdown("### Koleksi Tersedia")
         st.caption(
-            f"Total **{summary['total_produk']}** produk "
-            f"({summary['online_crawling']} online + {summary['offline_gerai']} gerai offline), "
-            f"Top Pick: **{summary['top_picks']}/{summary['total_produk']}**, Rating rata-rata `{summary['avg_rating']}/5`"
+            f"**{summary['total_produk']}** koleksi busana Nibras "
+            f"({summary['online_crawling']} katalog web dan {summary['offline_gerai']} gerai Surabaya), "
+            f"{summary['top_picks']} pilihan unggulan, rating rata-rata `{summary['avg_rating']}/5`."
         )
+        st.divider()
+        st.caption("Kelompok 2 H7C.5-2 (UINSA Surabaya): Aprilia, Najwa, Ramadhan, Fanisam, Ryo.")
 
     st.markdown(
         """
         <div class="nibras-masthead">
-            <div class="nibras-eyebrow">SISTEM CERDAS BUSANA MUSLIM - KELOMPOK 2 H7C.5-2</div>
-            <h1 class="nibras-title">Nibras House Multimodal Search, Recommender &amp; Offline RAG</h1>
-            <p class="nibras-subtitle">Integrasi 15+1 PySpark Single-Load (251 Produk, 251 Foto Fisik, Lazy Anti-OOM &lt; 1 GB RAM)</p>
+            <div class="nibras-eyebrow">NIBRAS HOUSE SURABAYA - ASISTEN BUSANA MUSLIM</div>
+            <h1 class="nibras-title">Pencarian Busana, Ulasan &amp; Rekomendasi Keluarga</h1>
+            <p class="nibras-subtitle">Unggah foto pakaian, cek ulasan pembeli, atau tanyakan koleksi Nibras sesuai selera dan anggaran Anda.</p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
     tab_img, tab_txt, tab_doc_rag, tab_num, tab_eval = st.tabs([
-        "1. Live Image 3-Level & Visual Search",
-        "2. Live Text Sentiment (SVM RBF)",
-        "3. Live Doc Clustering & RAG Nibras",
-        "4. Live Harga K-Means++ & Sarimbit",
-        "5. Dashboard Evaluasi (15+1 & BDA)",
+        "1. Cari dari Foto",
+        "2. Analisis Ulasan",
+        "3. Tanya Asisten Belanja",
+        "4. Cek Harga & Pasangan",
+        "5. Evaluasi & Info Teknis",
     ])
 
     # ==================================================================
-    # TAB 1: LIVE IMAGE 3-LEVEL & VISUAL SEARCH
+    # TAB 1: CARI DARI FOTO
     # ==================================================================
     with tab_img:
-        st.subheader("Live Inferensi Hierarki Visual 3-Level (L1 -> L2 -> L3) & Visual Search")
-        st.caption("Unggah foto busana baru atau pilih sampel 251 produk Nibras; sistem memprediksi hierarki 3-level dan mencocokkan ke katalog.")
+        st.subheader("Cari Busana Nibras dari Foto")
+        st.caption("Unggah foto busana atau pilih contoh koleksi gerai untuk mencari model dan warna yang paling sesuai.")
 
         c_up, c_opt = st.columns([1, 1.3])
         active_img = None
         with c_up:
-            up_file = st.file_uploader("Unggah Foto Produk Fashion (JPG/PNG/WEBP):", type=["jpg", "jpeg", "png", "webp"])
+            up_file = st.file_uploader("Unggah Foto Busana (JPG/PNG/WEBP):", type=["jpg", "jpeg", "png", "webp"])
             if up_file is not None:
                 active_img = Image.open(up_file).convert("RGB")
-                st.image(active_img, caption="Foto Unggahan Pengguna", width=260)
+                st.image(active_img, caption="Foto yang Anda Unggah", width=260)
             else:
                 local_samples = [
                     r for _, r in df_all.iterrows()
@@ -312,20 +305,19 @@ def render_main_app():
                 ]
                 if local_samples:
                     sample_opts = [f"{r['product_id']} - {r['product_name']}" for r in local_samples[:25]]
-                    sel_s = st.selectbox("Atau pilih sampel foto gerai Nibras:", ["(Tanpa sampel)"] + sample_opts)
-                    if sel_s != "(Tanpa sampel)":
+                    sel_s = st.selectbox("Atau pilih contoh koleksi gerai:", ["(Tanpa contoh)"] + sample_opts)
+                    if sel_s != "(Tanpa contoh)":
                         spid = sel_s.split(" - ")[0].strip()
                         srow = df_all[df_all["product_id"] == spid].iloc[0]
                         active_img = Image.open(srow["Resolved_Image"]).convert("RGB")
-                        st.image(active_img, caption=f"Sampel Gerai: {spid}", width=240)
+                        st.image(active_img, caption=f"Contoh Koleksi: {spid}", width=240)
 
         with c_opt:
-            user_pref = st.text_input("Catatan / Preferensi Tambahan:", placeholder="Contoh: gamis katun sage adem untuk lebaran")
+            user_pref = st.text_input("Catatan Tambahan (Opsional):", placeholder="Contoh: katun adem warna lembut untuk lebaran")
             cat_opts = ["Semua"] + sorted(df_all["category"].dropna().unique().tolist())
-            sel_cat_img = st.selectbox("Filter Kategori Target:", cat_opts)
-            max_p_img = st.number_input("Batas Harga Maks (Rp, 0=Bebas):", min_value=0, max_value=1500000, value=0, step=25000)
-            use_deep = st.checkbox("Aktifkan Deep Model Condition-CNN (.keras, butuh TensorFlow)", value=False)
-            run_vis_btn = st.button("Prediksi 3-Level & Cari Produk Mirip", type="primary", width="stretch")
+            sel_cat_img = st.selectbox("Pilih Kategori:", cat_opts)
+            max_p_img = st.number_input("Batas Harga Maksimal (Rp, 0 = Bebas):", min_value=0, max_value=1500000, value=0, step=25000)
+            run_vis_btn = st.button("Cari Busana Serupa", type="primary", width="stretch")
 
         if run_vis_btn or active_img is not None or user_pref.strip():
             top_m, mix_m, info = server.match_image_and_text(
@@ -334,17 +326,25 @@ def render_main_app():
                 category_filter=sel_cat_img,
                 max_price=max_p_img,
                 top_k=6,
-                use_deep_cnn=use_deep,
+                use_deep_cnn=True,
             )
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Warna Dominan", info["detected_color"])
-            m2.metric("Level 1 (Master)", info["l1_pred"])
-            m3.metric("Level 2 (Sub-Cat)", info["l2_pred"])
-            m4.metric("Level 3 (Article)", f"{info['l3_pred']} ({info['cnn_conf']:.2f})")
-            st.caption(f"Engine Visual: `{info['visual_engine']}` | Engine Sentimen Catatan: `{info['svm_engine']}`")
-            if use_deep and not server.models_status.get("condition_cnn_loaded"):
-                err_cnn = server.models_status.get("condition_cnn_error") or "Melewati batas aman RAM container; memakai embedding precomputed."
-                st.caption(f"Info Deep CNN: `{err_cnn}`")
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Warna Terdeteksi", info["detected_color"])
+            m2.metric("Jenis Busana", info.get("detected_garment_type", "Busana Muslim"))
+            m3.metric("Hasil Ditemukan", f"{len(top_m)} Produk")
+
+            with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
+                t1, t2, t3 = st.columns(3)
+                t1.metric("Hierarki Visual", f"{info['l1_pred']} / {info['l2_pred']}")
+                t2.metric("Sub-Tipe & Keyakinan", f"{info['l3_pred']} ({info['cnn_conf']:.2f})")
+                t3.metric("Sentimen Catatan", f"{info['svm_sentiment_score']:.3f}")
+                st.caption(f"Engine Visual: `{info['visual_engine']}` | Engine Catatan: `{info['svm_engine']}`")
+                if not top_m.empty:
+                    st.dataframe(
+                        top_m[["product_id", "product_name", "Match_Visual", "Match_Teks", "Match_Score"]],
+                        width="stretch",
+                        hide_index=True,
+                    )
 
             if not top_m.empty:
                 st.markdown("#### Rekomendasi Busana Paling Mirip")
@@ -354,87 +354,63 @@ def render_main_app():
                         if i + j < len(top_m):
                             with cols[j]:
                                 render_product_card(top_m.iloc[i + j], show_match=True, rank_num=i + j + 1)
+            else:
+                st.info(
+                    info.get("empty_reason")
+                    or "Belum ditemukan koleksi Nibras yang cukup mirip. Coba ambil foto lebih dekat dengan latar polos atau ubah filter."
+                )
+
             if not mix_m.empty:
-                st.markdown("#### Pasangan Sarimbit Keluarga (Zhou et al., 2019)")
+                st.markdown("#### Rekomendasi Pasangan Keluarga (Sarimbit)")
                 mcols = st.columns(min(3, len(mix_m)))
                 for j, (_, mr) in enumerate(mix_m.iterrows()):
                     with mcols[j]:
                         render_product_card(mr)
 
     # ==================================================================
-    # TAB 2: LIVE TEXT SENTIMENT (HYBRID SVM RBF)
+    # TAB 2: ANALISIS ULASAN PEMBELI
     # ==================================================================
     with tab_txt:
-        st.subheader("Live Analisis Sentimen Ulasan (Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF)")
-        st.caption("Klasifikasi 3-kelas (Negatif / Netral / Positif) memakai artefak terlatih `model_id11_svm_rbf.pkl` (EN) & leksikon domain ID.")
+        st.subheader("Penilaian Ulasan Pembeli")
+        st.caption("Periksa nada ulasan pelanggan (positif, netral, atau negatif) beserta perkiraan kelayakan produk.")
 
         tc1, tc2 = st.columns(2)
         if "txt_review_input" not in st.session_state:
             st.session_state["txt_review_input"] = "The cotton fabric feels very soft, breathable, and super comfortable for daily wear!"
-        if tc1.button("Contoh Positif (EN - SVM RBF)", width="stretch"):
+        if tc1.button("Contoh Ulasan Positif (Inggris)", width="stretch"):
             st.session_state["txt_review_input"] = "Excellent stitching quality, soft breathable dress material, delivered quickly and fits perfectly!"
-        if tc2.button("Contoh Ulasan Gerai Nibras (ID)", width="stretch"):
+        if tc2.button("Contoh Ulasan Pelanggan (Indonesia)", width="stretch"):
             st.session_state["txt_review_input"] = "Bahan katun gamis sangat adem, jahitan rapi, warna lembut nyaman dipakai seharian!"
 
-        rev_txt = st.text_area("Masukkan Teks Ulasan / Review Pelanggan:", value=st.session_state["txt_review_input"], height=100)
+        rev_txt = st.text_area("Tulis atau tempel teks ulasan:", value=st.session_state["txt_review_input"], height=100)
         lang_mode_sel = st.radio(
-            "Mode Bahasa & Engine Sentimen:",
-            ["Otomatis", "Inggris - Live SVM RBF .pkl", "Indonesia - Leksikon ID"],
+            "Bahasa Ulasan:",
+            ["Otomatis", "Bahasa Inggris", "Bahasa Indonesia"],
             horizontal=True,
         )
-        rating_val = st.slider("Skor Rating Produk:", min_value=1.0, max_value=5.0, value=5.0, step=0.5)
-        if st.button("Analisis Sentimen Live", type="primary"):
-            pass
+        rating_val = st.slider("Penilaian Bintang Produk:", min_value=1.0, max_value=5.0, value=5.0, step=0.5)
+        st.button("Periksa Ulasan", type="primary")
 
         if rev_txt.strip():
             res_t = server.predict_live_review(rev_txt, rating=rating_val, lang_mode=lang_mode_sel)
-            r1, r2, r3, r4 = st.columns(4)
-            r1.metric("Kelas Prediksi", res_t["pred_label"])
-            r2.metric("Skor Sentimen", f"{res_t['skor_sentimen_svm']:.4f}")
-            r3.metric("Skor Cascading", f"{res_t['skor_cascading']:.4f}")
-            r4.metric("Status Katalog", res_t["status_rekomendasi"])
-            st.caption(f"Engine Aktif: `{res_t['engine']}`")
+            r1, r2, r3 = st.columns(3)
+            r1.metric("Kesan Ulasan", res_t["pred_label"])
+            r2.metric("Tingkat Keyakinan", f"{int(round(res_t['skor_sentimen_svm'] * 100))}%")
+            r3.metric("Kelayakan Koleksi", res_t["status_rekomendasi"])
             if res_t.get("class_probs"):
-                st.bar_chart(pd.DataFrame({"Probabilitas": res_t["class_probs"]}))
+                st.bar_chart(pd.DataFrame({"Peluang": res_t["class_probs"]}))
+            with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
+                st.caption(
+                    f"Engine Aktif: `{res_t['engine']}` | Skor Sentimen: `{res_t['skor_sentimen_svm']:.4f}` | "
+                    f"Skor Gabungan Rating+Sentimen: `{res_t['skor_cascading']:.4f}`"
+                )
 
     # ==================================================================
-    # TAB 3: LIVE DOCUMENT CLUSTERING (SPHERICAL AE-CM) & OFFLINE RAG NIBRAS
+    # TAB 3: TANYA ASISTEN BELANJA
     # ==================================================================
     with tab_doc_rag:
-        st.subheader("Live Document Clustering (Spherical AE-CM) & Asisten Belanja Offline RAG")
-
-        with st.expander("1. Live Klasterisasi Deskripsi Dokumen (Spherical AE-CM + Vocab Amazon Catalog 2020)", expanded=True):
-            doc_in = st.text_area(
-                "Masukkan deskripsi produk / teks dokumen:",
-                value="Muslimah cotton modest gamis dress comfortable breathable sleeve for family Eid wear",
-                height=80,
-                key="doc_cluster_input",
-            )
-            if doc_in.strip():
-                dc_res = server.predict_document_cluster(doc_in, top_k=3)
-                if dc_res:
-                    d1, d2 = st.columns(2)
-                    d1.metric("Klaster Amazon Terdekat (K=7)", dc_res["nearest_cluster"])
-                    d2.metric("Backend Aktif", dc_res["backend"])
-                    if dc_res["matched_tfidf_terms"]:
-                        st.caption(f"Token TF-IDF Teraktivasi: `{', '.join(dc_res['matched_tfidf_terms'])}`")
-                    if dc_res.get("cluster_scores"):
-                        st.bar_chart(pd.DataFrame({"Skor Afinitas TF-IDF": dc_res["cluster_scores"]}))
-                    if dc_res.get("amazon_cluster_counts"):
-                        n_amz = int(dc_res.get("amazon_n_docs") or sum(dc_res["amazon_cluster_counts"].values()))
-                        n_amz_fmt = f"{n_amz:,}".replace(",", ".")
-                        st.caption(f"Distribusi Nyata {n_amz_fmt} Dokumen Amazon 2020 (Proyeksi `W_enc` Spherical AE-CM):")
-                        st.dataframe(
-                            pd.DataFrame([
-                                {"Klaster Kategori": k, "Jumlah Dokumen (Amazon 2020)": v}
-                                for k, v in dc_res["amazon_cluster_counts"].items()
-                            ]),
-                            width="stretch",
-                            hide_index=True,
-                        )
-
-        st.divider()
-        st.markdown("#### 2. Asisten Belanja RAG Nibras 251 Produk (Offline FAISS IndexFlatIP)")
+        st.subheader("Tanya Asisten Belanja Nibras House")
+        st.caption("Tulis kebutuhan busana Anda (jenis pakaian, warna, atau batas anggaran) untuk mencari koleksi yang tepat.")
         quick_prompts = [
             "Carikan gamis ibu bahan adem warna lembut di bawah 250 ribu",
             "Rekomendasi baju koko pria dewasa lengan pendek rating tinggi",
@@ -448,44 +424,73 @@ def render_main_app():
             if qp_cols[qi % 2].button(qp, key=f"rag_btn_{qi}", width="stretch"):
                 st.session_state["rag_q"] = qp
 
-        rag_q = st.text_input("Pertanyaan Belanja Nibras House:", value=st.session_state["rag_q"])
-        rag_k = st.slider("Jumlah Dokumen Konteks FAISS:", min_value=3, max_value=8, value=5)
+        rag_q = st.text_input("Tanyakan koleksi yang Anda cari:", value=st.session_state["rag_q"])
+        rag_k = st.slider("Jumlah Pilihan Ditampilkan:", min_value=3, max_value=8, value=5)
         if rag_q.strip():
             rag_out = server.rag_search_nibras(rag_q, top_k=rag_k)
-            rm1, rm2, rm3 = st.columns(3)
-            rm1.metric("Engine RAG", rag_out["engine_mode"].split("(")[0].strip())
-            rm2.metric("Latensi Retrieval", f"{rag_out['latency_ms']} ms")
-            rm3.metric("Budget Terdeteksi", f"<= Rp {rag_out['budget_detected']:,}".replace(",", ".") if rag_out["budget_detected"] else "Fleksibel")
+            ret_df = rag_out["retrieved_df"]
+            rm1, rm2 = st.columns(2)
+            rm1.metric("Koleksi Cocok", f"{len(ret_df)} Produk")
+            rm2.metric("Batas Anggaran", f"<= Rp {rag_out['budget_detected']:,}".replace(",", ".") if rag_out["budget_detected"] else "Fleksibel")
             with st.container(border=True):
                 st.markdown(rag_out["answer"])
-            ret_df = rag_out["retrieved_df"]
-            for i in range(0, len(ret_df), 3):
-                cols = st.columns(3)
-                for j in range(3):
-                    if i + j < len(ret_df):
-                        with cols[j]:
-                            render_product_card(ret_df.iloc[i + j], show_rag=True, rank_num=i + j + 1)
+            if not ret_df.empty:
+                for i in range(0, len(ret_df), 3):
+                    cols = st.columns(3)
+                    for j in range(3):
+                        if i + j < len(ret_df):
+                            with cols[j]:
+                                render_product_card(ret_df.iloc[i + j], show_rag=True, rank_num=i + j + 1)
+
+            with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
+                st.caption(f"Engine: `{rag_out['engine_mode']}` | Latensi Retrieval: `{rag_out['latency_ms']} ms`")
+                doc_in = st.text_area(
+                    "Uji Klasterisasi Deskripsi Dokumen (Spherical AE-CM Amazon 2020):",
+                    value="Muslimah cotton modest gamis dress comfortable breathable sleeve for family Eid wear",
+                    height=75,
+                    key="doc_cluster_input",
+                )
+                if doc_in.strip():
+                    dc_res = server.predict_document_cluster(doc_in, top_k=3)
+                    if dc_res:
+                        d1, d2 = st.columns(2)
+                        d1.metric("Klaster Amazon Terdekat (K=7)", dc_res["nearest_cluster"])
+                        d2.metric("Backend Aktif", dc_res["backend"])
+                        if dc_res["matched_tfidf_terms"]:
+                            st.caption(f"Token TF-IDF Teraktivasi: `{', '.join(dc_res['matched_tfidf_terms'])}`")
+                        if dc_res.get("amazon_cluster_counts"):
+                            st.dataframe(
+                                pd.DataFrame([
+                                    {"Klaster Kategori": k, "Jumlah Dokumen (Amazon 2020)": v}
+                                    for k, v in dc_res["amazon_cluster_counts"].items()
+                                ]),
+                                width="stretch",
+                                hide_index=True,
+                            )
 
     # ==================================================================
-    # TAB 4: LIVE NUMERIC K-MEANS++ HARGA & EKSPLORASI SARIMBIT
+    # TAB 4: CEK HARGA & PASANGAN KELUARGA
     # ==================================================================
     with tab_num:
-        st.subheader("Live Segmentasi Harga K-Means++ & Eksplorasi Sarimbit Keluarga")
+        st.subheader("Cek Kelas Harga & Pasangan Busana Keluarga")
         nc1, nc2 = st.columns(2)
         with nc1:
-            input_price = st.number_input("Masukkan Harga Busana (IDR):", min_value=50000, max_value=1500000, value=218000, step=10000)
+            input_price = st.number_input("Masukkan Perkiraan Harga (Rp):", min_value=50000, max_value=1500000, value=218000, step=10000)
         with nc2:
-            num_cat = st.selectbox("Kategori Produk:", sorted(df_all["category"].dropna().unique().tolist()), key="num_cat_sel")
+            num_cat = st.selectbox("Kategori Busana:", sorted(df_all["category"].dropna().unique().tolist()), key="num_cat_sel")
 
         seg_res = server.predict_price_segment_ae(input_price, category=num_cat)
-        s1, s2, s3, s4 = st.columns(4)
-        s1.metric("Segmen Prediksi", seg_res["label"].split("(")[0].strip())
-        s2.metric("Cluster ID", str(seg_res["cluster_id"]))
-        s3.metric("Jarak Centroid (Scaled)", f"{seg_res['dist']:.4f}")
-        s4.metric("Median Kategori", f"Rp {int(seg_res['cat_median']):,}".replace(",", "."))
-        st.caption(f"Engine Aktif: `{seg_res['engine']}`")
+        s1, s2 = st.columns(2)
+        s1.metric("Kelas Harga", seg_res["label"].split("(")[0].strip())
+        s2.metric("Rata-rata Harga Kategori", f"Rp {int(seg_res['cat_median']):,}".replace(",", "."))
 
-        st.markdown("#### Produk Nibras pada Segmen & Kategori Serupa")
+        with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
+            t1, t2 = st.columns(2)
+            t1.metric("Cluster ID (K-Means++)", str(seg_res["cluster_id"]))
+            t2.metric("Jarak Centroid (Scaled)", f"{seg_res['dist']:.4f}")
+            st.caption(f"Engine Aktif: `{seg_res['engine']}`")
+
+        st.markdown("#### Pilihan Busana pada Kelas Harga Serupa")
         same_seg = df_all[
             (df_all["category"] == num_cat)
             & (df_all["Segmen_Harga_AE_Live"].str.contains(seg_res["label"].split("(")[0].strip().split()[0], case=False, na=False))
@@ -497,18 +502,18 @@ def render_main_app():
                     render_product_card(sr)
 
         st.divider()
-        st.markdown("#### Eksplorasi Similar Product & Sarimbit Keluarga (Zhou et al., 2019)")
+        st.markdown("#### Padu Padan Busana Keluarga (Sarimbit)")
         prod_opts = [f"{r['product_id']} - {r['product_name']} ({r['category']})" for _, r in df_all.iterrows()]
-        sel_p = st.selectbox("Pilih Produk Katalog:", prod_opts)
+        sel_p = st.selectbox("Pilih Produk Utama:", prod_opts)
         sel_pid = sel_p.split(" - ")[0].strip()
         main_item, _, mix_df = server.get_product_and_recommendations(sel_pid)
         if main_item is not None:
             st.info(
                 f"**{main_item['product_name']}** (`{main_item['product_id']}`) | Harga: **{main_item['Harga_Display']}** | "
-                f"Harmoni Sarimbit: `{main_item.get('Harmony_Score_Sarimbit', '-')}` | Ulasan: {main_item.get('review_text', '-')}"
+                f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | Ulasan: {main_item.get('review_text', '-')}"
             )
             if not mix_df.empty:
-                st.markdown("**Rekomendasi Pasangan Sarimbit Lintas Kategori:**")
+                st.markdown("**Pasangan Keluarga yang Disarankan:**")
                 mcols = st.columns(min(3, len(mix_df)))
                 for i, (_, mr) in enumerate(mix_df.iterrows()):
                     with mcols[i]:
@@ -523,7 +528,7 @@ def render_main_app():
         # 1. PEMISAHAN EKSPLISIT: JUARA BENCHMARK JURNAL PER MODALITAS VS ENGINE PRODUKSI NIBRAS
         st.markdown("#### 1. Juara Benchmark Jurnal per Modalitas (Dataset Jurnal Asal A1-A5)")
         st.caption(
-            "Model dengan skor terbaik di masing-masing benchmark jurnal pada pemindaian dinamis File ke-16 PySpark."
+            "Status Kelompok: 15/15 Lengkap (semua 5 anggota 3/3 modalitas pada pemindaian dinamis File ke-16 PySpark)."
         )
         champs = eval_rep.get("champion_models") or {}
         if champs:
@@ -652,12 +657,14 @@ def render_main_app():
             st.dataframe(pd.DataFrame(clean_mem_rows), width="stretch", hide_index=True)
 
         ms = eval_rep["models_status"]
+        ram_live = eval_rep.get("ram_mb")
         st_rows = [
-            {"Komponen": "Modalitas Gambar (Kolisnik 2021) - Modified Condition-CNN (.keras)", "Status": "Tersedia" if ms.get("condition_cnn_file") else "Menunggu"},
+            {"Komponen": "Modalitas Gambar (Kolisnik 2021) - Modified Condition-CNN (ONNX Runtime)", "Status": "Siap Live" if ms.get("condition_cnn_file") else "Menunggu"},
             {"Komponen": "Modalitas Teks (Rintyarna 2019) - Hybrid SVM RBF (.pkl)", "Status": "Siap Live" if ms.get("svm_rbf") else "Menunggu"},
             {"Komponen": "Modalitas Dokumen (Boubekki 2021) - Spherical AE-CM + FAISS", "Status": "Siap Live" if ms.get("doc_aecm") else "Menunggu"},
             {"Komponen": "Segmentasi Numerik - Native Nibras K-Means++ (.pkl)", "Status": "Siap Live" if ms.get("nibras_price_kmeans") else "Menunggu"},
-            {"Komponen": "Integrasi File ke-16 PySpark 1x Load & JOIN", "Status": "Terhubung" if uni else "Menunggu"},
+            {"Komponen": "Integrasi File ke-16 PySpark 1x Load & JOIN (15/15 Lengkap)", "Status": "Terhubung" if uni else "Menunggu"},
+            {"Komponen": "Memori Proses Runtime (Batas Container 1024 MB)", "Status": f"{ram_live:.1f} MB" if ram_live is not None else "-"},
         ]
         st.markdown("#### 7. Status Artefak & Memori Runtime")
         st.dataframe(pd.DataFrame(st_rows), width="stretch", hide_index=True)

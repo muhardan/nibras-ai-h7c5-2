@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06 19:13:47",
+  "generated_at": "2026-12-07 07:03:08",
   "architecture": "15 Member Notebooks (3-Section) + 1 PySpark Unified 3-Modality JOIN & Analytical Store",
   "members_inventory": [
     {
@@ -24,7 +24,7 @@
       "Folder_Drive": "Najwa Clara Ayswaria",
       "Mod_Folders": 3,
       "Notebooks": 3,
-      "Hasil_Files": 157,
+      "Hasil_Files": 176,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -68,13 +68,14 @@
       "NIM": "09010624015",
       "Folder_Drive": "Ryo Satriagung Hidayat",
       "Mod_Folders": 3,
-      "Notebooks": 8,
-      "Hasil_Files": 80,
+      "Notebooks": 12,
+      "Hasil_Files": 113,
       "Modalitas_Selesai": [
         "Teks",
-        "Numerik"
+        "Numerik",
+        "Gambar"
       ],
-      "Status_Kelengkapan": "2/3 Selesai (Teks, Numerik), Gambar Menyusul"
+      "Status_Kelengkapan": "3/3 Lengkap"
     }
   ],
   "df_group_benchmark": [
@@ -237,11 +238,11 @@
       "Nama": "Ryo Satriagung Hidayat",
       "NIM": "09010624015",
       "Modalitas": "Gambar",
-      "Metode_Repeated": "-",
-      "Metrik_Repeated": "Menunggu Upload",
-      "Metode_Modifikasi": "-",
-      "Metrik_Modifikasi": "-",
-      "Status": "2/3 Selesai (Teks, Numerik), Gambar Menyusul"
+      "Metode_Repeated": "KNN_Cosine_k6",
+      "Metrik_Repeated": "Acc=0.4583 Macro-F1=0.2407",
+      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
+      "Metrik_Modifikasi": "Acc=0.9867 Macro-F1=0.7917",
+      "Status": "Selesai"
     }
   ],
   "champion_models": {
@@ -1117,6 +1118,34 @@
       ],
       "generated_at": "2026-12-06 10:40:16"
     },
+    "A2_Teks_ringkasan_akhir.json": {
+      "jurnal_utama": "Elmurngi & Gherbi (2018) - Logistic Regression (STWV + stopwords + CfsSubsetEval/BestFirst), evaluasi 10-fold CV (asumsi Weka)",
+      "jurnal_pembanding": "Elmogy dkk. (2021) - KNN (K=7), TF-IDF bigram/trigram, holdout 70:30, dengan/tanpa fitur perilaku",
+      "hasil_error_vs_jurnal": [
+        {
+          "Dataset": "Baby",
+          "Lolos": 8,
+          "Total": 10
+        },
+        {
+          "Dataset": "Clothing_Shoes_Jewelry",
+          "Lolos": 7,
+          "Total": 10
+        },
+        {
+          "Dataset": "Pet_Supplies",
+          "Lolos": 0,
+          "Total": 10
+        }
+      ],
+      "keterbatasan": [
+        "Evaluasi jurnal utama: 10-fold CV adalah asumsi (default Weka Explorer); jurnal tidak menyebut skema evaluasi.",
+        "STWV memakai -L (lowercase) agar stopwords Rainbow berfungsi; opsi ini tidak disebut jurnal.",
+        "KNN memakai maksimal 30000 baris per dataset (batas komputasi, bukan dari jurnal).",
+        "Label unfair diturunkan dari rating (definisi jurnal utama), bukan label manusia."
+      ],
+      "generated_at": "2026-12-06 22:37:37"
+    },
     "A4_Dokumen_jurnal3_summary_metrics.json": {
       "nim": "09040624090",
       "nama": "Muhammad Fanisam",
@@ -1180,6 +1209,80 @@
         "Lw_vocab_size": 2147,
         "Lc_combo_size": 139913
       }
+    },
+    "A5_Gambar_metadata_gambar_crawling.json": {
+      "notebook": "crawling_new_data.ipynb",
+      "modality": "gambar",
+      "crawl_csv_file": "crawling_gambar_tambahan.csv",
+      "inference_mode": "schema_rule_fallback",
+      "crawl_rows": 300,
+      "merged_rows": 44724,
+      "crawl_master_category_counts": {
+        "Apparel": 154,
+        "Accessories": 87,
+        "Footwear": 59
+      }
+    },
+    "A5_Gambar_metrics_gambar_modified.json": {
+      "best_model": "Modified_RandomForest_Fusion",
+      "fusion_shape": [
+        3000,
+        143
+      ],
+      "metrics": [
+        {
+          "notebook": "modified_method.ipynb",
+          "modality": "gambar",
+          "model_variant": "Modified_RandomForest_Fusion",
+          "accuracy": 0.9867,
+          "macro_precision": 0.7932,
+          "macro_recall": 0.7904,
+          "macro_f1": 0.7917
+        },
+        {
+          "notebook": "modified_method.ipynb",
+          "modality": "gambar",
+          "model_variant": "Modified_KNN_Cosine",
+          "accuracy": 0.5733,
+          "macro_precision": 0.4159,
+          "macro_recall": 0.3259,
+          "macro_f1": 0.3256
+        }
+      ]
+    },
+    "A5_Gambar_metrics_gambar_repeated.json": {
+      "best_model": "KNN_Cosine_k6",
+      "pca_components": 64,
+      "explained_variance": 0.2054,
+      "metrics": [
+        {
+          "notebook": "repeated_journal.ipynb",
+          "modality": "gambar",
+          "model_variant": "KNN_Cosine_k6",
+          "accuracy": 0.4583,
+          "macro_precision": 0.2431,
+          "macro_recall": 0.2475,
+          "macro_f1": 0.2407
+        },
+        {
+          "notebook": "repeated_journal.ipynb",
+          "modality": "gambar",
+          "model_variant": "RandomForest_PCA",
+          "accuracy": 0.5383,
+          "macro_precision": 0.3589,
+          "macro_recall": 0.2555,
+          "macro_f1": 0.2342
+        },
+        {
+          "notebook": "repeated_journal.ipynb",
+          "modality": "gambar",
+          "model_variant": "KNN_Euclidean_k6",
+          "accuracy": 0.4467,
+          "macro_precision": 0.238,
+          "macro_recall": 0.2427,
+          "macro_f1": 0.2302
+        }
+      ]
     },
     "A5_Numerik_metadata_numerik_crawling.json": {
       "notebook": "crawling_new_data.ipynb",
@@ -2746,6 +2849,220 @@
         "Avg F-score": 69.69
       }
     ],
+    "A2_Teks_perbandingan_lr_vs_knn_holdout.csv": [
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Train",
+        "LogLoss": 0.5431,
+        "Accuracy": 80.7286,
+        "Precision": 74.8426,
+        "Recall": 80.7286,
+        "F1": 74.7664
+      },
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Test",
+        "LogLoss": 0.5405,
+        "Accuracy": 81.3222,
+        "Precision": 72.3885,
+        "Recall": 81.3222,
+        "F1": 75.769
+      },
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Train",
+        "LogLoss": 3.377,
+        "Accuracy": 77.881,
+        "Precision": 65.3225,
+        "Recall": 77.881,
+        "F1": 69.93
+      },
+      {
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Test",
+        "LogLoss": 3.3265,
+        "Accuracy": 78.6222,
+        "Precision": 66.8075,
+        "Recall": 78.6222,
+        "F1": 71.0891
+      },
+      {
+        "Dataset": "Baby",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Train",
+        "LogLoss": 0.5604,
+        "Accuracy": 80.4143,
+        "Precision": 74.6085,
+        "Recall": 80.4143,
+        "F1": 74.4341
+      },
+      {
+        "Dataset": "Baby",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Test",
+        "LogLoss": 0.554,
+        "Accuracy": 80.6333,
+        "Precision": 74.0604,
+        "Recall": 80.6333,
+        "F1": 74.8107
+      },
+      {
+        "Dataset": "Baby",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Train",
+        "LogLoss": 1.998,
+        "Accuracy": 78.5857,
+        "Precision": 61.7571,
+        "Recall": 78.5857,
+        "F1": 69.1625
+      },
+      {
+        "Dataset": "Baby",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Test",
+        "LogLoss": 2.1279,
+        "Accuracy": 78.9667,
+        "Precision": 62.3573,
+        "Recall": 78.9667,
+        "F1": 69.686
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Train",
+        "LogLoss": 0.5911,
+        "Accuracy": 79.6762,
+        "Precision": 73.5153,
+        "Recall": 79.6762,
+        "F1": 72.85
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Model": "LR (Repeated, Weka)",
+        "Split": "Test",
+        "LogLoss": 0.5946,
+        "Accuracy": 79.7889,
+        "Precision": 73.2806,
+        "Recall": 79.7889,
+        "F1": 72.9916
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Train",
+        "LogLoss": 2.8723,
+        "Accuracy": 76.0714,
+        "Precision": 63.1491,
+        "Recall": 76.0714,
+        "F1": 68.7294
+      },
+      {
+        "Dataset": "Pet_Supplies",
+        "Model": "KNN K=7 (Modifikasi)",
+        "Split": "Test",
+        "LogLoss": 2.9761,
+        "Accuracy": 76.3778,
+        "Precision": 63.2382,
+        "Recall": 76.3778,
+        "F1": 68.9492
+      }
+    ],
+    "A2_Teks_perbandingan_repeated_modif_jurnal_pembanding.csv": [
+      {
+        "Sumber": "Jurnal Utama (Elmurngi 2018)",
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Metode": "LR (Weka 3.8)",
+        "Accuracy": 81.61,
+        "Precision": "",
+        "Recall": "",
+        "F1": ""
+      },
+      {
+        "Sumber": "Repeated (Implementasi)",
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
+        "Accuracy": 81.0373,
+        "Precision": 74.4999,
+        "Recall": 81.0373,
+        "F1": 75.3525
+      },
+      {
+        "Sumber": "Modifikasi (Implementasi)",
+        "Dataset": "Clothing_Shoes_Jewelry",
+        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
+        "Accuracy": 78.6222,
+        "Precision": 66.8075,
+        "Recall": 78.6222,
+        "F1": 71.0891
+      },
+      {
+        "Sumber": "Jurnal Utama (Elmurngi 2018)",
+        "Dataset": "Baby",
+        "Metode": "LR (Weka 3.8)",
+        "Accuracy": 80.09,
+        "Precision": "",
+        "Recall": "",
+        "F1": ""
+      },
+      {
+        "Sumber": "Repeated (Implementasi)",
+        "Dataset": "Baby",
+        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
+        "Accuracy": 80.447,
+        "Precision": 74.2988,
+        "Recall": 80.447,
+        "F1": 74.4596
+      },
+      {
+        "Sumber": "Modifikasi (Implementasi)",
+        "Dataset": "Baby",
+        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
+        "Accuracy": 78.9667,
+        "Precision": 62.3573,
+        "Recall": 78.9667,
+        "F1": 69.686
+      },
+      {
+        "Sumber": "Jurnal Utama (Elmurngi 2018)",
+        "Dataset": "Pet_Supplies",
+        "Metode": "LR (Weka 3.8)",
+        "Accuracy": 60.72,
+        "Precision": "",
+        "Recall": "",
+        "F1": ""
+      },
+      {
+        "Sumber": "Repeated (Implementasi)",
+        "Dataset": "Pet_Supplies",
+        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
+        "Accuracy": 79.6364,
+        "Precision": 70.7423,
+        "Recall": 79.6364,
+        "F1": 72.6498
+      },
+      {
+        "Sumber": "Modifikasi (Implementasi)",
+        "Dataset": "Pet_Supplies",
+        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
+        "Accuracy": 76.3778,
+        "Precision": 63.2382,
+        "Recall": 76.3778,
+        "F1": 68.9492
+      },
+      {
+        "Sumber": "Jurnal Pembanding (Elmogy 2021)",
+        "Dataset": "Yelp (bukan dataset ini)",
+        "Metode": "KNN K=7 bigram, tanpa fitur perilaku",
+        "Accuracy": 86.34,
+        "Precision": 80.2,
+        "Recall": 86.34,
+        "F1": 82.4
+      }
+    ],
     "A2_Teks_tabel11_accuracy_Clothing_Shoes_Jewelry.csv": [
       {
         "Algorithms": "LR",
@@ -3690,7 +4007,7 @@
     ]
   },
   "bda_nibras_eval": {
-    "evaluated_at": "2026-12-06 19:12:55",
+    "evaluated_at": "2026-12-07 07:02:56",
     "n_catalog_products": 251,
     "n_with_real_photo": 251,
     "n_top_pick": 76,
