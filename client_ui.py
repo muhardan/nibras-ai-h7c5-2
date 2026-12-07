@@ -138,7 +138,26 @@ def inject_editorial_theme():
             background-color: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 8px;
-            padding: 0.7rem 0.85rem;
+            padding: 0.6rem 0.75rem;
+        }
+
+        [data-testid="stMetricLabel"],
+        [data-testid="stMetricLabel"] > div,
+        [data-testid="stMetricLabel"] p {
+            font-size: 0.78rem !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+            overflow-wrap: break-word !important;
+        }
+
+        [data-testid="stMetricValue"],
+        [data-testid="stMetricValue"] > div {
+            font-size: 1.32rem !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+            text-overflow: clip !important;
+            overflow: visible !important;
+            overflow-wrap: anywhere !important;
         }
 
         button[data-baseweb="tab"] {
@@ -323,6 +342,9 @@ def render_main_app():
             m3.metric("Level 2 (Sub-Cat)", info["l2_pred"])
             m4.metric("Level 3 (Article)", f"{info['l3_pred']} ({info['cnn_conf']:.2f})")
             st.caption(f"Engine Visual: `{info['visual_engine']}` | Engine Sentimen Catatan: `{info['svm_engine']}`")
+            if use_deep and not server.models_status.get("condition_cnn_loaded"):
+                err_cnn = server.models_status.get("condition_cnn_error") or "Melewati batas aman RAM container; memakai embedding precomputed."
+                st.caption(f"Info Deep CNN: `{err_cnn}`")
 
             if not top_m.empty:
                 st.markdown("#### Rekomendasi Busana Paling Mirip")
@@ -505,16 +527,19 @@ def render_main_app():
         )
         champs = eval_rep.get("champion_models") or {}
         if champs:
-            ch_cols = st.columns(min(4, len(champs)))
-            for idx_c, mod_key in enumerate(("Gambar", "Numerik", "Teks", "Dokumen")):
-                if mod_key in champs and idx_c < len(ch_cols):
-                    ci = champs[mod_key]
-                    with ch_cols[idx_c]:
-                        _render_card_panel(
-                            f"Juara Jurnal {mod_key} ({ci.get('Anggota', '-')})",
-                            f"{ci.get('Model_Juara', '-')} - {ci.get('Nama', '-')}",
-                            ci.get("Metrik", "-"),
-                        )
+            ordered_mods = [m for m in ("Gambar", "Numerik", "Teks", "Dokumen") if m in champs]
+            for row_start in range(0, len(ordered_mods), 2):
+                ch_cols = st.columns(2)
+                for col_i in range(2):
+                    if row_start + col_i < len(ordered_mods):
+                        mod_key = ordered_mods[row_start + col_i]
+                        ci = champs[mod_key]
+                        with ch_cols[col_i]:
+                            _render_card_panel(
+                                f"Juara Jurnal {mod_key} ({ci.get('Anggota', '-')})",
+                                f"{ci.get('Model_Juara', '-')} - {ci.get('Nama', '-')}",
+                                ci.get("Metrik", "-"),
+                            )
 
         st.markdown("#### 2. Engine Produksi Katalog Nibras (Aktif pada Tab 1-4)")
         st.caption(
