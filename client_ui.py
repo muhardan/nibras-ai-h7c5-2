@@ -337,7 +337,8 @@ def render_main_app():
                 t1, t2, t3 = st.columns(3)
                 t1.metric("Hierarki Visual", f"{info['l1_pred']} / {info['l2_pred']}")
                 t2.metric("Sub-Tipe & Keyakinan", f"{info['l3_pred']} ({info['cnn_conf']:.2f})")
-                t3.metric("Sentimen Catatan", f"{info['svm_sentiment_score']:.3f}")
+                _sv = info.get("svm_sentiment_score")
+                t3.metric("Sentimen Catatan", f"{_sv:.3f}" if _sv is not None else "-")
                 st.caption(f"Engine Visual: `{info['visual_engine']}` | Engine Catatan: `{info['svm_engine']}`")
                 if not top_m.empty:
                     st.dataframe(

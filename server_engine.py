@@ -27,6 +27,7 @@ except Exception:
     PSUTIL_AVAILABLE = False
 
 try:
+    from sklearn.cluster import KMeans
     from sklearn.decomposition import TruncatedSVD
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.metrics.pairwise import cosine_similarity
@@ -40,6 +41,130 @@ try:
     FAISS_AVAILABLE = True
 except Exception:
     FAISS_AVAILABLE = False
+
+
+_M_RGB2XYZ = np.array([[0.4124564, 0.3575761, 0.1804375],
+                       [0.2126729, 0.7151522, 0.0721750],
+                       [0.0193339, 0.1191920, 0.9503041]])
+_WHITE_D65 = np.array([0.95047, 1.0, 1.08883])
+
+
+def rgb_to_lab(rgb):
+    """sRGB (0..255, Nx3) ke CIELAB D65."""
+    c = np.asarray(rgb, dtype=np.float64).reshape(-1, 3) / 255.0
+    lin = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    t = (lin @ _M_RGB2XYZ.T) / _WHITE_D65
+    f = np.where(t > 0.008856, np.cbrt(t), 7.787 * t + 16.0 / 116.0)
+    return np.stack([116.0 * f[:, 1] - 16.0, 500.0 * (f[:, 0] - f[:, 1]), 200.0 * (f[:, 1] - f[:, 2])], axis=1)
+
+
+COLOR_BUCKETS = (
+    "Hitam", "Putih", "Abu-abu", "Navy / Biru Tua", "Biru / Denim", "Hijau / Sage / Olive",
+    "Merah / Maroon", "Pink / Rose", "Cokelat / Milo / Krem", "Kuning / Mustard", "Ungu / Lilac",
+)
+
+
+def lab_to_bucket(lab):
+    L, a, b = float(lab[0]), float(lab[1]), float(lab[2])
+    C = (a * a + b * b) ** 0.5
+    h = float(np.degrees(np.arctan2(b, a))) % 360.0
+    if L < 38.0 and b <= -5.5 and 195.0 <= h < 296.0 and C >= 5.5:
+        return "Navy / Biru Tua"
+    if L < 58.0 and a <= -2.0 and 100.0 <= h < 195.0 and C >= 6.0:
+        return "Hijau / Sage / Olive"
+    if C < 8.5:
+        if L < 26.0:
+            return "Hitam"
+        return "Putih" if L > 84.0 else "Abu-abu"
+    if L < 22.0 and C < 11.0:
+        return "Hitam"
+    if h >= 342.0 or h < 38.0:
+        if L >= 55.0 and (C < 58.0 or h >= 342.0 or h < 15.0):
+            return "Pink / Rose"
+        if h >= 22.0 and L >= 40.0 and C < 48.0:
+            return "Cokelat / Milo / Krem"
+        return "Merah / Maroon"
+    if h < 78.0:
+        if L < 46.0 and h < 42.0 and C >= 40.0:
+            return "Merah / Maroon"
+        if h < 48.0 and L >= 65.0 and a >= 14.0 and C >= 18.0:
+            return "Pink / Rose"
+        return "Cokelat / Milo / Krem"
+    if h < 102.0:
+        if L >= 55.0 and C >= 38.0:
+            return "Kuning / Mustard"
+        if L >= 70.0:
+            return "Cokelat / Milo / Krem"
+        return "Hijau / Sage / Olive" if L < 58.0 and C >= 15.0 else "Cokelat / Milo / Krem"
+    if h < 195.0:
+        return "Hijau / Sage / Olive"
+    if h < 292.0:
+        return "Navy / Biru Tua" if L < 38.0 else "Biru / Denim"
+    if h < 342.0:
+        if L >= 58.0 and h >= 320.0 and a >= 18.0 and b > -10.0:
+            return "Pink / Rose"
+        return "Ungu / Lilac"
+    return "Abu-abu"
+
+def extract_garment_color(pil_img):
+    """Warna kain: buang latar tepi (dE<18) dan kulit (YCrCb), lalu K-Means k=3 di CIELAB."""
+    img = ImageOps.exif_transpose(pil_img).convert("RGB")
+    img.thumbnail((200, 200))
+    a = np.asarray(img, dtype=np.uint8)
+    h, w, _ = a.shape
+    lab = rgb_to_lab(a.reshape(-1, 3)).reshape(h, w, 3)
+    bw = max(3, int(0.06 * min(h, w)))
+    edge = np.zeros((h, w), dtype=bool)
+    edge[:bw], edge[-bw:], edge[:, :bw], edge[:, -bw:] = True, True, True, True
+    bpx = lab[edge]
+    keys, inv, cnt = np.unique(np.round(bpx / 10.0).astype(int), axis=0, return_inverse=True, return_counts=True)
+    inv = np.asarray(inv).reshape(-1)
+    modes = [bpx[inv == i].mean(axis=0) for i in range(len(keys)) if cnt[i] / len(bpx) >= 0.15]
+    y0, y1, x0, x1 = int(h * 0.22), int(h * 0.70), int(w * 0.20), int(w * 0.80)
+    reg_rgb = a[y0:y1, x0:x1].reshape(-1, 3).astype(np.float64)
+    reg_lab = lab[y0:y1, x0:x1].reshape(-1, 3)
+    keep = np.ones(len(reg_lab), dtype=bool)
+    for m in modes:
+        keep &= np.linalg.norm(reg_lab - m, axis=1) >= 18.0
+    r, g, bb = reg_rgb[:, 0], reg_rgb[:, 1], reg_rgb[:, 2]
+    cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * bb
+    cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * bb
+    skin = (cr >= 133.0) & (cr <= 173.0) & (cb >= 77.0) & (cb <= 127.0)
+    sel = keep & ~skin
+    if sel.mean() < 0.05:
+        sel = keep if keep.mean() >= 0.05 else np.ones(len(reg_lab), dtype=bool)
+    px = reg_lab[sel]
+    if len(px) > 3000:
+        px = px[np.random.RandomState(0).choice(len(px), 3000, replace=False)]
+    k = min(3, len(px))
+    km = KMeans(n_clusters=k, n_init=3, random_state=0).fit(px)
+    center = km.cluster_centers_[int(np.argmax(np.bincount(km.labels_, minlength=k)))]
+    return center.astype(np.float32), lab_to_bucket(center), float(sel.mean())
+
+
+COLOR_KEYWORDS = {
+    "Hitam": ("black", "hitam"),
+    "Putih": ("white", "putih"),
+    "Abu-abu": ("grey", "gray", "abu"),
+    "Navy / Biru Tua": ("navy", "dongker"),
+    "Biru / Denim": ("blue", "biru", "denim", "ice"),
+    "Hijau / Sage / Olive": ("green", "hijau", "sage", "olive", "moss", "emerald", "teal"),
+    "Merah / Maroon": ("maroon", "marun", "merah", "red", "burgundy"),
+    "Pink / Rose": ("pink", "rose", "dusty", "blush", "peach"),
+    "Cokelat / Milo / Krem": ("brown", "cokelat", "coklat", "milo", "cream", "krem", "terracotta", "terracota", "teracotta", "mocca", "mocha", "truffle", "sand", "khaki", "beige"),
+    "Kuning / Mustard": ("yellow", "kuning", "mustard", "gold"),
+    "Ungu / Lilac": ("purple", "ungu", "lilac", "lavender", "violet", "plum", "mauve", "violet"),
+}
+
+
+def keyword_color_buckets(text):
+    low = re.sub(r"[^a-z ]", " ", str(text or "").lower())
+    words = set(low.split())
+    return [b for b, kws in COLOR_KEYWORDS.items() if any(k in words for k in kws)]
+
+
+def delta_e(lab1, lab2):
+    return float(np.linalg.norm(np.asarray(lab1, dtype=np.float64) - np.asarray(lab2, dtype=np.float64)))
 
 
 def get_runtime_ram_mb():
@@ -145,8 +270,10 @@ class NibrasRecommendationServer:
         self.catalog_df = self._load_catalog()
         self.catalog_color_names = {}
         self.catalog_color_vecs = {}
-        self.catalog_hsv_raw = {}
-        self._load_precomputed_hsv()
+        self.catalog_lab = {}
+        self.catalog_has_kw = {}
+        self.catalog_color_accept = {}
+        self._load_color_profiles()
         gc.collect()
 
     @staticmethod
@@ -404,92 +531,23 @@ class NibrasRecommendationServer:
             return v
         return self._find_best_image_for_row(row)
 
-    @staticmethod
-    def _hsv_vec_to_color_name(vec):
-        h, s, v = float(vec[0]), float(vec[1]), float(vec[2])
-        # Keep chromatic navy/maroon/emerald distinct from black when saturation is clear
-        if v < 0.06 or (v < 0.18 and s < 0.25):
-            return "Hitam / Gelap"
-        if s < 0.12:
-            if v > 0.80:
-                return "Putih / Broken White"
-            if v > 0.35:
-                return "Abu-abu Netral"
-            return "Hitam / Gelap"
-        deg = (h % 1.0) * 360.0
-        if deg < 18 or deg >= 340:
-            return "Merah / Maroon"
-        if deg < 42:
-            return "Terracotta / Cokelat Hangat"
-        if deg < 70:
-            return "Krem / Gold / Kuning"
-        if deg < 165:
-            return "Hijau / Sage / Olive"
-        if deg < 255:
-            return "Biru / Navy / Denim"
-        return "Ungu / Lavender / Plum"
-
-    def _load_precomputed_hsv(self):
-        p = self._find_artifact("curated_nibras_hsv_dom.npy")
+    def _load_color_profiles(self):
+        """Profil warna 251 katalog (CIELAB) dari catalog_color_profiles.json; diterima = bucket foto + kata kunci nama."""
+        p = self._find_artifact("catalog_color_profiles.json")
         if not p:
             return
         try:
-            hsv = np.load(p)
-            if len(hsv) == len(self.catalog_df):
-                for idx, row in self.catalog_df.iterrows():
-                    pid = row["product_id"]
-                    v = np.asarray(hsv[idx], dtype=np.float32)
-                    nrm = float(np.linalg.norm(v))
-                    self.catalog_hsv_raw[pid] = v
-                    self.catalog_color_vecs[pid] = (v / nrm) if nrm > 1e-8 else v
-                    self.catalog_color_names[pid] = self._hsv_vec_to_color_name(v)
+            with open(p, "r", encoding="utf-8") as f:
+                prof = json.load(f)
+            for pid, d in prof.items():
+                b_new = lab_to_bucket(d["lab"])
+                has_kw = bool(d.get("has_kw"))
+                self.catalog_lab[pid] = d["lab"]
+                self.catalog_color_names[pid] = d["bucket"] if has_kw else b_new
+                self.catalog_color_accept[pid] = d["accepted"] if has_kw else [b_new]
+                self.catalog_has_kw[pid] = has_kw
         except Exception:
             pass
-
-    @staticmethod
-    def extract_foreground_color_features(pil_img):
-        img = ImageOps.exif_transpose(pil_img).convert("RGB")
-        img.thumbnail((160, 160))
-        a = np.asarray(img, dtype=np.float32)
-        h, w, _ = a.shape
-        ring = np.zeros((h, w), dtype=bool)
-        b = max(3, int(0.10 * min(h, w)))
-        ring[:b], ring[-b:], ring[:, :b], ring[:, -b:] = True, True, True, True
-        q = (a // 20).astype(np.int32)
-        key = q[..., 0] * 256 + q[..., 1] * 16 + q[..., 2]
-        ks, cs = np.unique(key[ring], return_counts=True)
-        pal = [np.median(a[ring & (key == k)], axis=0) for k, c in zip(ks, cs) if c / ring.sum() >= 0.08]
-
-        # Focus on center chest/torso region to avoid head/skin and side background bleed
-        y0, y1, x0, x1 = int(h * 0.36), int(h * 0.72), int(w * 0.36), int(w * 0.64)
-        reg = a[y0:y1, x0:x1].reshape(-1, 3)
-        keep = np.ones(len(reg), dtype=bool)
-        for pc in pal:
-            keep &= np.linalg.norm(reg - pc, axis=1) > 55.0
-        r, g, bb = reg[:, 0], reg[:, 1], reg[:, 2]
-        cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * bb
-        cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * bb
-        keep &= ~((cr > 133.0) & (cr < 175.0) & (cb > 77.0) & (cb < 128.0))
-        if keep.sum() < 0.08 * len(reg):
-            keep = np.ones(len(reg), dtype=bool)
-        px = reg[keep]
-        qk = (px // 24).astype(np.int32)
-        kk = qk[:, 0] * 144 + qk[:, 1] * 12 + qk[:, 2]
-        u, c = np.unique(kk, return_counts=True)
-        sel = px[kk == u[np.argmax(c)]]
-        rgb = np.median(sel, axis=0) / 255.0
-        hh, ss, vv = colorsys.rgb_to_hsv(float(rgb[0]), float(rgb[1]), float(rgb[2]))
-        raw_hsv = np.array([hh, ss, vv], dtype=np.float32)
-        cname = NibrasRecommendationServer._hsv_vec_to_color_name(raw_hsv)
-        return raw_hsv, cname, cname.lower().split("/")
-
-    @staticmethod
-    def _hsv_similarity(q_hsv, cat_hsv):
-        dh = abs(float(q_hsv[0]) - float(cat_hsv[0]))
-        dh = min(dh, 1.0 - dh)
-        ds = abs(float(q_hsv[1]) - float(cat_hsv[1]))
-        dv = abs(float(q_hsv[2]) - float(cat_hsv[2]))
-        return float(np.clip(1.0 - (1.4 * dh + 0.45 * ds + 0.25 * dv), 0.0, 1.0))
 
     # ------------------------------------------------------------------
     # LAZY LOADERS PER TAB + gc.collect()
@@ -626,8 +684,49 @@ class NibrasRecommendationServer:
         gc.collect()
 
     # ------------------------------------------------------------------
-    # TAB 1: LIVE IMAGE 3-LEVEL & VISUAL SEARCH (ONNX + DYNAMIC THRESHOLD)
+    # TAB 1: LIVE IMAGE 3-LEVEL & VISUAL SEARCH (ONNX + DOMAIN ADAPTER + CIELAB)
     # ------------------------------------------------------------------
+    CLASS_LABELS = {
+        "koko": "Koko / Busana Pria",
+        "gamis": "Gamis / Busana Muslimah",
+    }
+    CATEGORY_TO_CLASS = {
+        "Baju Cowo Dewasa": "koko",
+        "Baju Cowok Anak": "koko",
+        "Baju Cewe Dewasa": "gamis",
+        "Baju Cewe Anak": "gamis",
+    }
+    # Label Kaggle yang jelas bukan busana atas; label lunak (bawahan/dalaman) ditolak bila yakin
+    NONGARMENT_L3 = {
+        "Watches", "Handbags", "Backpacks", "Wallets", "Belts", "Sunglasses", "Casual Shoes",
+        "Sports Shoes", "Formal Shoes", "Sandals", "Flip Flops", "Heels", "Flats", "Sports Sandals",
+        "Clutches", "Perfume and Body Mist", "Earrings", "Pendant", "Necklace and Chains", "Bracelet",
+        "Ring", "Caps", "Socks", "Mobile Phones", "Deodorant", "Lipstick", "Nail Polish",
+    }
+    SOFT_REJECT_L3 = {"Jeans", "Trousers", "Shorts", "Briefs", "Bra", "Track Pants", "Leggings", "Capris", "Tights", "Trunk", "Boxers"}
+    MIN_MATCH_VISUAL = 0.55
+    COLOR_GATE_DE = 14.0
+
+    def _get_domain_clf(self):
+        if getattr(self, "_domain_clf", None) is None:
+            p = self._find_artifact("nibras_domain_classifier.pkl")
+            self._domain_clf = _safe_load_pkl(p) if p else {}
+        return self._domain_clf
+
+    def _domain_proba(self, feat_list):
+        clf = self._get_domain_clf()
+        if not clf or "model" not in clf:
+            return {}
+        pr = clf["model"].predict_proba(np.stack(feat_list)).mean(axis=0)
+        return {c: float(p) for c, p in zip(clf["classes"], pr)}
+
+    def _empty_match(self, df, info, reason, label):
+        info = dict(info)
+        info["detected_garment_type"] = label
+        info["empty_reason"] = reason
+        gc.collect()
+        return df.iloc[0:0].copy(), pd.DataFrame(), info
+
     def match_image_and_text(
         self,
         uploaded_pil_image=None,
@@ -643,123 +742,96 @@ class NibrasRecommendationServer:
         if max_price and int(max_price) > 0:
             known_ok = (df["price_idr"] > 0) & (df["price_idr"] != 99999) & (df["price_idr"] <= float(max_price))
             df = df[known_ok]
+        has_text = bool(str(user_text or "").strip())
+        sent_info = self.predict_live_review(user_text) if has_text else None
+        info = {
+            "detected_color": "-", "l1_pred": "-", "l2_pred": "-", "l3_pred": "-", "cnn_conf": 0.0,
+            "visual_engine": "-", "detected_garment_type": "Pencarian Teks", "empty_reason": "",
+            "svm_sentiment_score": sent_info["skor_sentimen_svm"] if sent_info else None,
+            "svm_engine": sent_info["engine"] if sent_info else "-",
+            "domain_probs": {},
+        }
         if df.empty:
-            return df, pd.DataFrame(), {
-                "detected_color": "-", "l1_pred": "-", "l2_pred": "-", "l3_pred": "-",
-                "cnn_conf": 0.0, "visual_engine": "-", "svm_sentiment_score": 0.0, "svm_engine": "-",
-                "detected_garment_type": "Tidak Ada Filter Cocok", "empty_reason": "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.",
-            }
+            return self._empty_match(df, info, "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.", "Tidak Ada Filter Cocok")
 
-        q_cvec, q_cname = (None, "Netral")
-        l1_pred, l2_pred, l3_pred, cnn_conf = "Apparel", "Topwear", "Kurtas", 0.0
-        p2_max = 0.0
-        visual_engine = "HSV + Embedding Visual"
-        q_vis_vec = None
-
+        q_lab, w_cos = None, None
         if uploaded_pil_image is not None:
-            q_cvec, q_cname, _ = self.extract_foreground_color_features(uploaded_pil_image)
-            if use_deep_cnn:
-                res_full = self._infer_condition_cnn_onnx(uploaded_pil_image)
-                if res_full is not None:
-                    p1, p2, p3, gf = res_full
-                    img_t = ImageOps.exif_transpose(uploaded_pil_image).convert("RGB")
-                    iw, ih = img_t.size
-                    torso_img = img_t.crop((int(iw * 0.15), int(ih * 0.20), int(iw * 0.85), int(ih * 0.88)))
-                    res_torso = self._infer_condition_cnn_onnx(torso_img)
-                    if res_torso is not None:
-                        gm = gf + res_torso[3]
-                        gn = float(np.linalg.norm(gm))
-                        q_vis_vec = (gm / gn) if gn > 1e-8 else gf
-                    else:
-                        q_vis_vec = gf
+            q_lab, q_bucket, _ = extract_garment_color(uploaded_pil_image)
+            info["detected_color"] = q_bucket
+            res_full = self._infer_condition_cnn_onnx(uploaded_pil_image) if use_deep_cnn else None
+            if res_full is None:
+                return self._empty_match(df, info, "Model visual belum dapat dimuat. Muat ulang halaman lalu coba lagi.", "Model Belum Siap")
+            p1, p2, p3, g_full = res_full
+            img_t = ImageOps.exif_transpose(uploaded_pil_image).convert("RGB")
+            iw, ih = img_t.size
+            res_torso = self._infer_condition_cnn_onnx(img_t.crop((int(iw * 0.15), int(ih * 0.20), int(iw * 0.85), int(ih * 0.88))))
+            g_torso = res_torso[3] if res_torso is not None else g_full
+            res_low = self._infer_condition_cnn_onnx(img_t.crop((int(iw * 0.05), int(ih * 0.50), int(iw * 0.95), ih)))
+            res_up = self._infer_condition_cnn_onnx(img_t.crop((int(iw * 0.05), 0, int(iw * 0.95), int(ih * 0.55))))
+            g_low = res_low[3] if res_low is not None else g_full
+            g_up = res_up[3] if res_up is not None else g_full
+            g_mix = g_full + g_torso
+            g_mix = g_mix / max(float(np.linalg.norm(g_mix)), 1e-8)
 
-                    meta = self._get_hierarchy_meta()
-                    c1 = meta.get("l1_classes", self._vgg_classes)
-                    c2 = meta.get("l2_classes", [])
-                    c3 = meta.get("l3_classes", [])
-                    i1, i2, i3 = int(np.argmax(p1)), int(np.argmax(p2)), int(np.argmax(p3))
-                    l1_pred = c1[i1] if i1 < len(c1) else "Apparel"
-                    l2_pred = c2[i2] if i2 < len(c2) else "Topwear"
-                    l3_pred = c3[i3] if i3 < len(c3) else "Kurtas"
-                    p2_max = float(p2[i2]) if i2 < len(p2) else 0.0
-                    cnn_conf = round(float(p3[i3]), 4)
-                    visual_engine = "Condition-CNN ONNX Runtime (1280-D + HSV)"
+            meta = self._get_hierarchy_meta()
+            c1, c2, c3 = meta.get("l1_classes", self._vgg_classes), meta.get("l2_classes", []), meta.get("l3_classes", [])
+            i1, i2, i3 = int(np.argmax(p1)), int(np.argmax(p2)), int(np.argmax(p3))
+            info["l1_pred"] = c1[i1] if i1 < len(c1) else "-"
+            info["l2_pred"] = c2[i2] if i2 < len(c2) else "-"
+            info["l3_pred"] = c3[i3] if i3 < len(c3) else "-"
+            info["cnn_conf"] = round(float(p3[i3]), 4)
+            info["visual_engine"] = "Condition-CNN ONNX + Domain Adapter Nibras + CIELAB"
+            probs = self._domain_proba([np.hstack([g_full, g_low, g_up]), np.hstack([g_torso, g_low, g_up])])
+            info["domain_probs"] = probs
+            best_cls = max(probs, key=probs.get) if probs else None
+            best_p = probs.get(best_cls, 0.0) if best_cls else 0.0
 
-        vis_embs = self._get_vis_embeddings()
-        raw_cos_scores = {}
-        hsv_sims = {}
-        vis_scores = []
-        for idx in df.index:
-            pid = df.at[idx, "product_id"]
-            if q_cvec is not None and pid in self.catalog_hsv_raw:
-                c_sim = self._hsv_similarity(q_cvec, self.catalog_hsv_raw[pid])
-            else:
-                c_sim = 0.5
-            hsv_sims[idx] = c_sim
-
-            if q_vis_vec is not None and vis_embs is not None and idx < len(vis_embs) and len(q_vis_vec) == vis_embs.shape[1]:
-                cos_v = float(np.clip(np.dot(q_vis_vec, vis_embs[idx]), 0.0, 1.0))
-                raw_cos_scores[idx] = cos_v
-                s_v = 0.78 * cos_v + 0.22 * c_sim
-            elif q_cvec is not None:
-                s_v = c_sim
-            else:
-                s_v = 0.5
-            vis_scores.append(s_v)
-
-        df["Match_Visual"] = np.round(vis_scores, 4)
-
-        # Fashion / garment gate + automatic garment type alignment
-        detected_garment_type = "Pencarian Teks"
-        empty_reason = ""
-        if uploaded_pil_image is not None:
-            max_cos = max(raw_cos_scores.values()) if raw_cos_scores else 0.0
-            valid_l2 = {"Topwear", "Dress", "Loungewear and Nightwear", "Saree"}
-            is_fashion = (q_vis_vec is None) or (
-                l1_pred == "Apparel" and ((l2_pred in valid_l2 and p2_max >= 0.45) or max_cos >= 0.65)
+            strong_l1_reject = (info["l1_pred"] != "Apparel") and (
+                (info["l3_pred"] in self.NONGARMENT_L3 and info["cnn_conf"] >= 0.45)
+                or best_p < 0.80
+                or (info["l1_pred"] in ("Footwear", "Personal Care") and info["cnn_conf"] >= 0.45)
             )
-            if not is_fashion:
-                gc.collect()
-                return df.iloc[0:0].copy(), pd.DataFrame(), {
-                    "detected_color": q_cname,
-                    "l1_pred": l1_pred,
-                    "l2_pred": l2_pred,
-                    "l3_pred": l3_pred,
-                    "cnn_conf": cnn_conf,
-                    "visual_engine": visual_engine,
-                    "svm_sentiment_score": 0.0,
-                    "svm_engine": "-",
-                    "detected_garment_type": "Bukan Busana Nibras",
-                    "empty_reason": "Foto yang diunggah tidak terdeteksi sebagai busana yang sesuai dengan koleksi Nibras House. Coba foto busana lebih dekat dengan latar belakang polos.",
-                }
-
-            # Weighted kNN over top visual matches to keep koko vs gamis aligned
-            if raw_cos_scores:
-                top_idx = sorted(raw_cos_scores, key=raw_cos_scores.get, reverse=True)[:5]
-                votes = {}
-                for tidx in top_idx:
-                    gt = df.at[tidx, "Garment_Type"]
-                    votes[gt] = votes.get(gt, 0.0) + max(raw_cos_scores[tidx], 0.0) ** 4
-                tot_v = sum(votes.values()) or 1.0
-                best_gt = max(votes, key=votes.get)
-                gt_share = votes[best_gt] / tot_v
-            else:
-                best_gt, gt_share = "gamis", 0.0
-
+            nongarment = (
+                strong_l1_reject
+                or (info["l3_pred"] in self.NONGARMENT_L3 and (info["cnn_conf"] >= 0.45 or best_p < 0.80))
+                or (info["l3_pred"] in self.SOFT_REJECT_L3 and (info["cnn_conf"] >= 0.45 or best_p < 0.60))
+            )
+            if nongarment:
+                return self._empty_match(
+                    df, info,
+                    "Foto yang diunggah tidak terdeteksi sebagai busana atas yang sesuai dengan koleksi Nibras House. Coba foto busana lebih dekat dengan latar polos.",
+                    "Bukan Busana Nibras",
+                )
             if category_filter == "Semua":
-                if (l3_pred == "Shirts" and cnn_conf >= 0.45) or (best_gt == "koko" and gt_share >= 0.55):
-                    detected_garment_type = "Koko / Kemeja Pria"
-                    df = df[df["Garment_Type"] == "koko"]
-                elif best_gt == "gamis" and gt_share >= 0.60:
-                    detected_garment_type = "Gamis / Busana Muslimah"
-                    df = df[df["Garment_Type"] == "gamis"]
-                else:
-                    detected_garment_type = "Busana Muslim"
+                if best_cls is None or best_p < 0.50:
+                    return self._empty_match(df, info, "Jenis busana pada foto belum dapat dipastikan. Coba foto yang lebih jelas atau pilih kategori secara manual.", "Jenis Belum Pasti")
+                info["detected_garment_type"] = self.CLASS_LABELS[best_cls]
+                df = df[df["category"].map(self.CATEGORY_TO_CLASS) == best_cls]
+                if best_cls == "koko":
+                    df = df[df["Garment_Type"] != "gamis"]
             else:
-                detected_garment_type = category_filter
+                info["detected_garment_type"] = category_filter
+
+            vis_embs = self._get_vis_embeddings()
+            cos = np.array([
+                float(np.clip(np.dot(g_mix, vis_embs[i]), 0.0, 1.0)) if vis_embs is not None and i < len(vis_embs) else 0.0
+                for i in df.index
+            ])
+            de = np.array([delta_e(q_lab, self.catalog_lab[p]) if p in self.catalog_lab else 99.0 for p in df["product_id"]])
+            has_kw = np.array([self.catalog_has_kw.get(p, False) for p in df["product_id"]])
+            same_bucket = np.array([q_bucket in self.catalog_color_accept.get(p, []) for p in df["product_id"]])
+            tprob = np.array([probs.get(self.CATEGORY_TO_CLASS.get(c, ""), 0.0) for c in df["category"]])
+            cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
+            # nama produk bermakna warna = acuan utama (foto gerai pucat); tanpa kata warna pakai jarak CIELAB
+            color_sim = np.where(has_kw, np.where(same_bucket, 0.9, 0.0), np.clip(1.0 - de / 45.0, 0.0, 1.0))
+            df["Match_Visual"] = np.round(0.40 * cos_scaled + 0.35 * color_sim + 0.25 * tprob, 4)
+            df["Selisih_Warna"] = np.round(de, 1)
+            df["_color_ok"] = same_bucket
+        else:
+            df["Match_Visual"] = 0.0
+            df["_color_ok"] = True
 
         q_text = str(user_text or "").strip().lower()
-        sent_info = self.predict_live_review(user_text or "busana muslim nyaman")
         if SKLEARN_AVAILABLE and q_text and not df.empty:
             vec_q = TfidfVectorizer(ngram_range=(1, 2), min_df=1)
             docs = (
@@ -767,68 +839,34 @@ class NibrasRecommendationServer:
                 + df["description"].astype(str) + " " + df["review_text"].astype(str)
             ).str.lower().tolist()
             mat = vec_q.fit_transform(docs + [q_text])
-            txt_scores = cosine_similarity(mat[:-1], mat[-1:]).flatten().tolist()
+            df["Match_Teks"] = np.round(cosine_similarity(mat[:-1], mat[-1:]).flatten(), 4)
         else:
-            txt_scores = [0.0 if uploaded_pil_image is not None else 0.5] * len(df)
-
-        qual_scores = df["Skor_Cascading"].astype(float).clip(0.0, 1.0).tolist()
-        df["Match_Teks"] = np.round(txt_scores, 4)
+            df["Match_Teks"] = 0.0
 
         if uploaded_pil_image is not None:
-            if q_text:
-                w_v, w_t, w_q = 0.72, 0.18, 0.10
+            df["Match_Score"] = np.round(0.85 * df["Match_Visual"] + 0.15 * df["Match_Teks"], 4) if has_text else df["Match_Visual"]
+            df = df[df["_color_ok"] & (df["Match_Visual"] >= self.MIN_MATCH_VISUAL)]
+            if not df.empty:
+                best = float(df["Match_Visual"].max())
+                df = df[df["Match_Visual"] >= best - 0.08]
             else:
-                w_v, w_t, w_q = 0.88, 0.0, 0.12
+                if info["l3_pred"] == "Tshirts" and info["cnn_conf"] >= 0.70 and category_filter == "Semua":
+                    info["detected_garment_type"] = "Kaos / Atasan Kasual"
+                info["empty_reason"] = "Belum ditemukan koleksi Nibras dengan jenis, warna, dan bentuk yang cukup mirip dengan foto ini. Coba foto lebih dekat dengan latar polos atau ubah filter."
         else:
-            w_v, w_t, w_q = 0.25, 0.60, 0.15
-
-        df["Match_Score"] = np.round(
-            w_v * df["Match_Visual"] + w_t * df["Match_Teks"] + w_q * pd.Series(qual_scores, index=df.index),
-            4,
-        )
-
-        # Dynamic Threshold (0..top_k) instead of forcing fixed count
-        if uploaded_pil_image is not None and not df.empty:
-            best_vis = float(df["Match_Visual"].max())
-            min_vis_floor = 0.37
-            if best_vis < min_vis_floor:
-                df = df.iloc[0:0].copy()
-                empty_reason = "Belum ditemukan koleksi Nibras yang cukup mirip dengan foto ini. Coba foto busana lebih dekat dengan latar polos atau ubah filter."
-            else:
-                gap = 0.12 if best_vis >= 0.78 else (0.08 if best_vis >= 0.52 else 0.06)
-                cutoff = max(min_vis_floor, best_vis - gap)
-                df = df[df["Match_Visual"] >= cutoff]
-                if df.empty:
-                    empty_reason = "Belum ditemukan koleksi Nibras yang memenuhi batas kemiripan."
-        elif q_text and not df.empty:
+            df["Match_Score"] = df["Match_Teks"]
             df = df[df["Match_Teks"] > 0.05]
             if df.empty:
-                empty_reason = "Belum ditemukan busana yang sesuai dengan kata kunci catatan Anda."
+                info["empty_reason"] = "Belum ditemukan busana yang sesuai dengan kata kunci catatan Anda."
 
         top_df = df.sort_values("Match_Score", ascending=False).head(int(top_k)).copy()
-
         mix_df = pd.DataFrame()
         if not top_df.empty:
-            best = top_df.iloc[0]
-            partners = self.SARIMBIT_PARTNERS.get(best["category"], [])
+            partners = self.SARIMBIT_PARTNERS.get(top_df.iloc[0]["category"], [])
             if partners:
-                mix_df = self.catalog_df[self.catalog_df["category"].isin(partners)].sort_values(
-                    "Skor_Cascading", ascending=False
-                ).head(3).copy()
-
+                mix_df = self.catalog_df[self.catalog_df["category"].isin(partners)].sort_values("Skor_Cascading", ascending=False).head(3).copy()
         gc.collect()
-        return top_df, mix_df, {
-            "detected_color": q_cname,
-            "l1_pred": l1_pred,
-            "l2_pred": l2_pred,
-            "l3_pred": l3_pred,
-            "cnn_conf": cnn_conf,
-            "visual_engine": visual_engine,
-            "svm_sentiment_score": sent_info["skor_sentimen_svm"],
-            "svm_engine": sent_info["engine"],
-            "detected_garment_type": detected_garment_type,
-            "empty_reason": empty_reason,
-        }
+        return top_df, mix_df, info
 
     # ------------------------------------------------------------------
     # TAB 2: LIVE TEXT SENTIMENT (HYBRID SVM RBF)
@@ -1065,18 +1103,7 @@ class NibrasRecommendationServer:
         elif is_anak:
             cats = ["Baju Cowok Anak", "Baju Cewe Anak"]
 
-        color_tokens = {
-            "Biru / Navy / Denim": ("biru", "navy", "denim", "dongker", "blue"),
-            "Hijau / Sage / Olive": ("hijau", "sage", "olive", "emerald", "moss", "green"),
-            "Merah / Maroon": ("merah", "maroon", "marun", "red"),
-            "Putih / Broken White": ("putih", "white", "broken white"),
-            "Hitam / Gelap": ("hitam", "gelap", "black"),
-            "Terracotta / Cokelat Hangat": ("cokelat", "coklat", "terracotta", "mocca", "brown", "truffle"),
-            "Ungu / Lavender / Plum": ("ungu", "lilac", "lavender", "plum", "mauve", "purple"),
-            "Abu-abu Netral": ("abu", "grey", "gray"),
-            "Krem / Gold / Kuning": ("krem", "cream", "gold", "kuning", "yellow"),
-        }
-        req_colors = [cname for cname, kws in color_tokens.items() if any(re.search(rf"\b{k}\b", query_low) for k in kws)]
+        req_colors = keyword_color_buckets(query_low)
         return cats, req_colors
 
     def rag_search_nibras(self, query, top_k=5):
@@ -1112,10 +1139,7 @@ class NibrasRecommendationServer:
         if req_cats:
             cand_df = cand_df[cand_df["category"].isin(req_cats)]
         if req_colors:
-            cand_df = cand_df[
-                cand_df["product_id"].map(lambda p: self.catalog_color_names.get(p, "") in req_colors)
-                | cand_df["product_name"].astype(str).str.lower().apply(lambda nm: any(c.split("/")[0].strip().lower() in nm for c in req_colors))
-            ]
+            cand_df = cand_df[cand_df["product_id"].map(lambda p: bool(set(self.catalog_color_accept.get(p, [])) & set(req_colors)))]
         if budget is not None:
             cand_df = cand_df[(cand_df["price_idr"] > 0) & (cand_df["price_idr"] != 99999) & (cand_df["price_idr"] <= budget)]
 

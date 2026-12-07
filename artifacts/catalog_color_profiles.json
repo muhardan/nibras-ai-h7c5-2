@@ -1,0 +1,3399 @@
+{
+"BOA9": {
+"lab": [
+66.8,
+0.36,
+0.38
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive",
+"Cokelat / Milo / Krem",
+"Ungu / Lilac"
+],
+"keywords": [
+"Hijau / Sage / Olive",
+"Cokelat / Milo / Krem",
+"Ungu / Lilac"
+]
+},
+"BOA10": {
+"lab": [
+65.27,
+0.03,
+1.85
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BOA11": {
+"lab": [
+72.32,
+2.05,
+3.02
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": [
+"Merah / Maroon"
+]
+},
+"BOA12": {
+"lab": [
+81.34,
+-7.56,
+-5.4
+],
+"bucket": "Biru / Denim",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA13": {
+"lab": [
+69.03,
+-1.11,
+3.86
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BOA14": {
+"lab": [
+60.91,
+1.36,
+-1.57
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Abu-abu"
+],
+"keywords": [
+"Abu-abu"
+]
+},
+"BOA15": {
+"lab": [
+55.54,
+-0.12,
+-5.44
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BOA16": {
+"lab": [
+55.5,
+4.69,
+-2.36
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA17": {
+"lab": [
+45.23,
+0.15,
+-4.74
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BOA18": {
+"lab": [
+77.49,
+1.46,
+2.35
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA19": {
+"lab": [
+68.75,
+-0.42,
+9.73
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": [
+"Pink / Rose"
+]
+},
+"BOA20": {
+"lab": [
+47.71,
+-1.51,
+2.16
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"BOA21": {
+"lab": [
+35.69,
+1.03,
+-1.97
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"BOA22": {
+"lab": [
+23.38,
+2.88,
+-10.94
+],
+"bucket": "Hitam",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA23": {
+"lab": [
+65.28,
+5.88,
+-0.18
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA24": {
+"lab": [
+72.55,
+11.17,
+3.35
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA25": {
+"lab": [
+73.72,
+10.88,
+-1.42
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA26": {
+"lab": [
+46.88,
+16.73,
+5.69
+],
+"bucket": "Merah / Maroon",
+"has_kw": true,
+"accepted": [
+"Pink / Rose",
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Pink / Rose",
+"Cokelat / Milo / Krem"
+]
+},
+"BOA27": {
+"lab": [
+42.31,
+4.31,
+-1.73
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA28": {
+"lab": [
+35.93,
+6.24,
+-10.99
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"BOA29": {
+"lab": [
+75.38,
+10.52,
+-0.54
+],
+"bucket": "Pink / Rose",
+"has_kw": false,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": []
+},
+"BOA30": {
+"lab": [
+66.56,
+5.91,
+5.98
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA31": {
+"lab": [
+50.05,
+8.27,
+-5.06
+],
+"bucket": "Ungu / Lilac",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA32": {
+"lab": [
+71.56,
+11.11,
+5.83
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": [
+"Pink / Rose"
+]
+},
+"BOA33": {
+"lab": [
+22.68,
+5.88,
+-4.14
+],
+"bucket": "Hitam",
+"has_kw": true,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": [
+"Pink / Rose"
+]
+},
+"BOA34": {
+"lab": [
+66.56,
+16.57,
+8.26
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BOA35": {
+"lab": [
+58.86,
+0.01,
+8.54
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BOD_001": {
+"lab": [
+79.75,
+13.14,
+-1.96
+],
+"bucket": "Pink / Rose",
+"has_kw": false,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": []
+},
+"BOD_002": {
+"lab": [
+76.82,
+1.35,
+2.72
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BOD_003": {
+"lab": [
+41.21,
+43.41,
+16.85
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"BOD_004": {
+"lab": [
+56.12,
+6.79,
+-2.81
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB118": {
+"lab": [
+76.83,
+-0.03,
+-3.61
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB119": {
+"lab": [
+59.41,
+-5.7,
+-4.72
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB120": {
+"lab": [
+31.6,
+26.82,
+-1.74
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB121": {
+"lab": [
+88.89,
+1.45,
+-2.0
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB122": {
+"lab": [
+13.31,
+0.09,
+0.66
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB123": {
+"lab": [
+44.1,
+19.38,
+7.19
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB124": {
+"lab": [
+18.98,
+3.59,
+-14.86
+],
+"bucket": "Navy / Biru Tua",
+"has_kw": false,
+"accepted": [
+"Navy / Biru Tua"
+],
+"keywords": []
+},
+"WEB125": {
+"lab": [
+85.52,
+0.14,
+-13.37
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB126": {
+"lab": [
+60.96,
+13.02,
+-5.87
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB127": {
+"lab": [
+53.44,
+1.61,
+-29.32
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB128": {
+"lab": [
+66.76,
+16.12,
+24.55
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB129": {
+"lab": [
+22.76,
+-0.75,
+-5.79
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB130": {
+"lab": [
+76.5,
+3.69,
+-6.36
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB131": {
+"lab": [
+50.98,
+-1.69,
+-17.75
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB132": {
+"lab": [
+45.99,
+14.8,
+10.69
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB133": {
+"lab": [
+61.57,
+15.94,
+15.21
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB134": {
+"lab": [
+12.09,
+0.08,
+-0.61
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB135": {
+"lab": [
+69.11,
+0.04,
+-0.02
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB136": {
+"lab": [
+29.49,
+-7.94,
+15.41
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB137": {
+"lab": [
+64.66,
+6.65,
+-3.16
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB138": {
+"lab": [
+67.45,
+1.06,
+-0.0
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB139": {
+"lab": [
+68.98,
+2.98,
+0.94
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Putih"
+],
+"keywords": [
+"Putih"
+]
+},
+"WEB140": {
+"lab": [
+58.96,
+10.24,
+2.07
+],
+"bucket": "Pink / Rose",
+"has_kw": false,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": []
+},
+"WEB141": {
+"lab": [
+14.77,
+-0.0,
+0.08
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB142": {
+"lab": [
+69.89,
+3.74,
+8.08
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB143": {
+"lab": [
+69.76,
+3.44,
+-1.35
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB144": {
+"lab": [
+70.14,
+0.07,
+5.68
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB145": {
+"lab": [
+74.48,
+2.27,
+-2.69
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB146": {
+"lab": [
+74.73,
+-0.34,
+-0.5
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB147": {
+"lab": [
+54.02,
+1.31,
+-10.86
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB148": {
+"lab": [
+57.08,
+14.12,
+8.12
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"BED1": {
+"lab": [
+66.48,
+1.36,
+1.96
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BED2": {
+"lab": [
+68.18,
+1.33,
+4.12
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BED3": {
+"lab": [
+61.37,
+-18.5,
+-13.83
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"BED4": {
+"lab": [
+70.74,
+0.94,
+0.52
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"BED5": {
+"lab": [
+46.68,
+13.22,
+8.89
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"BED6": {
+"lab": [
+58.55,
+0.86,
+1.79
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BED7": {
+"lab": [
+81.13,
+0.61,
+-1.31
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Putih"
+],
+"keywords": [
+"Putih"
+]
+},
+"BED8": {
+"lab": [
+78.22,
+0.74,
+0.9
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Putih"
+],
+"keywords": [
+"Putih"
+]
+},
+"BED9": {
+"lab": [
+40.97,
+11.01,
+-1.09
+],
+"bucket": "Merah / Maroon",
+"has_kw": true,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": [
+"Ungu / Lilac"
+]
+},
+"BED10": {
+"lab": [
+58.82,
+22.36,
+15.93
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": [
+"Pink / Rose"
+]
+},
+"BED11": {
+"lab": [
+40.64,
+46.95,
+37.0
+],
+"bucket": "Merah / Maroon",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BED12": {
+"lab": [
+64.96,
+-2.19,
+11.56
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BED13": {
+"lab": [
+37.32,
+8.33,
+11.02
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BED14": {
+"lab": [
+82.42,
+1.01,
+13.27
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Hitam"
+],
+"keywords": [
+"Hitam"
+]
+},
+"BED15": {
+"lab": [
+59.44,
+0.9,
+-4.19
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BED16": {
+"lab": [
+70.39,
+2.92,
+-1.31
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BED17": {
+"lab": [
+49.37,
+38.82,
+35.75
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"BED18": {
+"lab": [
+62.62,
+11.41,
+10.53
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BED19": {
+"lab": [
+71.38,
+2.66,
+-0.45
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"BED20": {
+"lab": [
+46.96,
+3.1,
+4.51
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Abu-abu"
+],
+"keywords": [
+"Abu-abu"
+]
+},
+"BED21": {
+"lab": [
+38.23,
+3.82,
+-1.42
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Abu-abu"
+],
+"keywords": [
+"Abu-abu"
+]
+},
+"BED22": {
+"lab": [
+58.63,
+1.07,
+2.22
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BED23": {
+"lab": [
+33.18,
+34.06,
+8.9
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"BED24": {
+"lab": [
+18.36,
+0.05,
+-1.44
+],
+"bucket": "Hitam",
+"has_kw": true,
+"accepted": [
+"Hitam"
+],
+"keywords": [
+"Hitam"
+]
+},
+"BOA1": {
+"lab": [
+75.41,
+4.25,
+-1.86
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Putih"
+],
+"keywords": [
+"Putih"
+]
+},
+"BOA2": {
+"lab": [
+84.44,
+2.07,
+3.43
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"BOA3": {
+"lab": [
+70.1,
+9.39,
+8.75
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"BOA4": {
+"lab": [
+81.64,
+-5.51,
+2.05
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOA6": {
+"lab": [
+81.66,
+-5.14,
+5.38
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem",
+"Ungu / Lilac"
+],
+"keywords": [
+"Cokelat / Milo / Krem",
+"Ungu / Lilac"
+]
+},
+"BOA7": {
+"lab": [
+48.96,
+3.23,
+-11.86
+],
+"bucket": "Biru / Denim",
+"has_kw": true,
+"accepted": [
+"Navy / Biru Tua"
+],
+"keywords": [
+"Navy / Biru Tua"
+]
+},
+"BOA8": {
+"lab": [
+70.11,
+-1.11,
+5.98
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Abu-abu"
+],
+"keywords": [
+"Abu-abu"
+]
+},
+"WEB149": {
+"lab": [
+20.28,
+-1.15,
+-11.88
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB150": {
+"lab": [
+71.29,
+3.91,
+-3.07
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB151": {
+"lab": [
+69.67,
+22.32,
+17.07
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB152": {
+"lab": [
+41.69,
+0.45,
+-21.26
+],
+"bucket": "Biru / Denim",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"WEB153": {
+"lab": [
+66.09,
+-4.55,
+13.37
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB154": {
+"lab": [
+77.75,
+11.57,
+75.28
+],
+"bucket": "Kuning / Mustard",
+"has_kw": false,
+"accepted": [
+"Kuning / Mustard"
+],
+"keywords": []
+},
+"WEB155": {
+"lab": [
+63.77,
+-13.16,
+0.22
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB156": {
+"lab": [
+43.76,
+2.28,
+-9.01
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB157": {
+"lab": [
+62.88,
+4.47,
+-6.09
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB158": {
+"lab": [
+64.16,
+-3.9,
+2.77
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB159": {
+"lab": [
+89.1,
+-0.79,
+-0.05
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB160": {
+"lab": [
+53.72,
+17.15,
+10.39
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB161": {
+"lab": [
+64.85,
+3.64,
+-10.48
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB162": {
+"lab": [
+55.24,
+-3.37,
+-20.99
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB163": {
+"lab": [
+63.36,
+-0.01,
+11.54
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB164": {
+"lab": [
+57.32,
+2.01,
+-15.3
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB165": {
+"lab": [
+99.03,
+-0.03,
+0.14
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB166": {
+"lab": [
+59.73,
+-2.08,
+1.51
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB167": {
+"lab": [
+4.56,
+2.22,
+-0.16
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB168": {
+"lab": [
+57.57,
+0.65,
+-13.15
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB169": {
+"lab": [
+6.17,
+0.21,
+0.11
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB170": {
+"lab": [
+37.09,
+-7.44,
+-3.98
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB171": {
+"lab": [
+73.57,
+0.28,
+-6.39
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB172": {
+"lab": [
+69.18,
+-0.12,
+1.81
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Putih"
+],
+"keywords": [
+"Putih"
+]
+},
+"WEB173": {
+"lab": [
+10.89,
+0.79,
+-3.27
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB174": {
+"lab": [
+8.95,
+0.25,
+-0.34
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB175": {
+"lab": [
+9.87,
+2.74,
+-2.46
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB176": {
+"lab": [
+69.86,
+0.16,
+6.61
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB177": {
+"lab": [
+56.68,
+0.33,
+6.49
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB178": {
+"lab": [
+68.45,
+2.71,
+-9.29
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB179": {
+"lab": [
+45.45,
+8.71,
+-4.29
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB180": {
+"lab": [
+75.34,
+8.89,
+7.46
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB086": {
+"lab": [
+73.41,
+0.94,
+-2.43
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB087": {
+"lab": [
+65.46,
+11.04,
+-5.93
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB088": {
+"lab": [
+43.71,
+9.07,
+-0.99
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB089": {
+"lab": [
+63.02,
+15.69,
+33.24
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB090": {
+"lab": [
+30.26,
+22.18,
+28.95
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB091": {
+"lab": [
+48.19,
+5.12,
+15.99
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB092": {
+"lab": [
+46.5,
+6.94,
+13.47
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB093": {
+"lab": [
+4.3,
+1.17,
+-2.63
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB094": {
+"lab": [
+46.39,
+-0.6,
+7.88
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB095": {
+"lab": [
+99.89,
+-0.04,
+0.03
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB096": {
+"lab": [
+9.74,
+1.58,
+-2.91
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB097": {
+"lab": [
+61.59,
+14.77,
+24.59
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB098": {
+"lab": [
+61.16,
+6.85,
+-6.97
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB099": {
+"lab": [
+4.83,
+0.98,
+-1.85
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB100": {
+"lab": [
+63.83,
+8.57,
+-4.06
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB101": {
+"lab": [
+89.06,
+1.01,
+-1.51
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB102": {
+"lab": [
+43.53,
+15.93,
+21.55
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB103": {
+"lab": [
+11.34,
+-0.03,
+0.02
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB104": {
+"lab": [
+31.29,
+2.56,
+1.79
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB105": {
+"lab": [
+47.33,
+12.48,
+3.72
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB106": {
+"lab": [
+72.83,
+-0.16,
+1.27
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB107": {
+"lab": [
+70.94,
+-7.61,
+5.64
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB108": {
+"lab": [
+78.5,
+-5.23,
+-10.01
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB109": {
+"lab": [
+68.2,
+14.57,
+9.75
+],
+"bucket": "Pink / Rose",
+"has_kw": false,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": []
+},
+"WEB110": {
+"lab": [
+81.79,
+0.24,
+5.25
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB111": {
+"lab": [
+75.12,
+-1.15,
+-21.22
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB112": {
+"lab": [
+43.14,
+7.22,
+-15.99
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB113": {
+"lab": [
+8.22,
+0.55,
+-0.42
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB114": {
+"lab": [
+3.31,
+0.96,
+-2.09
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB115": {
+"lab": [
+90.14,
+2.05,
+-0.52
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB116": {
+"lab": [
+71.83,
+2.68,
+-9.06
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB117": {
+"lab": [
+63.93,
+16.19,
+10.06
+],
+"bucket": "Pink / Rose",
+"has_kw": false,
+"accepted": [
+"Pink / Rose"
+],
+"keywords": []
+},
+"WEB055": {
+"lab": [
+27.3,
+-3.26,
+18.53
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB056": {
+"lab": [
+10.98,
+2.48,
+-3.71
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB057": {
+"lab": [
+95.83,
+-0.14,
+-0.94
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB058": {
+"lab": [
+40.44,
+2.03,
+0.22
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB059": {
+"lab": [
+50.08,
+6.32,
+-9.11
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB060": {
+"lab": [
+55.06,
+-5.45,
+-14.93
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB061": {
+"lab": [
+5.12,
+-0.12,
+-1.75
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB062": {
+"lab": [
+13.94,
+7.43,
+-4.81
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB063": {
+"lab": [
+75.61,
+-13.54,
+-7.04
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB064": {
+"lab": [
+48.93,
+-14.97,
+10.55
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB065": {
+"lab": [
+72.54,
+6.3,
+-3.6
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB066": {
+"lab": [
+27.59,
+4.08,
+0.47
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB067": {
+"lab": [
+7.16,
+2.38,
+2.9
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB068": {
+"lab": [
+51.17,
+3.47,
+-14.76
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB069": {
+"lab": [
+86.52,
+-1.1,
+7.24
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB070": {
+"lab": [
+54.05,
+5.18,
+6.19
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB071": {
+"lab": [
+61.31,
+2.69,
+-7.99
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB072": {
+"lab": [
+64.81,
+6.02,
+7.6
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB073": {
+"lab": [
+71.11,
+-0.68,
+-1.04
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB074": {
+"lab": [
+60.47,
+14.03,
+16.66
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB075": {
+"lab": [
+68.55,
+-1.25,
+2.38
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB076": {
+"lab": [
+86.29,
+8.66,
+16.09
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB077": {
+"lab": [
+76.19,
+2.5,
+0.43
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB078": {
+"lab": [
+10.58,
+0.33,
+-4.76
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB079": {
+"lab": [
+38.31,
+24.9,
+18.61
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB080": {
+"lab": [
+44.42,
+7.31,
+-16.38
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB081": {
+"lab": [
+81.0,
+1.97,
+-3.51
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB082": {
+"lab": [
+40.07,
+-4.1,
+-23.17
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB083": {
+"lab": [
+63.35,
+-0.03,
+0.1
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB084": {
+"lab": [
+42.76,
+-2.67,
+11.81
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB085": {
+"lab": [
+61.96,
+-0.32,
+-0.24
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB024": {
+"lab": [
+26.55,
+1.31,
+5.58
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB025": {
+"lab": [
+55.31,
+2.28,
+-4.07
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB026": {
+"lab": [
+34.89,
+0.1,
+-0.18
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB027": {
+"lab": [
+60.04,
+0.13,
+6.88
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB028": {
+"lab": [
+70.92,
+6.37,
+22.36
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB029": {
+"lab": [
+77.63,
+-0.94,
+9.34
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB030": {
+"lab": [
+60.92,
+-0.34,
+1.97
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB031": {
+"lab": [
+44.17,
+23.8,
+3.37
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB032": {
+"lab": [
+19.13,
+23.41,
+-1.27
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB033": {
+"lab": [
+73.21,
+7.99,
+8.04
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB034": {
+"lab": [
+41.11,
+-1.68,
+-6.08
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB035": {
+"lab": [
+58.92,
+-24.36,
+34.62
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB036": {
+"lab": [
+31.67,
+7.3,
+-16.41
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB037": {
+"lab": [
+77.01,
+3.28,
+15.34
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB038": {
+"lab": [
+68.21,
+15.7,
+15.97
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB039": {
+"lab": [
+4.1,
+-0.04,
+0.03
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB040": {
+"lab": [
+56.87,
+14.5,
+-10.04
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB041": {
+"lab": [
+73.38,
+-1.35,
+-0.57
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB042": {
+"lab": [
+59.37,
+19.42,
+15.78
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB043": {
+"lab": [
+44.66,
+0.37,
+-11.32
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB044": {
+"lab": [
+35.62,
+4.94,
+-5.58
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB045": {
+"lab": [
+35.78,
+0.53,
+-4.24
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB046": {
+"lab": [
+80.6,
+6.73,
+9.17
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB047": {
+"lab": [
+59.88,
+8.21,
+-8.72
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB048": {
+"lab": [
+41.48,
+4.48,
+9.52
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB049": {
+"lab": [
+46.75,
+1.73,
+-10.72
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB050": {
+"lab": [
+24.2,
+-1.36,
+-13.2
+],
+"bucket": "Navy / Biru Tua",
+"has_kw": false,
+"accepted": [
+"Navy / Biru Tua"
+],
+"keywords": []
+},
+"WEB051": {
+"lab": [
+66.02,
+10.66,
+-4.65
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": [
+"Hijau / Sage / Olive"
+]
+},
+"WEB052": {
+"lab": [
+57.08,
+6.37,
+6.82
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB053": {
+"lab": [
+69.99,
+16.19,
+18.91
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB054": {
+"lab": [
+72.06,
+-2.71,
+0.7
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"BOD_005": {
+"lab": [
+18.69,
+12.03,
+-2.4
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"BOD_006": {
+"lab": [
+90.39,
+2.08,
+2.33
+],
+"bucket": "Putih",
+"has_kw": true,
+"accepted": [
+"Hijau / Sage / Olive",
+"Pink / Rose"
+],
+"keywords": [
+"Hijau / Sage / Olive",
+"Pink / Rose"
+]
+},
+"BOD_007": {
+"lab": [
+63.06,
+18.82,
+1.62
+],
+"bucket": "Pink / Rose",
+"has_kw": true,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": [
+"Merah / Maroon"
+]
+},
+"BOD_008": {
+"lab": [
+67.88,
+1.27,
+3.26
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": [
+"Cokelat / Milo / Krem"
+]
+},
+"BOD_009": {
+"lab": [
+58.86,
+12.61,
+15.82
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"BOD_010": {
+"lab": [
+43.17,
+13.51,
+19.09
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"BOD_011": {
+"lab": [
+63.67,
+-0.26,
+-4.25
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": [
+"Biru / Denim"
+]
+},
+"BOD_012": {
+"lab": [
+46.56,
+0.61,
+-2.29
+],
+"bucket": "Abu-abu",
+"has_kw": true,
+"accepted": [
+"Navy / Biru Tua"
+],
+"keywords": [
+"Navy / Biru Tua"
+]
+},
+"BOD-013": {
+"lab": [
+42.72,
+48.29,
+-16.71
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB001": {
+"lab": [
+65.41,
+2.55,
+-4.51
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB002": {
+"lab": [
+67.74,
+7.19,
+16.16
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB003": {
+"lab": [
+58.2,
+-22.99,
+53.58
+],
+"bucket": "Hijau / Sage / Olive",
+"has_kw": false,
+"accepted": [
+"Hijau / Sage / Olive"
+],
+"keywords": []
+},
+"WEB004": {
+"lab": [
+48.75,
+30.29,
+41.29
+],
+"bucket": "Cokelat / Milo / Krem",
+"has_kw": false,
+"accepted": [
+"Cokelat / Milo / Krem"
+],
+"keywords": []
+},
+"WEB005": {
+"lab": [
+7.1,
+1.43,
+-2.87
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB006": {
+"lab": [
+77.49,
+4.26,
+-3.93
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB007": {
+"lab": [
+33.27,
+5.65,
+-18.36
+],
+"bucket": "Navy / Biru Tua",
+"has_kw": false,
+"accepted": [
+"Navy / Biru Tua"
+],
+"keywords": []
+},
+"WEB008": {
+"lab": [
+57.37,
+6.1,
+-0.84
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB009": {
+"lab": [
+60.3,
+1.87,
+-3.97
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB010": {
+"lab": [
+57.98,
+5.84,
+-7.62
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB011": {
+"lab": [
+61.61,
+-0.78,
+-10.31
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB012": {
+"lab": [
+69.21,
+18.33,
+-12.83
+],
+"bucket": "Ungu / Lilac",
+"has_kw": false,
+"accepted": [
+"Ungu / Lilac"
+],
+"keywords": []
+},
+"WEB013": {
+"lab": [
+93.84,
+-0.24,
+-1.2
+],
+"bucket": "Putih",
+"has_kw": false,
+"accepted": [
+"Putih"
+],
+"keywords": []
+},
+"WEB014": {
+"lab": [
+64.08,
+-4.71,
+-10.21
+],
+"bucket": "Biru / Denim",
+"has_kw": false,
+"accepted": [
+"Biru / Denim"
+],
+"keywords": []
+},
+"WEB015": {
+"lab": [
+58.45,
+-1.62,
+-2.43
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB016": {
+"lab": [
+7.37,
+2.05,
+-8.1
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB017": {
+"lab": [
+66.71,
+-0.56,
+0.25
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB018": {
+"lab": [
+63.75,
+-0.92,
+-0.18
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB019": {
+"lab": [
+39.3,
+1.03,
+-2.45
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB020": {
+"lab": [
+45.18,
+14.34,
+7.1
+],
+"bucket": "Merah / Maroon",
+"has_kw": false,
+"accepted": [
+"Merah / Maroon"
+],
+"keywords": []
+},
+"WEB021": {
+"lab": [
+36.17,
+4.59,
+0.81
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+},
+"WEB022": {
+"lab": [
+16.07,
+1.59,
+-3.81
+],
+"bucket": "Hitam",
+"has_kw": false,
+"accepted": [
+"Hitam"
+],
+"keywords": []
+},
+"WEB023": {
+"lab": [
+60.76,
+7.79,
+-2.02
+],
+"bucket": "Abu-abu",
+"has_kw": false,
+"accepted": [
+"Abu-abu"
+],
+"keywords": []
+}
+}
