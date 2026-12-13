@@ -134,10 +134,11 @@ if os.path.exists(img_a_path):
     assert info_a["svm_sentiment_score"] is None, "Empty note must keep svm_sentiment_score as None"
     tp = info_a["tab1_pipeline"]
     assert set(tp.keys()) >= {"M07_CNN_Adapter", "M01_UMDA_Align", "M10_HOG_Silhouette", "M04_VPKNN_Top", "M13_RF_Fusion"}
+    assert "batch_file16" in tp["M01_UMDA_Align"], tp
     assert "Pipeline" in tp["M10_HOG_Silhouette"] or "SVC" in tp["M10_HOG_Silhouette"], tp
     assert "PCA144+KMeans16" in tp["M04_VPKNN_Top"], tp
     assert "RandomForestClassifier" in tp["M13_RF_Fusion"], tp
-    print(f"[PASS 4a-A] Scenario A Navy Shirt -> color={info_a['detected_color']}, n={len(top_a)}, types={top_a['Garment_Type'].unique().tolist()}, M04/M07/M10/M13 real models active")
+    print(f"[PASS 4a-A] Scenario A Navy Shirt -> color={info_a['detected_color']}, n={len(top_a)}, types={top_a['Garment_Type'].unique().tolist()}, M01={tp['M01_UMDA_Align']} + M04/M07/M10/M13 active")
 
 top_b, _, info_b = srv.match_image_and_text(uploaded_pil_image=Image.open(img_b_path).convert("RGB"), top_k=6)
 assert 1 <= len(top_b) < 6, f"Scenario B expected dynamic selective 1..5 results, got {len(top_b)}"
@@ -198,7 +199,7 @@ assert int(rep["bda_eval_nibras"]["n_golden_skus"]) == 95
 assert abs(float(rep["modality_jsons"]["Gambar"]["section2_modifikasi"]["L3_article_accuracy"]) - 0.9127) < 1e-4
 assert abs(float(rep["modality_jsons"]["Teks"]["section2_modifikasi"]["electronics"]["W_F1"]) - 0.8069) < 1e-4
 assert abs(float(rep["modality_jsons"]["Teks"]["section2_modifikasi"]["automobile"]["W_F1"]) - 0.8410) < 1e-4
-assert int(rep.get("member_models_count", 0)) == 22
+assert int(rep.get("member_models_count", 0)) == 23
 assert len(rep["group_benchmark_rows"]) == 15
 assert any(r.get("ID_Model") == "M05" and r.get("Anggota") == "A2" and r.get("Modalitas") == "Teks" for r in rep["group_benchmark_rows"])
 assert any(r.get("ID_Model") == "M09" and "Subakti" in str(r.get("Metode_Repeated", "")) for r in rep["group_benchmark_rows"])

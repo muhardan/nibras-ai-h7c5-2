@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14 01:37:45",
+  "generated_at": "2026-12-13 19:19:23",
   "total_models": 16,
   "dokumen_reference": "Subakti et al. (2022)",
   "models": {
@@ -10,24 +10,11 @@
       "Metode_Modifikasi": "UMDA + FINCH PLS7",
       "File_Artefak": "umda_e2e.pth -> nibras_a1_umda_emb.npy",
       "Ukuran": "94.0 MB (Colab batch -> <3 MB npy)",
-      "Kelas_Model_Python": "PyTorch UMDA ResNet50 (pending Colab Run All)",
+      "Kelas_Model_Python": "PyTorch UMDA ResNet50 (512-D nibras_a1_umda_emb.npy)",
       "Skema_Input": "251 foto Nibras RGB 224x224",
       "Peran_App_AI": "Tab 1: Penyelarasan domain visual UMDA + FINCH",
       "Mode_Eksekusi": "batch_file16",
       "Status": "Aktif (Batch File ke-16)"
-    },
-    "M02": {
-      "Anggota": "A1",
-      "Nama": "Aprilia Nur Maulidya",
-      "Modalitas": "Teks",
-      "Metode_Modifikasi": "Agglomerative Ward k=2",
-      "File_Artefak": "a1_count_vectorizer_lda.pkl + a1_lda_k5.pkl + a1_kmeans_k2.pkl + a1_cfs_atribut.json",
-      "Ukuran": "46.5 KB (6 file)",
-      "Kelas_Model_Python": "LatentDirichletAllocation + KMeans",
-      "Skema_Input": "Teks ulasan (300-D Count / 85->50-D CFS TF-IDF)",
-      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
-      "Mode_Eksekusi": "live_artifact",
-      "Status": "Aktif (Artefak Asli)"
     },
     "M03": {
       "Anggota": "A1",
@@ -39,6 +26,19 @@
       "Kelas_Model_Python": "XGBClassifier",
       "Skema_Input": "9 fitur agregat sesi klik (n_view, dwell, dll.)",
       "Peran_App_AI": "Tab 4B Staf: Prediksi konversi sesi clickstream",
+      "Mode_Eksekusi": "live_artifact",
+      "Status": "Aktif (Artefak Asli)"
+    },
+    "M02": {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "Agglomerative Ward k=2",
+      "File_Artefak": "a1_count_vectorizer_lda.pkl + a1_lda_k5.pkl + a1_kmeans_k2.pkl + a1_cfs_atribut.json",
+      "Ukuran": "46.5 KB (6 file)",
+      "Kelas_Model_Python": "LatentDirichletAllocation + KMeans",
+      "Skema_Input": "Teks ulasan (300-D Count / 85->50-D CFS TF-IDF)",
+      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
       "Mode_Eksekusi": "live_artifact",
       "Status": "Aktif (Artefak Asli)"
     },
@@ -55,19 +55,6 @@
       "Mode_Eksekusi": "live_artifact",
       "Status": "Aktif (Artefak Asli)"
     },
-    "M05": {
-      "Anggota": "A2",
-      "Nama": "Najwa Clara Ayswaria",
-      "Modalitas": "Teks",
-      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
-      "File_Artefak": "a2_unfair_review_lr.pkl (porting STWV+CFS CSJ)",
-      "Ukuran": "37.1 KB",
-      "Kelas_Model_Python": "Pipeline(Tfidf+SelectKBest32+LogisticRegression)",
-      "Skema_Input": "Teks ulasan + rating (cek unfair mismatch)",
-      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
-      "Mode_Eksekusi": "live_artifact",
-      "Status": "Aktif (Artefak Asli)"
-    },
     "M06": {
       "Anggota": "A2",
       "Nama": "Najwa Clara Ayswaria",
@@ -78,6 +65,19 @@
       "Kelas_Model_Python": "RandomForestClassifier (31 pohon)",
       "Skema_Input": "32 fitur material tekstil & keberlanjutan",
       "Peran_App_AI": "Tab 4A: Eco-Score GBRT 5 kelas XS-XNS",
+      "Mode_Eksekusi": "live_artifact",
+      "Status": "Aktif (Artefak Asli)"
+    },
+    "M05": {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
+      "File_Artefak": "a2_unfair_review_lr.pkl (porting STWV+CFS CSJ)",
+      "Ukuran": "37.1 KB",
+      "Kelas_Model_Python": "Pipeline(Tfidf+SelectKBest32+LogisticRegression)",
+      "Skema_Input": "Teks ulasan + rating (cek unfair mismatch)",
+      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
       "Mode_Eksekusi": "live_artifact",
       "Status": "Aktif (Artefak Asli)"
     },
@@ -159,19 +159,6 @@
       "Mode_Eksekusi": "live_artifact",
       "Status": "Aktif (Artefak Asli)"
     },
-    "M13": {
-      "Anggota": "A5",
-      "Nama": "Ryo Satriagung Hidayat",
-      "Modalitas": "Gambar",
-      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
-      "File_Artefak": "a5_gam_best_model.joblib + a5_gam_pca.joblib",
-      "Ukuran": "1.8 MB total",
-      "Kelas_Model_Python": "PCA(64) + RandomForestClassifier",
-      "Skema_Input": "512-D visual + 79-D konteks -> 143-D fusion",
-      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
-      "Mode_Eksekusi": "live_artifact",
-      "Status": "Aktif (Artefak Asli)"
-    },
     "M14": {
       "Anggota": "A5",
       "Nama": "Ryo Satriagung Hidayat",
@@ -195,6 +182,19 @@
       "Kelas_Model_Python": "ImbPipeline(ColumnTransformer+SMOTE+XGBClassifier)",
       "Skema_Input": "23 kolom (18 fitur dasar + 5 fitur rasio)",
       "Peran_App_AI": "Tab 4B Staf: Prediksi risiko churn XGBoost",
+      "Mode_Eksekusi": "live_artifact",
+      "Status": "Aktif (Artefak Asli)"
+    },
+    "M13": {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
+      "File_Artefak": "a5_gam_best_model.joblib + a5_gam_pca.joblib",
+      "Ukuran": "1.8 MB total",
+      "Kelas_Model_Python": "PCA(64) + RandomForestClassifier",
+      "Skema_Input": "512-D visual + 79-D konteks -> 143-D fusion",
+      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
       "Mode_Eksekusi": "live_artifact",
       "Status": "Aktif (Artefak Asli)"
     },
