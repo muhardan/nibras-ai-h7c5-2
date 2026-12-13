@@ -2,9 +2,10 @@
 import ast
 import os
 import re
+import subprocess
 import sys
 import warnings
-from PIL import Image
+from PIL import Image, ImageDraw
 
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 APP_FILE = os.path.join(APP_DIR, "app.py")
@@ -13,10 +14,10 @@ if APP_DIR not in sys.path:
 
 warnings.filterwarnings("ignore", category=UserWarning, module="sklearn")
 
-# 0. Audit AntiSlop: Pure ASCII, no BOM, 0 emoji, 0 em-dash, 0 GEMINI_API_KEY, Editorial palette
+# 0. Audit AntiSlop: Pure ASCII, no BOM, 0 emoji, 0 em-dash, 0 hardcoded API keys, Editorial palette
 FORBIDDEN_PATTERNS = [
-    r"GEMINI_API_KEY",
-    r"_call_gemini_api",
+    r"AIza[0-9A-Za-z_\-]{20,}",
+    r"AQ\.[0-9A-Za-z_\-]{20,}",
     r"\\u2014",
     r"\\u2013",
     r"\\u2b50",
@@ -39,8 +40,13 @@ for fn in ("app.py", "client_ui.py", "server_engine.py", "test_streamlit_app.py"
 
 for doc_fn in ("README_DEPLOY_STREAMLIT.md", os.path.join(".streamlit", "secrets.toml.example")):
     d_txt = open(os.path.join(APP_DIR, doc_fn), encoding="utf-8").read()
-    assert "GEMINI_API_KEY" not in d_txt, f"GEMINI_API_KEY still present in {doc_fn}"
     assert "\u2014" not in d_txt and "\u2013" not in d_txt, f"Em/en dash present in {doc_fn}"
+    for sec_pat in (r"AIza[0-9A-Za-z_\-]{20,}", r"AQ\.[0-9A-Za-z_\-]{20,}"):
+        assert not re.search(sec_pat, d_txt), f"Secret leak in {doc_fn}"
+
+# Verify .streamlit/secrets.toml is ignored by git and untracked
+ls_sec = subprocess.run(["git", "-C", APP_DIR, "ls-files", ".streamlit/secrets.toml"], capture_output=True, text=True)
+assert ls_sec.stdout.strip() == "", f"secrets.toml is tracked by git: {ls_sec.stdout}"
 
 cfg_txt = open(os.path.join(APP_DIR, ".streamlit", "config.toml"), encoding="utf-8").read()
 for hex_col in ("#FAF8F4", "#1B5E4A", "#1E2421"):
@@ -51,20 +57,25 @@ for req_tok in ("streamlit>=1.50.0,<2.0.0", "pyarrow>=15.0.0", "scikit-learn==1.
     assert req_tok in req_txt, f"Missing {req_tok} in requirements.txt"
 assert "tensorflow" not in req_txt.lower() and "keras" not in req_txt.lower() and "torch" not in req_txt.lower(), "Heavy DL framework in requirements.txt"
 
-# Verify 0 files > 50 MB and 0 legacy Boubekki/AE-CM/Reuters tokens in code/docs/text artifacts
+# Verify 0 files > 50 MB, 0 hardcoded API keys, and 0 legacy Boubekki/AE-CM/Reuters tokens
 LEGACY_WORDS = ("boubekki", "ae-cm", "reuters")
 for cur, dirs, files in os.walk(APP_DIR):
     dirs[:] = [d for d in dirs if d not in (".git", "__pycache__")]
     for fn in files:
+        if fn == "secrets.toml":
+            continue
         fp = os.path.join(cur, fn)
         sz = os.path.getsize(fp)
         assert sz < 50 * 1024 * 1024, f"File too large (>50MB): {fn} ({sz} B)"
-        if fn.endswith((".py", ".md", ".json", ".csv")) and fn != "test_streamlit_app.py":
-            ftxt = open(fp, encoding="utf-8", errors="ignore").read().lower()
+        if fn.endswith((".py", ".md", ".json", ".csv", ".toml", ".example")) and fn != "test_streamlit_app.py":
+            ftxt = open(fp, encoding="utf-8", errors="ignore").read()
+            for sec_pat in (r"AIza[0-9A-Za-z_\-]{20,}", r"AQ\.[0-9A-Za-z_\-]{20,}"):
+                assert not re.search(sec_pat, ftxt), f"Hardcoded API key in {fn}"
+            f_low = ftxt.lower()
             for lw in LEGACY_WORDS:
-                assert lw not in ftxt, f"Legacy token '{lw}' found in {fn}"
+                assert lw not in f_low, f"Legacy token '{lw}' found in {fn}"
 
-print("[PASS 0] AntiSlop Pure ASCII, 0 Emoji, 0 Em-Dash, 0 GEMINI_API_KEY, 0 Legacy Boubekki/AE-CM, Reqs & <50MB OK.")
+print("[PASS 0] AntiSlop Pure ASCII, 0 Emoji, 0 Em-Dash, 0 Hardcoded API Key, secrets.toml Ignored, 0 Legacy, <50MB OK.")
 
 from streamlit.testing.v1 import AppTest
 
@@ -150,17 +161,39 @@ if os.path.exists(img_c_path):
     assert len(top_c) == 0 and info_c.get("empty_reason"), f"Scenario C expected 0 products, got {len(top_c)}"
     print(f"[PASS 4a-C] Scenario C Non-Fashion -> n=0, reason={info_c['empty_reason'][:60]}")
 
-# Tab 2: 4-Stage Pipeline with Real Trained Member Artifacts (M05 -> M08 -> M14 -> M02)
+# External RGBA PNG white koko shirt -> must composite alpha to white and accept (> 0 results)
+rgba_koko = Image.new("RGBA", (240, 280), (0, 0, 0, 0))
+drw = ImageDraw.Draw(rgba_koko)
+drw.rectangle([65, 55, 175, 240], fill=(246, 246, 244, 255), outline=(220, 220, 218, 255))
+drw.polygon([(35, 65), (65, 55), (65, 150), (35, 145)], fill=(244, 244, 242, 255))
+drw.polygon([(175, 55), (205, 65), (205, 145), (175, 150)], fill=(244, 244, 242, 255))
+drw.rectangle([100, 42, 140, 58], fill=(248, 248, 246, 255))
+drw.line([(120, 58), (120, 140)], fill=(215, 215, 212, 255), width=2)
+top_rgba, _, info_rgba = srv.match_image_and_text(uploaded_pil_image=rgba_koko, top_k=6)
+assert len(top_rgba) > 0 and info_rgba["detected_garment_type"] != "Bukan Busana Nibras", info_rgba
+assert "Putih" in info_rgba["detected_color"], f"RGBA white koko wrong color: {info_rgba['detected_color']}"
+assert srv.catalog_color_names.get("BOA21") == "Hijau / Sage / Olive", srv.catalog_color_names.get("BOA21")
+assert srv.catalog_color_names.get("WEB099") != "Hitam" and "Hitam" not in srv.catalog_color_accept.get("WEB099", [])
+assert srv.catalog_color_names.get("WEB122") != "Hitam" and "Hitam" not in srv.catalog_color_accept.get("WEB122", [])
+print(f"[PASS 4a-D] RGBA White Koko -> color={info_rgba['detected_color']}, type={info_rgba['detected_garment_type']}, n={len(top_rgba)}; BOA21={srv.catalog_color_names['BOA21']}, WEB099={srv.catalog_color_names['WEB099']}, WEB122={srv.catalog_color_names['WEB122']}")
+
+# Tab 2: 4-Stage Pipeline + Indonesian Negation & Exact Sum=1.00 Probabilities
 sent_en = srv.predict_live_review("Tailoring stitches and silhouette remain crisp after washes", rating=5.0, lang_mode="Bahasa Inggris")
 assert "SVM RBF" in sent_en["engine"] and "LogisticRegression" in sent_en["m05_model_class"]
+assert abs(sum(sent_en["class_probs"].values()) - 1.0) < 0.02
 assert "LogisticRegression" in sent_en["m14_model_class"] and "LatentDirichletAllocation" in sent_en["m02_model_class"]
 sent_id = srv.predict_live_review("Bahan katun gamis sangat adem dan rapi!", rating=4.5, lang_mode="Bahasa Indonesia")
 assert "Leksikon" in sent_id["engine"] and sent_id["skor_cascading"] > 0.5
+sent_neg_id = srv.predict_live_review("bahan katun mudah rusak, dan tipis, tidak nyaman digunakan", rating=1.0, lang_mode="Bahasa Indonesia")
+assert sent_neg_id["pred_label"] == "Negatif", sent_neg_id
+assert abs(sum(sent_neg_id["class_probs"].values()) - 1.0) < 0.02, sent_neg_id["class_probs"]
+assert sent_neg_id["status_rekomendasi"] == "Perlu Evaluasi", sent_neg_id
+assert sent_neg_id["tingkat_keyakinan"] >= 0.65, sent_neg_id
 sent_bias = srv.predict_live_review("Terrible poor quality ripped broken fabric!", rating=5.0, lang_mode="Bahasa Inggris")
 assert "Bias" in sent_bias["m05_trust_flag"], sent_bias
-print(f"[PASS 4b] Live Tab 2 Real Models (M05+M08+M14+M02) -> EN={sent_en['pred_label']}, M02={sent_en['m02_model_class']}, M14={sent_en['m14_model_class']}")
+print(f"[PASS 4b] Live Tab 2 Real Models (M05+M08+M14+M02) -> EN={sent_en['pred_label']}, NegID={sent_neg_id['pred_label']} (conf={sent_neg_id['tingkat_keyakinan']}, status={sent_neg_id['status_rekomendasi']}, probs={sent_neg_id['class_probs']})")
 
-# Tab 3: Subakti 2022 Document Clustering & Strict Offline FAISS + M12 Real LSA/KMeans + BM25 RRF (k=60)
+# Tab 3: Subakti 2022, Word-Boundary Anak (no "ibu" in "ribu"), Multi-Category & Decimal Budget
 doc_res = srv.predict_document_cluster("soft modest cotton gamis tunic Eid fashion wear for women", top_k=3)
 assert doc_res["nearest_cluster"] and len(doc_res["similar_nibras_df"]) == 3
 rag_koko = srv.rag_search_nibras("koko pria di bawah 200 ribu", top_k=5)
@@ -168,9 +201,29 @@ assert "BM25 Adaptive RRF" in rag_koko["engine_mode"] and "TruncatedSVD" in rag_
 assert "BM25_Score" in rag_koko["retrieved_df"].columns and "RRF_Score" in rag_koko["retrieved_df"].columns
 assert not rag_koko["retrieved_df"].empty
 assert all(r["Garment_Type"] == "koko" and float(r["price_idr"]) <= 200000 for _, r in rag_koko["retrieved_df"].iterrows())
+rag_anak = srv.rag_search_nibras("Cari busana anak perempuan dan laki-laki harga ekonomis di bawah 200 ribu", top_k=6)
+assert rag_anak["budget_detected"] == 200000 and not rag_anak["retrieved_df"].empty
+assert all(r["category"] in ("Baju Cewe Anak", "Baju Cowok Anak") for _, r in rag_anak["retrieved_df"].iterrows()), rag_anak["retrieved_df"]["category"].tolist()
+assert all(float(r["price_idr"]) <= 200000 for _, r in rag_anak["retrieved_df"].iterrows())
+assert srv._parse_budget_constraint("maksimal 1.5 juta") == 1500000
+assert srv._parse_budget_constraint("maks 1,5 juta") == 1500000
 rag_empty = srv.rag_search_nibras("koko pria di bawah 50 ribu", top_k=5)
 assert len(rag_empty["retrieved_df"]) == 0
-print(f"[PASS 4c] Live Tab 3 Real Models (M09+M12+M11) -> LSA={rag_koko['m12_model_class']} Cluster#{rag_koko['m12_lsa_cluster']}, Koko<=200rb n={len(rag_koko['retrieved_df'])}, Koko<=50rb n=0")
+print(f"[PASS 4c] Live Tab 3 Real Models (M09+M12+M11) -> AnakCats={rag_anak['retrieved_df']['category'].unique().tolist()} (n={len(rag_anak['retrieved_df'])}), Decimal1.5jt=1500000, Koko<=200rb n={len(rag_koko['retrieved_df'])}")
+
+# Gemini Live HTTP 200 + Offline Auto-Fallback Check
+gem_ping = srv._call_gemini_rest("Jawab singkat 3 kata Bahasa Indonesia: Halo Nibras House", temperature=0.1, max_tokens=48, timeout=12)
+assert gem_ping["ok"] is True and gem_ping["status"] == 200, f"Gemini live check failed: {gem_ping}"
+rag_gem = srv.rag_search_nibras("koko pria di bawah 200 ribu", top_k=3, use_gemini=True)
+assert "Generative RAG Gemini" in rag_gem["engine_mode"] and len(rag_gem["retrieved_df"]) >= 1
+os.environ["GEMINI_API_KEY"] = ""
+srv._active_gemini_model = None
+assert srv.gemini_available is False
+rag_off = srv.rag_search_nibras("koko pria di bawah 200 ribu", top_k=3, use_gemini=True)
+rev_off = srv.predict_live_review("bahan katun mudah rusak, dan tipis, tidak nyaman digunakan", rating=1.0, lang_mode="Bahasa Indonesia", use_gemini=True)
+assert "Offline FAISS" in rag_off["engine_mode"] and rev_off["gemini_insight"] == ""
+os.environ.pop("GEMINI_API_KEY", None)
+print(f"[PASS 4g] Gemini Live OK (model={gem_ping['model']}, HTTP={gem_ping['status']}, {gem_ping['latency_ms']} ms) + Offline Auto-Fallback verified.")
 
 # Tab 4A & 4B: Price K-Means++ (M16), Compat Split (M12), Real RF Eco-Score (M06), Real XGB Intent (M03), Real ImbPipeline XGB Churn (M15)
 seg = srv.predict_price_segment_ae(145000, category="Baju Cewe Dewasa")

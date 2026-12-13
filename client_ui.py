@@ -4,9 +4,9 @@ import os
 
 import pandas as pd
 import streamlit as st
-from PIL import Image
+from PIL import Image, ImageOps
 
-from server_engine import NibrasRecommendationServer, get_runtime_ram_mb
+from server_engine import NibrasRecommendationServer, _normalize_pil_rgb, get_runtime_ram_mb
 
 
 def inject_editorial_theme():
@@ -93,6 +93,55 @@ def inject_editorial_theme():
             font-variant-numeric: tabular-nums;
             line-height: 1.45;
             margin-top: 0.25rem;
+        }
+
+        .nibras-card-img-wrap {
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            overflow: hidden;
+            border-radius: 6px;
+            background-color: var(--bg-linen);
+            border: 1px solid #EAE5DA;
+            margin-bottom: 0.45rem;
+        }
+
+        .nibras-card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .nibras-prob-wrap {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 0.95rem;
+            margin: 0.45rem 0 0.85rem 0;
+        }
+
+        .nibras-prob-row {
+            display: grid;
+            grid-template-columns: 78px 1fr 58px;
+            align-items: center;
+            gap: 0.55rem;
+            margin: 0.32rem 0;
+            font-size: 0.85rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .nibras-prob-track {
+            background-color: var(--bg-linen);
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .nibras-prob-fill {
+            background-color: var(--accent);
+            height: 100%;
+            border-radius: 999px;
         }
 
         .nibras-panel {
@@ -195,13 +244,30 @@ def _format_metrics_dict(data, exclude=("model", "dataset", "paper_ref", "confus
     return " | ".join(parts) if parts else "-"
 
 
+def _set_session_text(state_key, text_val):
+    st.session_state[state_key] = text_val
+
+
 def render_product_card(row, show_match=False, show_rag=False, rank_num=None):
     with st.container(border=True):
         img_src = st.session_state["server_ref"].resolve_product_image(row)
+        title_raw = str(row.get("product_name", "Produk Nibras"))
+        title = html.escape(title_raw)
         if isinstance(img_src, str) and img_src.strip() and img_src.strip().lower() != "nan":
-            if img_src.startswith("http") or os.path.exists(img_src):
-                st.image(img_src, width="stretch")
-        title = html.escape(str(row.get("product_name", "Produk Nibras")))
+            if img_src.startswith("http"):
+                safe_url = html.escape(img_src.strip(), quote=True)
+                st.markdown(
+                    f'<div class="nibras-card-img-wrap"><img src="{safe_url}" alt="{title}" loading="lazy"></div>',
+                    unsafe_allow_html=True,
+                )
+            elif os.path.exists(img_src):
+                im_card = ImageOps.fit(
+                    _normalize_pil_rgb(Image.open(img_src)),
+                    (360, 450),
+                    method=Image.Resampling.BILINEAR,
+                    centering=(0.5, 0.2),
+                )
+                st.image(im_card, width="stretch")
         pid = html.escape(str(row.get("product_id", "-")))
         prefix = f"#{rank_num} " if rank_num else ""
         st.markdown(f"**{prefix}{title}** (`{pid}`)")
@@ -219,7 +285,7 @@ def render_product_card(row, show_match=False, show_rag=False, rank_num=None):
         seg_txt = html.escape(seg_raw)
         stat_txt = html.escape(str(row.get("Status_Rekomendasi", "-")))
         eco_cls = html.escape(str(row.get("Eco_Score_Class", "M") or "M"))
-        st.caption(f"Kelas Harga: `{seg_txt}` | `{stat_txt}` | Eco: `{eco_cls}`")
+        st.caption(f"Kelas Harga: `{seg_txt}` | `{stat_txt}` | Eco (Batch GBRT): `{eco_cls}`")
 
 
 def _render_card_panel(tag, title, detail):
@@ -255,6 +321,19 @@ def render_main_app():
             st.session_state["authenticated"] = False
             st.session_state.pop("auth_user", None)
             st.rerun()
+
+        st.divider()
+        st.markdown("### Mode Kecerdasan AI")
+        use_gemini = st.toggle(
+            "Aktifkan Gemini AI (Vision & RAG)",
+            value=bool(server.gemini_available),
+            key="use_gemini_toggle",
+            disabled=not server.gemini_available,
+        )
+        if use_gemini and server.gemini_available:
+            st.caption(f"Status: Aktif - `{server.gemini_model}` (auto-fallback offline siap)")
+        else:
+            st.caption("Status: Mode Offline 100% (Model Lokal + FAISS)")
 
         st.divider()
         st.markdown("### Koleksi Tersedia")
@@ -297,7 +376,7 @@ def render_main_app():
         with c_up:
             up_file = st.file_uploader("Unggah Foto Busana (JPG/PNG/WEBP):", type=["jpg", "jpeg", "png", "webp"])
             if up_file is not None:
-                active_img = Image.open(up_file).convert("RGB")
+                active_img = _normalize_pil_rgb(Image.open(up_file))
                 st.image(active_img, caption="Foto yang Anda Unggah", width=260)
             else:
                 local_samples = [
@@ -310,7 +389,7 @@ def render_main_app():
                     if sel_s != "(Tanpa contoh)":
                         spid = sel_s.split(" - ")[0].strip()
                         srow = df_all[df_all["product_id"] == spid].iloc[0]
-                        active_img = Image.open(srow["Resolved_Image"]).convert("RGB")
+                        active_img = _normalize_pil_rgb(Image.open(srow["Resolved_Image"]))
                         st.image(active_img, caption=f"Contoh Koleksi: {spid}", width=240)
 
         with c_opt:
@@ -328,11 +407,14 @@ def render_main_app():
                 max_price=max_p_img,
                 top_k=6,
                 use_deep_cnn=True,
+                use_gemini=use_gemini,
             )
             m1, m2, m3 = st.columns(3)
             m1.metric("Warna Terdeteksi", info["detected_color"])
             m2.metric("Jenis Busana", info.get("detected_garment_type", "Busana Muslim"))
             m3.metric("Hasil Ditemukan", f"{len(top_m)} Produk")
+            if info.get("color_fallback_note"):
+                st.info(info["color_fallback_note"])
 
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
                 t1, t2, t3 = st.columns(3)
@@ -344,9 +426,10 @@ def render_main_app():
                 tpipe = info.get("tab1_pipeline") or {}
                 if tpipe:
                     st.caption(
-                        f"Orkestrasi 5 Model Gambar: M07 `{tpipe.get('M07_CNN_Adapter', '-')}` | "
+                        f"Orkestrasi 5 Model Gambar + Vision: M07 `{tpipe.get('M07_CNN_Adapter', '-')}` | "
                         f"M01 UMDA `{tpipe.get('M01_UMDA_Align', '-')}` | M10 HOG `{tpipe.get('M10_HOG_Silhouette', '-')}` | "
-                        f"M04 VPKNN `{tpipe.get('M04_VPKNN_Top', '-')}` | M13 RF-Fusion `{tpipe.get('M13_RF_Fusion', '-')}`"
+                        f"M04 VPKNN `{tpipe.get('M04_VPKNN_Top', '-')}` | M13 RF-Fusion `{tpipe.get('M13_RF_Fusion', '-')}` | "
+                        f"Gemini Vision `{tpipe.get('Gemini_Vision', '-')}`"
                     )
                 if not top_m.empty:
                     show_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "M01_UMDA_Score", "M10_HOG_Silhouette", "M04_VPKNN_Rank", "Match_Visual", "Match_Teks", "Match_Score") if c in top_m.columns]
@@ -384,15 +467,29 @@ def render_main_app():
         st.subheader("Penilaian Ulasan Pembeli")
         st.caption("Periksa nada ulasan pelanggan (positif, netral, atau negatif) beserta perkiraan kelayakan produk.")
 
-        tc1, tc2 = st.columns(2)
+        tc1, tc2, tc3 = st.columns(3)
         if "txt_review_input" not in st.session_state:
             st.session_state["txt_review_input"] = "The cotton fabric feels very soft, breathable, and super comfortable for daily wear!"
-        if tc1.button("Contoh Ulasan Positif (Inggris)", width="stretch"):
-            st.session_state["txt_review_input"] = "Excellent stitching quality, soft breathable dress material, delivered quickly and fits perfectly!"
-        if tc2.button("Contoh Ulasan Pelanggan (Indonesia)", width="stretch"):
-            st.session_state["txt_review_input"] = "Bahan katun gamis sangat adem, jahitan rapi, warna lembut nyaman dipakai seharian!"
+        tc1.button(
+            "Contoh Positif (Inggris)",
+            on_click=_set_session_text,
+            args=("txt_review_input", "Excellent stitching quality, soft breathable dress material, delivered quickly and fits perfectly!"),
+            width="stretch",
+        )
+        tc2.button(
+            "Contoh Positif (Indonesia)",
+            on_click=_set_session_text,
+            args=("txt_review_input", "Bahan katun gamis sangat adem, jahitan rapi, warna lembut nyaman dipakai seharian!"),
+            width="stretch",
+        )
+        tc3.button(
+            "Contoh Ulasan Negatif (Indonesia)",
+            on_click=_set_session_text,
+            args=("txt_review_input", "bahan katun mudah rusak, dan tipis, tidak nyaman digunakan"),
+            width="stretch",
+        )
 
-        rev_txt = st.text_area("Tulis atau tempel teks ulasan:", value=st.session_state["txt_review_input"], height=100)
+        rev_txt = st.text_area("Tulis atau tempel teks ulasan:", key="txt_review_input", height=100)
         lang_mode_sel = st.radio(
             "Bahasa Ulasan:",
             ["Otomatis", "Bahasa Inggris", "Bahasa Indonesia"],
@@ -402,13 +499,29 @@ def render_main_app():
         st.button("Periksa Ulasan", type="primary")
 
         if rev_txt.strip():
-            res_t = server.predict_live_review(rev_txt, rating=rating_val, lang_mode=lang_mode_sel)
+            res_t = server.predict_live_review(rev_txt, rating=rating_val, lang_mode=lang_mode_sel, use_gemini=use_gemini)
             r1, r2, r3 = st.columns(3)
             r1.metric("Kesan Ulasan", res_t["pred_label"])
-            r2.metric("Tingkat Keyakinan", f"{int(round(res_t['skor_sentimen_svm'] * 100))}%")
+            conf_val = float(res_t.get("tingkat_keyakinan", res_t["skor_sentimen_svm"]))
+            r2.metric("Tingkat Keyakinan", f"{int(round(conf_val * 100))}%")
             r3.metric("Kelayakan Koleksi", res_t["status_rekomendasi"])
+            if res_t.get("gemini_insight"):
+                _render_card_panel(
+                    f"Insight Pelanggan (Gemini - {res_t.get('gemini_model', 'flash')})",
+                    "Ringkasan Ulasan & Saran Tindak Lanjut",
+                    res_t["gemini_insight"],
+                )
             if res_t.get("class_probs"):
-                st.bar_chart(pd.DataFrame({"Peluang": res_t["class_probs"]}))
+                rows_html = []
+                for lbl_k in ("Positif", "Netral", "Negatif"):
+                    pval = float(res_t["class_probs"].get(lbl_k, 0.0))
+                    pct_w = max(0.0, min(100.0, pval * 100.0))
+                    rows_html.append(
+                        f'<div class="nibras-prob-row"><span><strong>{lbl_k}</strong></span>'
+                        f'<div class="nibras-prob-track"><div class="nibras-prob-fill" style="width:{pct_w:.1f}%;"></div></div>'
+                        f'<span style="text-align:right;">{pct_w:.1f}%</span></div>'
+                    )
+                st.markdown('<div class="nibras-prob-wrap">' + "".join(rows_html) + "</div>", unsafe_allow_html=True)
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
                 s1, s2, s3 = st.columns(3)
                 s1.metric("Stage 1: Trust Review (M05)", f"{res_t.get('m05_trust_flag', '-')}", delta=f"Skor {res_t.get('m05_trust_score', 0):.2f}")
@@ -441,13 +554,18 @@ def render_main_app():
             st.session_state["rag_q"] = quick_prompts[0]
         qp_cols = st.columns(2)
         for qi, qp in enumerate(quick_prompts):
-            if qp_cols[qi % 2].button(qp, key=f"rag_btn_{qi}", width="stretch"):
-                st.session_state["rag_q"] = qp
+            qp_cols[qi % 2].button(
+                qp,
+                key=f"rag_btn_{qi}",
+                on_click=_set_session_text,
+                args=("rag_q", qp),
+                width="stretch",
+            )
 
-        rag_q = st.text_input("Tanyakan koleksi yang Anda cari:", value=st.session_state["rag_q"])
+        rag_q = st.text_input("Tanyakan koleksi yang Anda cari:", key="rag_q")
         rag_k = st.slider("Jumlah Pilihan Ditampilkan:", min_value=3, max_value=8, value=5)
         if rag_q.strip():
-            rag_out = server.rag_search_nibras(rag_q, top_k=rag_k)
+            rag_out = server.rag_search_nibras(rag_q, top_k=rag_k, use_gemini=use_gemini)
             ret_df = rag_out["retrieved_df"]
             rm1, rm2 = st.columns(2)
             rm1.metric("Koleksi Cocok", f"{len(ret_df)} Produk")
@@ -535,9 +653,13 @@ def render_main_app():
         main_item, sim_df, mix_df = server.get_product_and_recommendations(sel_pid)
         if main_item is not None:
             eco_res = server.predict_eco_score(main_item)
+            b_eco_cls = str(main_item.get("Eco_Score_Class", "M") or "M")
+            b_eco_val = float(main_item.get("Eco_Score_Val", 0.58))
             st.info(
                 f"**{main_item['product_name']}** (`{main_item['product_id']}` | SKU `{main_item.get('Golden_SKU_ID', '-')}`) | "
-                f"Harga: **{main_item['Harga_Display']}** | Eco-Score (M06 `{eco_res.get('model_class', 'RF')}`): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
+                f"Harga: **{main_item['Harga_Display']}** | "
+                f"Eco-Score Batch (M06 GBRT): **{b_eco_cls} ({b_eco_val:.2f})** | "
+                f"Live (M06 `{eco_res.get('model_class', 'RF')}`): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
                 f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | "
                 f"Ulasan: {main_item.get('review_text', '-')}"
             )
@@ -732,9 +854,10 @@ def render_main_app():
         st_rows = [
             {"Komponen": "Modalitas Gambar (Kolisnik 2021) - Modified Condition-CNN (ONNX Runtime)", "Status": "Siap Live" if ms.get("condition_cnn_file") else "Menunggu"},
             {"Komponen": "Modalitas Teks (Rintyarna 2019) - Hybrid SVM RBF (.pkl)", "Status": "Siap Live" if ms.get("svm_rbf") else "Menunggu"},
-            {"Komponen": "Modalitas Dokumen (Subakti et al. 2022) - BGE-base Spherical vMF-IDEC + FAISS", "Status": "Siap Live" if ms.get("doc_aecm") else "Menunggu"},
+            {"Komponen": "Modalitas Dokumen (Subakti et al. 2022) - BGE-base Spherical vMF-IDEC + FAISS", "Status": "Siap Live" if ms.get("doc_subakti") else "Menunggu"},
             {"Komponen": "Segmentasi Numerik - Native Nibras K-Means++ (.pkl)", "Status": "Siap Live" if ms.get("nibras_price_kmeans") else "Menunggu"},
             {"Komponen": "Artefak Model Terlatih Anggota A1-A5 (artifacts/member_models/)", "Status": f"{int(eval_rep.get('member_models_count', 0))} file aktif" if eval_rep.get("member_models_count") else "Menunggu"},
+            {"Komponen": "Gemini REST API (Vision, Insight, & Generative RAG)", "Status": f"Aktif ({server.gemini_model})" if server.gemini_available else "Mode Offline 100%"},
             {"Komponen": "Integrasi File ke-16 PySpark 1x Load & JOIN (15/15 Lengkap)", "Status": "Terhubung" if uni else "Menunggu"},
             {"Komponen": "Memori Proses Runtime (Batas Container 1024 MB)", "Status": f"{ram_live:.1f} MB" if ram_live is not None else "-"},
         ]

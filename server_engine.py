@@ -1,14 +1,24 @@
 # -*- coding: utf-8 -*-
-import colorsys
+import base64
 import gc
+import hashlib
+import io
 import json
 import os
 import pickle
 import re
+import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
+
+try:
+    import tomllib
+except Exception:
+    tomllib = None
 
 import numpy as np
 import pandas as pd
@@ -118,61 +128,147 @@ def lab_to_bucket(lab):
         return "Ungu / Lilac"
     return "Abu-abu"
 
-def extract_garment_color(pil_img):
-    """Warna kain: buang latar tepi (dE<18) dan kulit (YCrCb), lalu K-Means k=3 di CIELAB."""
-    img = ImageOps.exif_transpose(pil_img).convert("RGB")
+def _normalize_pil_rgb(pil_img):
+    """Normalisasi orientasi EXIF dan komposit latar transparan (RGBA/LA/P) ke kanvas putih."""
+    img = ImageOps.exif_transpose(pil_img)
+    if img.mode == "P" and "transparency" in img.info:
+        img = img.convert("RGBA")
+    if img.mode in ("RGBA", "LA") or "A" in img.getbands():
+        rgba = img.convert("RGBA")
+        bg = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        return Image.alpha_composite(bg, rgba).convert("RGB")
+    return img.convert("RGB")
+
+
+def extract_garment_color_detail(pil_img):
+    """Warna kain + warna sekunder: buang panel poster tepi, latar (dE<14), dan kulit (YCrCb), fokus dada atas."""
+    img = _normalize_pil_rgb(pil_img)
     img.thumbnail((200, 200))
     a = np.asarray(img, dtype=np.uint8)
     h, w, _ = a.shape
     lab = rgb_to_lab(a.reshape(-1, 3)).reshape(h, w, 3)
+
+    # Ambil latar dari tepi atas, kiri, dan kanan saja (abaikan bawah tempat celana/rok)
     bw = max(3, int(0.06 * min(h, w)))
     edge = np.zeros((h, w), dtype=bool)
-    edge[:bw], edge[-bw:], edge[:, :bw], edge[:, -bw:] = True, True, True, True
+    edge[:bw], edge[:, :bw], edge[:, -bw:] = True, True, True
     bpx = lab[edge]
     keys, inv, cnt = np.unique(np.round(bpx / 10.0).astype(int), axis=0, return_inverse=True, return_counts=True)
     inv = np.asarray(inv).reshape(-1)
-    modes = [bpx[inv == i].mean(axis=0) for i in range(len(keys)) if cnt[i] / len(bpx) >= 0.15]
-    y0, y1, x0, x1 = int(h * 0.22), int(h * 0.70), int(w * 0.20), int(w * 0.80)
+    modes = [bpx[inv == i].mean(axis=0) for i in range(len(keys)) if cnt[i] / max(1, len(bpx)) >= 0.15]
+
+    # ROI torso atas agar tidak mengambil celana hitam; pangkas panel poster gelap/datar di sisi kiri-kanan
+    y0, y1, x0, x1 = int(h * 0.22), int(h * 0.50), int(w * 0.24), int(w * 0.76)
+    cx0, cx1 = int(w * 0.38), int(w * 0.62)
+    center_L = float(lab[y0:y1, cx0:cx1, 0].mean()) if cx1 > cx0 and y1 > y0 else 50.0
+    sw = max(3, int(w * 0.06))
+    if center_L > 36.0 and x1 - x0 > 3 * sw:
+        left_strip = lab[y0:y1, x0:x0 + sw, 0]
+        if left_strip.size and (float(left_strip.mean()) < 22.0 or float(left_strip.std()) < 4.5):
+            x0 = min(cx0, x0 + int(w * 0.08))
+        right_strip = lab[y0:y1, x1 - sw:x1, 0]
+        if right_strip.size and (float(right_strip.mean()) < 22.0 or float(right_strip.std()) < 4.5):
+            x1 = max(cx1, x1 - int(w * 0.08))
+
     reg_rgb = a[y0:y1, x0:x1].reshape(-1, 3).astype(np.float64)
     reg_lab = lab[y0:y1, x0:x1].reshape(-1, 3)
     keep = np.ones(len(reg_lab), dtype=bool)
     for m in modes:
-        keep &= np.linalg.norm(reg_lab - m, axis=1) >= 18.0
+        keep &= np.linalg.norm(reg_lab - m, axis=1) >= 14.0
     r, g, bb = reg_rgb[:, 0], reg_rgb[:, 1], reg_rgb[:, 2]
     cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * bb
     cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * bb
     skin = (cr >= 133.0) & (cr <= 173.0) & (cb >= 77.0) & (cb <= 127.0)
+    nonskin = reg_lab[~skin]
     sel = keep & ~skin
-    if sel.mean() < 0.05:
-        sel = keep if keep.mean() >= 0.05 else np.ones(len(reg_lab), dtype=bool)
+
+    # Guard anti-shadow: baju terang di tembok terang tidak boleh runtuh ke sisa bayangan hitam < 14%
+    shadow_collapse = (
+        len(nonskin) > 0
+        and float(np.median(nonskin[:, 0])) >= 42.0
+        and sel.any()
+        and float(np.median(reg_lab[sel][:, 0])) < 24.0
+        and float((nonskin[:, 0] < 24.0).mean()) < 0.25
+    )
+    if sel.mean() < 0.14 or shadow_collapse:
+        keep_mild = np.ones(len(reg_lab), dtype=bool)
+        for m in modes:
+            keep_mild &= np.linalg.norm(reg_lab - m, axis=1) >= 6.5
+        sel_mild = keep_mild & ~skin
+        if sel_mild.mean() >= 0.12 and not (
+            len(nonskin) > 0 and float(np.median(nonskin[:, 0])) >= 42.0 and float(np.median(reg_lab[sel_mild][:, 0])) < 24.0
+        ):
+            sel = sel_mild
+        else:
+            sel = ~skin if (~skin).mean() >= 0.08 else np.ones(len(reg_lab), dtype=bool)
+
     px = reg_lab[sel]
     if len(px) > 3000:
         px = px[np.random.RandomState(0).choice(len(px), 3000, replace=False)]
     k = min(3, len(px))
     km = KMeans(n_clusters=k, n_init=3, random_state=0).fit(px)
-    center = km.cluster_centers_[int(np.argmax(np.bincount(km.labels_, minlength=k)))]
-    return center.astype(np.float32), lab_to_bucket(center), float(sel.mean())
+    counts = np.bincount(km.labels_, minlength=k)
+    order = np.argsort(-counts)
+    center = km.cluster_centers_[int(order[0])]
+    primary_bucket = lab_to_bucket(center)
+    sec_bucket = None
+    if len(order) > 1 and float(counts[int(order[1])] / max(1, len(px))) >= 0.25:
+        cand_sec = lab_to_bucket(km.cluster_centers_[int(order[1])])
+        if cand_sec != primary_bucket and not (float(center[0]) >= 46.0 and cand_sec == "Hitam"):
+            sec_bucket = cand_sec
+    return center.astype(np.float32), primary_bucket, float(sel.mean()), sec_bucket
+
+
+def extract_garment_color(pil_img):
+    """Kompatibilitas 3-tuple: (LAB center, primary_bucket, foreground_ratio)."""
+    center, primary_bucket, ratio, _ = extract_garment_color_detail(pil_img)
+    return center, primary_bucket, ratio
+
+
+BUCKET_PROTOTYPE_LAB = {
+    "Hitam": np.array([12.0, 0.0, 0.0], dtype=np.float32),
+    "Putih": np.array([94.0, 0.0, 1.0], dtype=np.float32),
+    "Abu-abu": np.array([56.0, 0.0, 0.0], dtype=np.float32),
+    "Navy / Biru Tua": np.array([20.0, 4.0, -22.0], dtype=np.float32),
+    "Biru / Denim": np.array([50.0, -4.0, -28.0], dtype=np.float32),
+    "Hijau / Sage / Olive": np.array([56.0, -20.0, 14.0], dtype=np.float32),
+    "Merah / Maroon": np.array([32.0, 40.0, 20.0], dtype=np.float32),
+    "Pink / Rose": np.array([70.0, 24.0, 8.0], dtype=np.float32),
+    "Cokelat / Milo / Krem": np.array([60.0, 10.0, 22.0], dtype=np.float32),
+    "Kuning / Mustard": np.array([76.0, 8.0, 62.0], dtype=np.float32),
+    "Ungu / Lilac": np.array([55.0, 24.0, -20.0], dtype=np.float32),
+}
 
 
 COLOR_KEYWORDS = {
-    "Hitam": ("black", "hitam"),
-    "Putih": ("white", "putih"),
-    "Abu-abu": ("grey", "gray", "abu"),
-    "Navy / Biru Tua": ("navy", "dongker"),
-    "Biru / Denim": ("blue", "biru", "denim", "ice"),
-    "Hijau / Sage / Olive": ("green", "hijau", "sage", "olive", "moss", "emerald", "teal"),
-    "Merah / Maroon": ("maroon", "marun", "merah", "red", "burgundy"),
-    "Pink / Rose": ("pink", "rose", "dusty", "blush", "peach"),
-    "Cokelat / Milo / Krem": ("brown", "cokelat", "coklat", "milo", "cream", "krem", "terracotta", "terracota", "teracotta", "mocca", "mocha", "truffle", "sand", "khaki", "beige"),
-    "Kuning / Mustard": ("yellow", "kuning", "mustard", "gold"),
-    "Ungu / Lilac": ("purple", "ungu", "lilac", "lavender", "violet", "plum", "mauve", "violet"),
+    "Hitam": ("jetblack", "jet black", "black", "hitam"),
+    "Putih": ("broken white", "off white", "ivory", "white", "putih"),
+    "Abu-abu": ("charcoal", "ash", "smoke", "silver", "grey", "gray", "abu"),
+    "Navy / Biru Tua": ("midnight blue", "navy", "dongker"),
+    "Biru / Denim": ("sky blue", "baby blue", "steel blue", "blue", "biru", "denim", "ice"),
+    "Hijau / Sage / Olive": ("mint", "sage", "olive", "army", "matcha", "emerald", "teal", "tosca", "toska", "moss", "green", "hijau"),
+    "Merah / Maroon": ("maroon", "marun", "burgundy", "merah", "red", "crimson"),
+    "Pink / Rose": ("rose gold", "rosegold", "dusty pink", "dusty rose", "pink", "rose", "dusty", "blush", "peach", "coral", "salmon"),
+    "Cokelat / Milo / Krem": ("taupe", "choco", "chocolate", "espresso", "latte", "oat", "caramel", "khaki", "beige", "sand", "cinnamon", "terracotta", "terracota", "teracotta", "brown", "cokelat", "coklat", "milo", "cream", "krem", "mocca", "mocha", "truffle", "vanilla", "bronze", "tan", "camel", "nude", "coffee"),
+    "Kuning / Mustard": ("mustard", "kunyit", "yellow", "kuning", "gold"),
+    "Ungu / Lilac": ("lilac", "lavender", "taro", "plum", "purple", "ungu", "violet", "mauve"),
 }
 
 
 def keyword_color_buckets(text):
-    low = re.sub(r"[^a-z ]", " ", str(text or "").lower())
-    words = set(low.split())
-    return [b for b, kws in COLOR_KEYWORDS.items() if any(k in words for k in kws)]
+    norm = re.sub(r"[^a-z0-9]+", " ", str(text or "").lower()).strip()
+    if not norm:
+        return []
+    out = []
+    has_rose_gold = bool(re.search(r"\b(?:rose gold|rosegold)\b", norm))
+    for b, kws in COLOR_KEYWORDS.items():
+        if b == "Kuning / Mustard" and has_rose_gold:
+            kws_eff = tuple(k for k in kws if k != "gold")
+        else:
+            kws_eff = kws
+        if kws_eff and re.search(r"\b(?:" + "|".join(re.escape(k) for k in kws_eff) + r")\b", norm):
+            out.append(b)
+    return out
 
 
 def delta_e(lab1, lab2):
@@ -239,7 +335,7 @@ class NibrasRecommendationServer:
             "condition_cnn_file": bool(self._find_artifact("model_id10_condition_cnn_modified.onnx")),
             "condition_cnn_loaded": False,
             "svm_rbf": bool(self._find_artifact("model_id11_svm_rbf.pkl")),
-            "doc_aecm": bool(self._find_artifact("model_id12_doc_tfidf_faiss.pkl")),
+            "doc_subakti": bool(self._find_artifact("model_id12_doc_tfidf_faiss.pkl")),
             "nibras_price_kmeans": bool(self._find_artifact("nibras_price_kmeans.pkl")),
             "faiss_rag": False,
             "onnx_available": None,
@@ -247,7 +343,10 @@ class NibrasRecommendationServer:
 
         self._svm_bundle = None
         self._nibras_price_bundle = None
-        self._doc_aecm_bundle = None
+        self._doc_subakti_bundle = None
+        self._active_gemini_model = None
+        self._gemini_cache = {}
+        self._vision_cache = {}
         self._cond_hierarchy = None
         self._vgg_classes = ["Accessories", "Apparel", "Footwear", "Personal Care"]
         self._cond_cnn_session = None
@@ -293,7 +392,7 @@ class NibrasRecommendationServer:
 
         self.catalog_df = self._load_catalog()
         self.catalog_color_names = {}
-        self.catalog_color_vecs = {}
+        self.catalog_secondary_color = {}
         self.catalog_lab = {}
         self.catalog_has_kw = {}
         self.catalog_color_accept = {}
@@ -561,7 +660,7 @@ class NibrasRecommendationServer:
         return self._find_best_image_for_row(row)
 
     def _load_color_profiles(self):
-        """Profil warna 251 katalog (CIELAB) dari catalog_color_profiles.json; diterima = bucket foto + kata kunci nama."""
+        """Profil warna 251 katalog (CIELAB) dari catalog_color_profiles.json; diterima = primary + secondary + keyword."""
         p = self._find_artifact("catalog_color_profiles.json")
         if not p:
             return
@@ -571,12 +670,182 @@ class NibrasRecommendationServer:
             for pid, d in prof.items():
                 b_new = lab_to_bucket(d["lab"])
                 has_kw = bool(d.get("has_kw"))
+                sec_b = d.get("secondary_bucket")
                 self.catalog_lab[pid] = d["lab"]
                 self.catalog_color_names[pid] = d["bucket"] if has_kw else b_new
-                self.catalog_color_accept[pid] = d["accepted"] if has_kw else [b_new]
+                self.catalog_secondary_color[pid] = sec_b
+                if has_kw:
+                    acc = list(d.get("accepted") or [])
+                else:
+                    acc = [b_new] + ([sec_b] if sec_b and sec_b != b_new else [])
+                self.catalog_color_accept[pid] = acc
                 self.catalog_has_kw[pid] = has_kw
         except Exception:
             pass
+
+    # ------------------------------------------------------------------
+    # GEMINI REST CLIENT (PURE STDLIB + AUTO-FALLBACK OFFLINE)
+    # ------------------------------------------------------------------
+    def _resolve_gemini_config(self):
+        api_key = ""
+        model_name = "gemini-2.5-flash"
+        env_key_set = "GEMINI_API_KEY" in os.environ
+        if env_key_set:
+            api_key = str(os.environ.get("GEMINI_API_KEY", "") or "").strip()
+        if "GEMINI_MODEL" in os.environ and str(os.environ.get("GEMINI_MODEL", "")).strip():
+            model_name = str(os.environ.get("GEMINI_MODEL", "")).strip()
+
+        sec_path = os.path.join(self.here, ".streamlit", "secrets.toml")
+        sec_data = {}
+        if os.path.exists(sec_path) and tomllib is not None:
+            try:
+                with open(sec_path, "rb") as fp:
+                    sec_data = tomllib.load(fp)
+            except Exception:
+                sec_data = {}
+
+        if not env_key_set:
+            st_mod = sys.modules.get("streamlit")
+            if st_mod is not None and getattr(st_mod, "secrets", None) is not None:
+                try:
+                    sk = str(st_mod.secrets.get("GEMINI_API_KEY", "") or "").strip()
+                    sm = str(st_mod.secrets.get("GEMINI_MODEL", "") or "").strip()
+                    if sk:
+                        api_key = sk
+                    if sm and "GEMINI_MODEL" not in os.environ:
+                        model_name = sm
+                except Exception:
+                    pass
+            if not api_key and sec_data.get("GEMINI_API_KEY"):
+                api_key = str(sec_data.get("GEMINI_API_KEY") or "").strip()
+            if "GEMINI_MODEL" not in os.environ and sec_data.get("GEMINI_MODEL"):
+                model_name = str(sec_data.get("GEMINI_MODEL") or "").strip() or model_name
+
+        if not api_key or api_key.startswith("opsional_") or api_key.startswith("<"):
+            api_key = ""
+        return api_key, model_name
+
+    @property
+    def gemini_available(self):
+        k, _ = self._resolve_gemini_config()
+        return bool(k)
+
+    @property
+    def gemini_model(self):
+        _, m = self._resolve_gemini_config()
+        return self._active_gemini_model or m
+
+    @staticmethod
+    def _sanitize_ascii_text(text):
+        txt = str(text or "")
+        for src, dst in (
+            (chr(0x2014), " - "), (chr(0x2013), " - "), (chr(0x2018), "'"), (chr(0x2019), "'"),
+            (chr(0x201C), '"'), (chr(0x201D), '"'), (chr(0x2022), "- "), (chr(0x2026), "..."),
+        ):
+            txt = txt.replace(src, dst)
+        return txt.encode("ascii", errors="ignore").decode("ascii").strip()
+
+    def _call_gemini_rest(self, prompt, image_pil=None, system_instruction=None, temperature=0.3, max_tokens=420, timeout=12):
+        api_key, cfg_model = self._resolve_gemini_config()
+        if not api_key:
+            return {"ok": False, "text": "", "model": "", "status": 0, "latency_ms": 0.0, "error": "no_api_key"}
+
+        parts = [{"text": str(prompt or "")}]
+        if image_pil is not None:
+            try:
+                thumb = _normalize_pil_rgb(image_pil).copy()
+                thumb.thumbnail((512, 512))
+                buf = io.BytesIO()
+                thumb.save(buf, format="JPEG", quality=82)
+                b64_img = base64.b64encode(buf.getvalue()).decode("ascii")
+                parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64_img}})
+            except Exception:
+                pass
+
+        body_obj = {
+            "contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"temperature": float(temperature), "maxOutputTokens": int(max_tokens)},
+        }
+        if system_instruction:
+            body_obj["systemInstruction"] = {"parts": [{"text": str(system_instruction)}]}
+        payload = json.dumps(body_obj).encode("utf-8")
+
+        cands = []
+        for m in (self._active_gemini_model, cfg_model, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"):
+            if m and m not in cands:
+                cands.append(m)
+
+        last_err = ""
+        last_code = 0
+        for m in cands:
+            t0 = time.perf_counter()
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=int(timeout)) as resp:
+                    dt = round((time.perf_counter() - t0) * 1000.0, 1)
+                    raw = json.loads(resp.read().decode("utf-8"))
+                    p_list = (raw.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+                    out_txt = "\n".join(str(p.get("text", "")) for p in p_list if isinstance(p, dict)).strip()
+                    out_txt = self._sanitize_ascii_text(out_txt)
+                    self._active_gemini_model = m
+                    return {"ok": True, "text": out_txt, "model": m, "status": int(resp.status), "latency_ms": dt, "error": ""}
+            except urllib.error.HTTPError as exc:
+                last_code = int(exc.code)
+                try:
+                    last_err = self._sanitize_ascii_text(exc.read().decode("utf-8", errors="replace"))[:180]
+                except Exception:
+                    last_err = str(exc)
+                if last_code == 404:
+                    continue
+                return {"ok": False, "text": "", "model": m, "status": last_code, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1), "error": last_err}
+            except Exception as exc:
+                last_err = self._sanitize_ascii_text(f"{type(exc).__name__}: {exc}")[:180]
+                return {"ok": False, "text": "", "model": m, "status": last_code, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1), "error": last_err}
+        return {"ok": False, "text": "", "model": cands[-1] if cands else "", "status": last_code, "latency_ms": 0.0, "error": last_err}
+
+    def _gemini_vision_assist(self, pil_img):
+        """Identifikasi JSON ringkas busana, jenis (koko/gamis/outer/other), dan warna kain dominan via Gemini REST."""
+        if not self.gemini_available:
+            return None
+        try:
+            sm = _normalize_pil_rgb(pil_img).resize((128, 128))
+            key = hashlib.md5(sm.tobytes()).hexdigest()
+        except Exception:
+            key = ""
+        if key and key in self._vision_cache:
+            return self._vision_cache[key]
+
+        buckets_str = ", ".join(COLOR_BUCKETS)
+        prompt = (
+            "Analisis foto ini dan balas HANYA JSON valid tanpa markdown: "
+            '{"is_garment": true/false, "garment_type": "koko"|"gamis"|"outer"|"other", '
+            f'"primary_color": "<pilih persis satu dari: {buckets_str}>", '
+            '"secondary_color": "<opsional atau null>", "style_notes": "<ringkas max 8 kata>"}. '
+            "Jika bukan pakaian/busana (misal buah, sepatu, tas, jam, benda lain), set is_garment=false. "
+            "Fokus hanya pada warna kain busana atas/utama, abaikan warna celana, kulit, poster, atau latar."
+        )
+        res = self._call_gemini_rest(prompt, image_pil=pil_img, temperature=0.1, max_tokens=180, timeout=10)
+        if not res.get("ok") or not res.get("text"):
+            return None
+        txt = res["text"].strip()
+        m = re.search(r"\{.*\}", txt, flags=re.DOTALL)
+        if not m:
+            return None
+        try:
+            parsed = json.loads(m.group(0))
+            if key:
+                if len(self._vision_cache) >= 64:
+                    self._vision_cache.pop(next(iter(self._vision_cache)))
+                self._vision_cache[key] = parsed
+            return parsed
+        except Exception:
+            return None
 
     # ------------------------------------------------------------------
     # LAZY LOADERS PER TAB + gc.collect()
@@ -597,13 +866,13 @@ class NibrasRecommendationServer:
                 gc.collect()
         return self._nibras_price_bundle
 
-    def _get_doc_aecm_bundle(self):
-        if self._doc_aecm_bundle is None:
+    def _get_doc_subakti_bundle(self):
+        if self._doc_subakti_bundle is None:
             p = self._find_artifact("model_id12_doc_tfidf_faiss.pkl")
             if p:
-                self._doc_aecm_bundle = _safe_load_pkl(p)
+                self._doc_subakti_bundle = _safe_load_pkl(p)
                 gc.collect()
-        return self._doc_aecm_bundle
+        return self._doc_subakti_bundle
 
     def _get_vis_embeddings(self):
         if self._vis_embeddings is None:
@@ -783,7 +1052,7 @@ class NibrasRecommendationServer:
         sess = self._lazy_load_condition_cnn()
         if sess is None:
             return None
-        img_r = ImageOps.exif_transpose(pil_img).convert("RGB").resize((224, 224))
+        img_r = _normalize_pil_rgb(pil_img).resize((224, 224))
         arr = np.expand_dims(np.asarray(img_r, dtype=np.float32), axis=0)
         p1, p2, p3, gvec = sess.run(None, {self._cond_cnn_input_name: arr})
         v = np.asarray(gvec[0], dtype=np.float32).flatten()
@@ -860,8 +1129,8 @@ class NibrasRecommendationServer:
         "Ring", "Caps", "Socks", "Mobile Phones", "Deodorant", "Lipstick", "Nail Polish",
     }
     SOFT_REJECT_L3 = {"Jeans", "Trousers", "Shorts", "Briefs", "Bra", "Track Pants", "Leggings", "Capris", "Tights", "Trunk", "Boxers"}
+    GARMENT_L3_SAFE = {"Kurtas", "Shirts", "Tunics", "Tops", "Dresses", "Tshirts", "Jackets", "Sweaters", "Sweatshirts", "Waistcoat", "Blazers", "Shrug", "Kurta Sets"}
     MIN_MATCH_VISUAL = 0.55
-    COLOR_GATE_DE = 14.0
 
     def _get_domain_clf(self):
         if getattr(self, "_domain_clf", None) is None:
@@ -891,6 +1160,7 @@ class NibrasRecommendationServer:
         max_price=0,
         top_k=6,
         use_deep_cnn=True,
+        use_gemini=False,
     ):
         df = self.catalog_df.copy()
         if category_filter and category_filter != "Semua":
@@ -899,10 +1169,12 @@ class NibrasRecommendationServer:
             known_ok = (df["price_idr"] > 0) & (df["price_idr"] != 99999) & (df["price_idr"] <= float(max_price))
             df = df[known_ok]
         has_text = bool(str(user_text or "").strip())
-        sent_info = self.predict_live_review(user_text) if has_text else None
+        sent_info = self.predict_live_review(user_text, use_gemini=False) if has_text else None
         info = {
             "detected_color": "-", "l1_pred": "-", "l2_pred": "-", "l3_pred": "-", "cnn_conf": 0.0,
             "visual_engine": "-", "detected_garment_type": "Pencarian Teks", "empty_reason": "",
+            "color_fallback_note": "",
+            "gemini_vision_status": "Nonaktif (Mode Offline)",
             "svm_sentiment_score": sent_info["skor_sentimen_svm"] if sent_info else None,
             "svm_engine": sent_info["engine"] if sent_info else "-",
             "domain_probs": {},
@@ -911,15 +1183,34 @@ class NibrasRecommendationServer:
         if df.empty:
             return self._empty_match(df, info, "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.", "Tidak Ada Filter Cocok")
 
-        q_lab, w_cos = None, None
         if uploaded_pil_image is not None:
-            q_lab, q_bucket, _ = extract_garment_color(uploaded_pil_image)
+            img_t = _normalize_pil_rgb(uploaded_pil_image)
+            q_lab, q_bucket, _, q_sec_bucket = extract_garment_color_detail(img_t)
             info["detected_color"] = q_bucket
-            res_full = self._infer_condition_cnn_onnx(uploaded_pil_image) if use_deep_cnn else None
+
+            vis_assist = self._gemini_vision_assist(img_t) if (use_gemini and self.gemini_available) else None
+            if vis_assist:
+                info["gemini_vision_status"] = f"Aktif ({self.gemini_model}: {vis_assist.get('garment_type', '-')}, {vis_assist.get('primary_color', '-')})"
+                if vis_assist.get("is_garment") is False:
+                    return self._empty_match(
+                        df, info,
+                        "Foto tidak terdeteksi sebagai pakaian/busana (teridentifikasi non-busana oleh Gemini Vision).",
+                        "Bukan Busana Nibras",
+                    )
+                g_col = str(vis_assist.get("primary_color") or "").strip()
+                if g_col in BUCKET_PROTOTYPE_LAB:
+                    if g_col != q_bucket:
+                        q_lab = (0.35 * q_lab + 0.65 * BUCKET_PROTOTYPE_LAB[g_col]).astype(np.float32)
+                    q_bucket = g_col
+                    info["detected_color"] = q_bucket
+                g_sec = str(vis_assist.get("secondary_color") or "").strip()
+                if g_sec in BUCKET_PROTOTYPE_LAB and g_sec != q_bucket:
+                    q_sec_bucket = g_sec
+
+            res_full = self._infer_condition_cnn_onnx(img_t) if use_deep_cnn else None
             if res_full is None:
                 return self._empty_match(df, info, "Model visual belum dapat dimuat. Muat ulang halaman lalu coba lagi.", "Model Belum Siap")
             p1, p2, p3, g_full = res_full
-            img_t = ImageOps.exif_transpose(uploaded_pil_image).convert("RGB")
             iw, ih = img_t.size
             res_torso = self._infer_condition_cnn_onnx(img_t.crop((int(iw * 0.15), int(ih * 0.20), int(iw * 0.85), int(ih * 0.88))))
             g_torso = res_torso[3] if res_torso is not None else g_full
@@ -937,21 +1228,15 @@ class NibrasRecommendationServer:
             info["l2_pred"] = c2[i2] if i2 < len(c2) else "-"
             info["l3_pred"] = c3[i3] if i3 < len(c3) else "-"
             info["cnn_conf"] = round(float(p3[i3]), 4)
+            l1_conf = float(np.max(p1))
             info["visual_engine"] = "Condition-CNN ONNX + Domain Adapter Nibras + CIELAB"
-            probs = self._domain_proba([np.hstack([g_full, g_low, g_up]), np.hstack([g_torso, g_low, g_up])])
-            info["domain_probs"] = probs
-            best_cls = max(probs, key=probs.get) if probs else None
-            best_p = probs.get(best_cls, 0.0) if best_cls else 0.0
+            probs = self._domain_proba([np.hstack([g_full, g_low, g_up]), np.hstack([g_torso, g_low, g_up])]) or {"koko": 0.5, "gamis": 0.5}
 
-            strong_l1_reject = (info["l1_pred"] != "Apparel") and (
-                (info["l3_pred"] in self.NONGARMENT_L3 and info["cnn_conf"] >= 0.45)
-                or best_p < 0.80
-                or (info["l1_pred"] in ("Footwear", "Personal Care") and info["cnn_conf"] >= 0.45)
-            )
+            gem_confirms_garment = bool(vis_assist and vis_assist.get("is_garment") is True and vis_assist.get("garment_type") in ("koko", "gamis", "outer"))
             nongarment = (
-                strong_l1_reject
-                or (info["l3_pred"] in self.NONGARMENT_L3 and (info["cnn_conf"] >= 0.45 or best_p < 0.80))
-                or (info["l3_pred"] in self.SOFT_REJECT_L3 and (info["cnn_conf"] >= 0.45 or best_p < 0.60))
+                (info["l3_pred"] in self.NONGARMENT_L3 and info["cnn_conf"] >= 0.35)
+                or (info["l1_pred"] in ("Footwear", "Personal Care") and l1_conf >= 0.60 and info["l3_pred"] not in self.GARMENT_L3_SAFE)
+                or (info["l3_pred"] in self.SOFT_REJECT_L3 and info["cnn_conf"] >= 0.65 and not gem_confirms_garment)
             )
             if nongarment:
                 return self._empty_match(
@@ -959,15 +1244,6 @@ class NibrasRecommendationServer:
                     "Foto yang diunggah tidak terdeteksi sebagai busana atas yang sesuai dengan koleksi Nibras House. Coba foto busana lebih dekat dengan latar polos.",
                     "Bukan Busana Nibras",
                 )
-            if category_filter == "Semua":
-                if best_cls is None or best_p < 0.50:
-                    return self._empty_match(df, info, "Jenis busana pada foto belum dapat dipastikan. Coba foto yang lebih jelas atau pilih kategori secara manual.", "Jenis Belum Pasti")
-                info["detected_garment_type"] = self.CLASS_LABELS[best_cls]
-                df = df[df["category"].map(self.CATEGORY_TO_CLASS) == best_cls]
-                if best_cls == "koko":
-                    df = df[df["Garment_Type"] != "gamis"]
-            else:
-                info["detected_garment_type"] = category_filter
 
             vis_embs = self._get_vis_embeddings()
             cos = np.array([
@@ -976,26 +1252,15 @@ class NibrasRecommendationServer:
             ])
             cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
 
-            # M01 (A1 Gambar UMDA + FINCH): muat batch nibras_a1_umda_emb.npy hasil File ke-16 jika tersedia
-            umda_p = self._find_artifact("nibras_a1_umda_emb.npy")
-            if umda_p:
-                umda_mat = normalize(np.load(umda_p).astype(np.float32), norm="l2")
-                nibras_vis_norm = vis_embs if vis_embs is not None else np.zeros((len(df), 1), dtype=np.float32)
-                top_q_idx = int(df.index[int(np.argmax(cos))]) if len(df) else 0
-                q_umda = umda_mat[top_q_idx] if top_q_idx < len(umda_mat) else umda_mat[0]
-                umda_arr = np.array([float(np.clip(0.5 + 0.5 * np.dot(q_umda, umda_mat[i]), 0.0, 1.0)) if i < len(umda_mat) else 0.5 for i in df.index], dtype=np.float32)
-                umda_scaled = np.clip(0.85 * cos_scaled + 0.15 * umda_arr, 0.0, 1.0)
-                m01_status = f"batch_file16 ({float(umda_arr.mean()):.3f})"
-            else:
-                umda_arr = np.round(cos, 4)
-                umda_scaled = cos_scaled
-                m01_status = "pending_colab_batch (umda_e2e.pth)"
-
-            # M10 (A4 Gambar Multi-Scale HOG 1669-D + PCA + RBF SVM asli)
+            # M10 (A4 Gambar Multi-Scale HOG 1669-D + PCA + RBF SVM asli) + auto-inversi latar terang
             m10_mdl = self._get_m10_hog_svm()
             fm_names = ("Kaos/Atasan", "Celana", "Sweater/Tunik", "Gamis/Dress", "Outer/Coat", "Sandal", "Kemeja/Koko", "Sepatu", "Tas", "Boot")
+            hog_target = "koko"
             if m10_mdl is not None and SKIMAGE_AVAILABLE:
                 g28 = np.asarray(img_t.resize((28, 28), Image.Resampling.BILINEAR).convert("L"), dtype=np.float32) / 255.0
+                border_ring = np.concatenate([g28[:3, :].ravel(), g28[-3:, :].ravel(), g28[:, :3].ravel(), g28[:, -3:].ravel()])
+                if float(border_ring.mean()) > 0.55:
+                    g28 = 1.0 - g28
                 if getattr(m10_mdl, "n_features_in_", 1669) == 1669:
                     h4 = skimage_hog(g28, orientations=9, pixels_per_cell=(4, 4), cells_per_block=(2, 2), block_norm="L2-Hys", feature_vector=True).astype(np.float32)
                     h7 = skimage_hog(g28, orientations=9, pixels_per_cell=(7, 7), cells_per_block=(2, 2), block_norm="L2-Hys", feature_vector=True).astype(np.float32)
@@ -1010,11 +1275,65 @@ class NibrasRecommendationServer:
                 m10_cls_id = int(m10_mdl.predict(f_hog.reshape(1, -1))[0])
                 m10_lbl = fm_names[m10_cls_id] if 0 <= m10_cls_id < len(fm_names) else str(m10_cls_id)
                 hog_target = "koko" if m10_cls_id in (0, 2, 6) else "gamis"
-                hog_sim = np.where(df["Garment_Type"].values == hog_target, 0.90, 0.72)
                 m10_status = f"{m10_lbl} ({type(m10_mdl).__name__})"
             else:
-                hog_sim = np.full(len(df), 0.75, dtype=np.float32)
+                m10_cls_id = 0
                 m10_status = "Unavailable"
+
+            # Ensembel penentuan tipe busana terbuka: terima foto baju dari mana saja (bukan hanya foto studio Nibras)
+            p_koko = float(probs.get("koko", 0.5))
+            p_gamis = float(probs.get("gamis", 0.5))
+            if info["l3_pred"] in ("Shirts", "Tshirts", "Waistcoat", "Jackets"):
+                p_koko += 0.18
+            elif info["l3_pred"] in ("Dresses", "Tunics"):
+                p_gamis += 0.18
+            if m10_mdl is not None:
+                if hog_target == "koko":
+                    p_koko += 0.08
+                else:
+                    p_gamis += 0.08
+            if vis_assist and vis_assist.get("garment_type") in ("koko", "gamis"):
+                if vis_assist["garment_type"] == "koko":
+                    p_koko += 0.45
+                else:
+                    p_gamis += 0.45
+            p_sum = max(1e-8, p_koko + p_gamis)
+            probs = {"koko": round(p_koko / p_sum, 4), "gamis": round(p_gamis / p_sum, 4)}
+            info["domain_probs"] = probs
+            best_cls = "koko" if probs["koko"] >= probs["gamis"] else "gamis"
+
+            if category_filter == "Semua":
+                info["detected_garment_type"] = self.CLASS_LABELS[best_cls]
+                df = df[df["category"].map(self.CATEGORY_TO_CLASS) == best_cls]
+                if best_cls == "koko":
+                    df = df[df["Garment_Type"] != "gamis"]
+            else:
+                info["detected_garment_type"] = category_filter
+
+            if df.empty:
+                return self._empty_match(df, info, "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.", "Tidak Ada Filter Cocok")
+
+            # Recompute cos/cos_scaled selaras dengan df yang terfilter tipe busana
+            cos = np.array([
+                float(np.clip(np.dot(g_mix, vis_embs[i]), 0.0, 1.0)) if vis_embs is not None and i < len(vis_embs) else 0.0
+                for i in df.index
+            ])
+            cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
+            hog_sim = np.where(df["Garment_Type"].values == hog_target, 0.90, 0.72) if m10_mdl is not None else np.full(len(df), 0.75, dtype=np.float32)
+
+            # M01 (A1 Gambar UMDA + FINCH): muat batch nibras_a1_umda_emb.npy hasil File ke-16 jika tersedia
+            umda_p = self._find_artifact("nibras_a1_umda_emb.npy")
+            if umda_p:
+                umda_mat = normalize(np.load(umda_p).astype(np.float32), norm="l2")
+                top_q_idx = int(df.index[int(np.argmax(cos))]) if len(df) else 0
+                q_umda = umda_mat[top_q_idx] if top_q_idx < len(umda_mat) else umda_mat[0]
+                umda_arr = np.array([float(np.clip(0.5 + 0.5 * np.dot(q_umda, umda_mat[i]), 0.0, 1.0)) if i < len(umda_mat) else 0.5 for i in df.index], dtype=np.float32)
+                umda_scaled = np.clip(0.85 * cos_scaled + 0.15 * umda_arr, 0.0, 1.0)
+                m01_status = f"batch_file16 ({float(umda_arr.mean()):.3f})"
+            else:
+                umda_arr = np.round(cos, 4)
+                umda_scaled = cos_scaled
+                m01_status = "pending_colab_batch (umda_e2e.pth)"
 
             # M04 (A2 Gambar Scaler RGB 14400-D -> PCA-SVD 144-D -> KMeans-16 & cosine tetangga asli)
             m04_b = self._get_m04_models()
@@ -1036,7 +1355,7 @@ class NibrasRecommendationServer:
                 vpknn_sim = cos_scaled
                 m04_status = "Unavailable"
 
-            # M13 (A5 Gambar PCA 64-D + RandomForestClassifier Fusion 143-D asli)
+            # M13 (A5 Gambar PCA 64-D + RandomForestClassifier Fusion 143-D per kandidat)
             m13_b = self._get_m13_rf_fusion()
             if m13_b:
                 arr16 = np.asarray(img_t.resize((16, 16), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
@@ -1046,37 +1365,52 @@ class NibrasRecommendationServer:
                 v512[256:512] = 0.5 * g_ch[:256] + 0.5 * b_ch[:256]
                 v512 = (v512 - v512.mean()) / max(float(v512.std()), 1e-6)
                 p64 = m13_b["pca"].transform(v512.reshape(1, -1)).astype(np.float32)
-                x143 = np.zeros((1, 143), dtype=np.float32)
-                x143[0, :64] = p64[0]
-                x143[0, 103] = 1.0
-                x143[0, 73] = 1.0
-                m13_probs = m13_b["rf"].predict_proba(x143)[0]
                 m13_classes = list(m13_b["rf"].classes_)
                 app_idx = m13_classes.index("Apparel") if "Apparel" in m13_classes else 1
-                m13_app_p = float(m13_probs[app_idx])
-                m13_pred_lbl = str(m13_classes[int(np.argmax(m13_probs))])
+
+                def _ctx_vec(slot_pair):
+                    v143 = np.zeros(143, dtype=np.float32)
+                    v143[:64] = p64[0]
+                    for s_i in slot_pair:
+                        v143[s_i] = 1.0
+                    return v143
+
+                x_koko = _ctx_vec((96, 103, 71))
+                x_gamis = _ctx_vec((103, 73, 109))
+                p_pair = m13_b["rf"].predict_proba(np.vstack([x_koko, x_gamis]))
+                m13_koko_p = float(p_pair[0, app_idx])
+                m13_gamis_p = float(p_pair[1, app_idx])
+                m13_app_p = m13_koko_p if best_cls == "koko" else m13_gamis_p
+                m13_cand_prob = np.where(df["Garment_Type"].values == "koko", m13_koko_p, m13_gamis_p)
+                gtype_align = np.where(df["Garment_Type"].values == best_cls, 1.0, 0.55)
+                m13_cand_score = np.clip(0.70 * m13_cand_prob + 0.30 * gtype_align, 0.0, 1.0)
+                top_row = p_pair[0] if best_cls == "koko" else p_pair[1]
+                m13_pred_lbl = str(m13_classes[int(np.argmax(top_row))])
                 m13_status = f"{m13_pred_lbl} p={m13_app_p:.2f} (RandomForestClassifier)"
             else:
-                m13_app_p = 0.80
+                m13_cand_score = np.full(len(df), 0.80, dtype=np.float32)
                 m13_status = "Unavailable"
 
             de = np.array([delta_e(q_lab, self.catalog_lab[p]) if p in self.catalog_lab else 99.0 for p in df["product_id"]])
             has_kw = np.array([self.catalog_has_kw.get(p, False) for p in df["product_id"]])
-            same_bucket = np.array([q_bucket in self.catalog_color_accept.get(p, []) for p in df["product_id"]])
+            q_accept = {q_bucket} | ({q_sec_bucket} if q_sec_bucket else set())
+            same_bucket = np.array([bool(q_accept & set(self.catalog_color_accept.get(p, []))) for p in df["product_id"]])
             tprob = np.array([probs.get(self.CATEGORY_TO_CLASS.get(c, ""), 0.0) for c in df["category"]])
-            # nama produk bermakna warna = acuan utama (foto gerai pucat); tanpa kata warna pakai jarak CIELAB
-            color_sim = np.where(has_kw, np.where(same_bucket, 0.9, 0.0), np.clip(1.0 - de / 45.0, 0.0, 1.0))
+            color_sim = np.where(
+                same_bucket,
+                np.clip(0.95 - de / 120.0, 0.72, 0.96),
+                np.where(has_kw, np.clip(0.45 - de / 60.0, 0.0, 0.35), np.clip(0.85 - de / 32.0, 0.0, 0.80)),
+            )
 
-            # Fusi skor akhir menjaga keselarasan visual CNN + CIELAB + model M04/M10/M13 asli
             rf_fusion = np.round(
-                0.38 * umda_scaled + 0.35 * color_sim + 0.17 * tprob + 0.10 * (0.4 * hog_sim + 0.3 * vpknn_sim + 0.3 * m13_app_p),
+                0.36 * umda_scaled + 0.36 * color_sim + 0.16 * tprob + 0.12 * (0.35 * hog_sim + 0.30 * vpknn_sim + 0.35 * m13_cand_score),
                 4,
             )
             df["Match_Visual"] = rf_fusion
             df["M01_UMDA_Score"] = np.round(umda_arr, 4)
             df["M10_HOG_Silhouette"] = np.round(hog_sim, 4)
             df["M04_VPKNN_Rank"] = np.round(vpknn_sim, 4)
-            df["M13_RF_Fusion"] = rf_fusion
+            df["M13_RF_Fusion"] = np.round(m13_cand_score, 4)
             df["Selisih_Warna"] = np.round(de, 1)
             df["_color_ok"] = same_bucket
             info["tab1_pipeline"] = {
@@ -1085,6 +1419,7 @@ class NibrasRecommendationServer:
                 "M10_HOG_Silhouette": m10_status,
                 "M04_VPKNN_Top": m04_status,
                 "M13_RF_Fusion": m13_status,
+                "Gemini_Vision": info["gemini_vision_status"],
             }
         else:
             df["Match_Visual"] = 0.0
@@ -1104,14 +1439,24 @@ class NibrasRecommendationServer:
 
         if uploaded_pil_image is not None:
             df["Match_Score"] = np.round(0.85 * df["Match_Visual"] + 0.15 * df["Match_Teks"], 4) if has_text else df["Match_Visual"]
-            df = df[df["_color_ok"] & (df["Match_Visual"] >= self.MIN_MATCH_VISUAL)]
-            if not df.empty:
-                best = float(df["Match_Visual"].max())
-                df = df[df["Match_Visual"] >= best - 0.08]
+            df_strict = df[df["_color_ok"] & (df["Match_Visual"] >= self.MIN_MATCH_VISUAL)]
+            if not df_strict.empty:
+                best = float(df_strict["Match_Visual"].max())
+                df = df_strict[df_strict["Match_Visual"] >= best - 0.08]
+            elif df["_color_ok"].any():
+                df_col = df[df["_color_ok"]]
+                best_c = float(df_col["Match_Visual"].max())
+                df = df_col[df_col["Match_Visual"] >= best_c - 0.06].head(min(3, int(top_k)))
+                info["color_fallback_note"] = (
+                    f"Menampilkan koleksi {info['detected_garment_type']} dengan warna {info['detected_color']} "
+                    "yang paling mendekati foto unggahan Anda."
+                )
             else:
-                if info["l3_pred"] == "Tshirts" and info["cnn_conf"] >= 0.70 and category_filter == "Semua":
-                    info["detected_garment_type"] = "Kaos / Atasan Kasual"
-                info["empty_reason"] = "Belum ditemukan koleksi Nibras dengan jenis, warna, dan bentuk yang cukup mirip dengan foto ini. Coba foto lebih dekat dengan latar polos atau ubah filter."
+                df = df.sort_values(["Selisih_Warna", "Match_Score"], ascending=[True, False]).head(min(3, int(top_k)))
+                info["color_fallback_note"] = (
+                    f"Warna persis '{info['detected_color']}' sedang tidak tersedia pada kategori ini; "
+                    "ditampilkan nuansa warna terdekat (berdasarkan jarak CIELAB)."
+                )
         else:
             df["Match_Score"] = df["Match_Teks"]
             df = df[df["Match_Teks"] > 0.05]
@@ -1128,21 +1473,56 @@ class NibrasRecommendationServer:
         return top_df, mix_df, info
 
     # ------------------------------------------------------------------
-    # TAB 2: LIVE TEXT SENTIMENT (HYBRID SVM RBF)
+    # TAB 2: LIVE TEXT SENTIMENT (M05 -> M08 -> M14 -> M02 + NEGATION + GEMINI)
     # ------------------------------------------------------------------
-    def predict_live_review(self, review_text, rating=5.0, lang_mode="Otomatis"):
+    @staticmethod
+    def _stem_id_for_m02(text):
+        rep = {
+            "pengiriman": "kirim", "dikirim": "kirim", "kirimkan": "kirim", "mengirim": "kirim",
+            "digunakan": "guna", "penggunaan": "guna", "menggunakan": "guna",
+            "ukuran": "ukur", "pelayanan": "layan", "dilayani": "layan", "melayani": "layan",
+            "jahitan": "jahit", "dijahit": "jahit", "pemakaian": "pakai", "dipakai": "pakai", "memakai": "pakai",
+            "kualitasnya": "kualitas", "bahannya": "bahan", "memuaskan": "puas", "puasnya": "puas",
+            "warnanya": "warna", "mengecewakan": "kecewa", "dikecewakan": "kecewa",
+            "rusaknya": "rusak", "merusak": "rusak", "barangnya": "barang",
+            "harganya": "harga", "tokonya": "toko", "penjualnya": "seller", "penjual": "seller",
+        }
+        toks = []
+        for w in str(text or "").lower().split():
+            w2 = rep.get(w, w)
+            if w2 == w and len(w) > 5 and w.endswith(("nya", "kan")):
+                w2 = w[:-3]
+            toks.append(w2)
+        return " ".join(toks)
+
+    @staticmethod
+    def _bridge_id_to_en_review(text):
+        low = str(text or "").lower()
+        frags = []
+        if re.search(r"\b(?:tidak|tak|gak|ga|nggak|ndak|kurang)\s+(?:nyaman|adem|bagus|rapi|sesuai|memuaskan|puas)\b", low):
+            frags.append("uncomfortable poor quality disappointed")
+        if re.search(r"\b(?:mudah|cepat)\s+(?:rusak|robek|sobek|lepas)\b|\b(?:rusak|sobek|robek|cacat|buruk|parah|mengecewakan|jelek|luntur|salah\s+kirim)\b", low):
+            frags.append("broke poor quality ripped horrible return")
+        if re.search(r"\b(?:terlalu\s+)?tipis\b|\b(?:menerawang|panas|gerah|kasar|sempit|bau|kotor)\b", low):
+            frags.append("cheap thin uncomfortable tight")
+        if not frags and re.search(r"\b(?:bagus|nyaman|adem|rapi|lembut|halus|puas|amanah|sesuai|recommended|pas|cocok|mantap)\b", low):
+            frags.append("comfortable great fabric stitching fits perfectly love")
+        return " ".join(frags).strip()
+
+    def predict_live_review(self, review_text, rating=5.0, lang_mode="Otomatis", use_gemini=False):
         cleaned = re.sub(r"[^a-zA-Z0-9\s]", " ", str(review_text or "").lower())
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
-        tokens = set(cleaned.split())
+        tok_list = cleaned.split()
+        tokens = set(tok_list)
 
         id_markers = {
             "yg", "yang", "dan", "di", "ke", "dari", "ini", "itu", "untuk", "dengan",
-            "tidak", "gak", "kurang", "banget", "sangat", "sekali", "bahan", "adem",
-            "nyaman", "gamis", "koko", "baju", "warna", "bagus", "rapi", "lembut",
-            "panas", "dipakai", "puas", "cocok", "jahitan", "ukuran", "pas",
-            "pengiriman", "cepat", "lambat", "tipis", "tebal", "murah", "mahal",
-            "sesuai", "produk", "kain", "katun", "halus", "kasar", "kecewa",
-            "mantap", "suka", "beli", "toko", "penjual",
+            "tidak", "tak", "gak", "ga", "nggak", "ndak", "bukan", "kurang", "belum", "jangan",
+            "banget", "sangat", "sekali", "bahan", "adem", "nyaman", "gamis", "koko", "baju",
+            "warna", "bagus", "rapi", "lembut", "panas", "dipakai", "digunakan", "puas", "cocok",
+            "jahitan", "ukuran", "pas", "pengiriman", "cepat", "lambat", "tipis", "tebal", "murah",
+            "mahal", "sesuai", "produk", "kain", "katun", "halus", "kasar", "kecewa", "mengecewakan",
+            "mantap", "suka", "beli", "toko", "penjual", "mudah", "rusak", "robek", "sobek", "buruk",
         }
         en_markers = {
             "good", "great", "bad", "poor", "quality", "fabric", "soft",
@@ -1162,58 +1542,106 @@ class NibrasRecommendationServer:
 
         svm_bundle = self._get_svm_bundle() if use_svm_en else None
         class_probs = {}
-        pred_label = "Positif"
-        sentiment_prob = 0.72
-        method_used = "Leksikon Busana Indonesia (Domain ID)"
+        pred_label = "Netral"
+        sentiment_prob = 0.50
+        method_used = "Leksikon & Negasi Busana Indonesia (Domain ID)"
 
         if svm_bundle is not None and isinstance(svm_bundle, dict) and svm_bundle.get("pipeline") is not None:
             try:
                 pipe = svm_bundle["pipeline"]
-                probs = pipe.predict_proba([cleaned])[0]
+                probs = np.asarray(pipe.predict_proba([cleaned])[0], dtype=np.float64)
+                probs = np.clip(probs, 0.0, None)
+                probs = probs / max(1e-8, float(probs.sum()))
                 cls_arr = list(getattr(pipe, "classes_", [0, 1, 2]))
                 name_map = {0: "Negatif", 1: "Netral", 2: "Positif"}
-                for c, p in zip(cls_arr, probs):
-                    class_probs[name_map.get(int(c), str(c))] = round(float(p), 4)
-                best_i = int(np.argmax(probs))
-                pred_label = name_map.get(int(cls_arr[best_i]), str(cls_arr[best_i]))
-                if len(probs) == 3 and 2 in cls_arr and 1 in cls_arr:
-                    sentiment_prob = float(probs[cls_arr.index(2)] + 0.5 * probs[cls_arr.index(1)])
-                else:
-                    sentiment_prob = float(probs[-1])
+                raw_cp = {name_map.get(int(c), str(c)): float(p) for c, p in zip(cls_arr, probs)}
+                for k_c in ("Positif", "Netral", "Negatif"):
+                    raw_cp.setdefault(k_c, 0.0)
+                s_tot = max(1e-8, sum(raw_cp.values()))
+                class_probs = {k_c: round(raw_cp[k_c] / s_tot, 4) for k_c in ("Positif", "Netral", "Negatif")}
+                diff = round(1.0 - sum(class_probs.values()), 4)
+                top_k_lbl = max(class_probs, key=class_probs.get)
+                class_probs[top_k_lbl] = round(class_probs[top_k_lbl] + diff, 4)
+                pred_label = top_k_lbl
+                sentiment_prob = float(class_probs["Positif"] + 0.5 * class_probs["Netral"])
                 method_used = f"Hybrid TF-IDF(1,2) + L2-SLF/DSF SVM RBF ({len(probs)}-Class Live .pkl)"
             except Exception:
-                pass
-        else:
-            pos_w = {"bagus", "adem", "lembut", "nyaman", "cepat", "ori", "amanah", "puas", "cantik", "pas", "recommended", "halus", "rapi", "elegan", "mewah", "keren", "suka"}
-            neg_w = {"jelek", "panas", "tipis", "lama", "kecewa", "rusak", "kasar", "salah", "kecil", "kebesaran", "kusut", "robek", "luntur"}
-            ph = sum(1 for w in tokens if w in pos_w)
-            nh = sum(1 for w in tokens if w in neg_w)
-            sentiment_prob = float(np.clip((ph + 1.5) / (ph + nh + 2.2), 0.08, 0.96))
-            if sentiment_prob >= 0.62:
-                pred_label = "Positif"
-            elif sentiment_prob >= 0.42:
-                pred_label = "Netral"
-            else:
-                pred_label = "Negatif"
-            class_probs = {
-                "Positif": round(sentiment_prob, 4),
-                "Netral": round(max(0.05, 1.0 - abs(sentiment_prob - 0.5) * 1.6), 4),
-                "Negatif": round(max(0.02, 1.0 - sentiment_prob), 4),
-            }
+                svm_bundle = None
 
+        if svm_bundle is None or not class_probs:
+            pos_w = {"bagus", "adem", "lembut", "nyaman", "cepat", "ori", "amanah", "puas", "cantik", "pas", "recommended", "halus", "rapi", "elegan", "mewah", "keren", "suka", "cocok", "mantap", "sesuai", "tebal", "sempurna", "memuaskan"}
+            neg_w = {"jelek", "panas", "tipis", "lama", "kecewa", "rusak", "kasar", "salah", "kecil", "kebesaran", "kusut", "robek", "luntur", "buruk", "parah", "mengecewakan", "gerah", "menerawang", "longgar", "sempit", "cacat", "sobek", "kotor", "bau", "lepas", "pudar"}
+            negators = {"tidak", "tak", "gak", "ga", "nggak", "ndak", "bukan", "kurang", "belum", "jangan"}
+            neg_bigrams = (
+                ("mudah rusak", 2.2), ("cepat rusak", 2.2), ("cepat robek", 2.2), ("cepat sobek", 2.2),
+                ("bahan tipis", 1.8), ("terlalu tipis", 2.0), ("tidak nyaman", 2.2), ("panas dipakai", 1.8),
+                ("jahitan lepas", 2.0), ("warna luntur", 2.0), ("salah kirim", 2.2), ("kurang memuaskan", 2.0),
+                ("kurang rapi", 1.6), ("tidak sesuai", 1.8), ("gak bagus", 1.8), ("tidak bagus", 1.8),
+                ("mudah sobek", 2.0), ("tidak adem", 1.6),
+            )
+            pos_score = 0.0
+            neg_score = 0.0
+            for bg, bw in neg_bigrams:
+                if bg in cleaned:
+                    neg_score += bw
+
+            for idx_w, w in enumerate(tok_list):
+                prev_win = set(tok_list[max(0, idx_w - 3):idx_w])
+                has_neg = bool(prev_win & negators)
+                if w in pos_w:
+                    if has_neg:
+                        neg_score += 1.8
+                    else:
+                        pos_score += 1.0
+                elif w in neg_w:
+                    if has_neg:
+                        pos_score += 0.5
+                    else:
+                        neg_score += 1.2
+
+            net = pos_score - neg_score
+            if abs(net) < 0.8:
+                net += (float(rating) - 3.0) * 0.25
+
+            e_pos = np.exp(1.25 * net)
+            e_neg = np.exp(-1.25 * net)
+            e_neu = np.exp(-0.75 * abs(net))
+            denom = float(e_pos + e_neg + e_neu)
+            p_pos = float(e_pos / denom)
+            p_neu = float(e_neu / denom)
+            p_neg = float(e_neg / denom)
+            class_probs = {
+                "Positif": round(p_pos, 4),
+                "Netral": round(p_neu, 4),
+                "Negatif": round(p_neg, 4),
+            }
+            diff = round(1.0 - sum(class_probs.values()), 4)
+            top_k_lbl = max(class_probs, key=class_probs.get)
+            class_probs[top_k_lbl] = round(class_probs[top_k_lbl] + diff, 4)
+            pred_label = top_k_lbl
+            sentiment_prob = float(class_probs["Positif"] + 0.5 * class_probs["Netral"])
+
+        tingkat_keyakinan = round(float(max(class_probs.values())) if class_probs else sentiment_prob, 4)
         rating_norm = float(np.clip((float(rating) - 1.0) / 4.0, 0.0, 1.0))
         fusion_score = float(0.55 * rating_norm + 0.45 * sentiment_prob)
-        status = "Top Pick" if fusion_score >= 0.75 else "Standar"
+        if fusion_score >= 0.75:
+            status = "Top Pick"
+        elif fusion_score >= 0.45:
+            status = "Standar"
+        else:
+            status = "Perlu Evaluasi"
 
         # M05 (Stage 1 - A2 Teks): Filter bias / unfair review via model asli a2_unfair_review_lr.pkl
         raw_txt = str(review_text or "")
         caps_ratio = sum(1 for c in raw_txt if c.isupper()) / max(1, len(raw_txt))
         excl_count = raw_txt.count("!")
         n_tok = len(tokens)
+        en_bridge = "" if use_svm_en else self._bridge_id_to_en_review(cleaned)
+        m05_input = f"{cleaned} {en_bridge}".strip() or raw_txt
         m05_pipe = self._get_m05_lr()
         m05_model_cls = "Unavailable"
         if m05_pipe is not None:
-            p05 = m05_pipe.predict_proba([cleaned or raw_txt])[0]
+            p05 = m05_pipe.predict_proba([m05_input])[0]
             c05 = list(m05_pipe.classes_)
             m05_pred = str(c05[int(np.argmax(p05))])
             m05_conf = float(np.max(p05))
@@ -1228,26 +1656,33 @@ class NibrasRecommendationServer:
 
         # M14 (Stage 3 - A5 Teks): Emosi & atribut busana via best_model_teks_modified.joblib asli
         attr_map = {
-            "Bahan & Adem": {"bahan", "kain", "katun", "adem", "lembut", "halus", "tipis", "tebal", "panas", "cotton", "fabric", "soft", "breathable"},
-            "Jahitan & Kualitas": {"jahitan", "rapi", "bagus", "kuat", "kualitas", "stitching", "quality", "robek", "rusak", "poor"},
-            "Ukuran & Fit": {"ukuran", "size", "pas", "muat", "kecil", "kebesaran", "fits", "perfectly", "fit"},
-            "Warna & Motif": {"warna", "motif", "color", "cerah", "kalem", "lembut", "luntur"},
-            "Harga & Layanan": {"harga", "murah", "mahal", "cepat", "lambat", "pengiriman", "delivered", "penjual", "amanah"},
+            "Bahan & Adem": {"bahan", "kain", "katun", "adem", "lembut", "halus", "tipis", "tebal", "panas", "gerah", "menerawang", "cotton", "fabric", "soft", "breathable"},
+            "Jahitan & Kualitas": {"jahitan", "rapi", "bagus", "kuat", "kualitas", "stitching", "quality", "robek", "sobek", "rusak", "cacat", "poor", "lepas"},
+            "Ukuran & Fit": {"ukuran", "size", "pas", "muat", "kecil", "kebesaran", "longgar", "sempit", "fits", "perfectly", "fit"},
+            "Warna & Motif": {"warna", "motif", "color", "cerah", "kalem", "lembut", "luntur", "pudar"},
+            "Harga & Layanan": {"harga", "murah", "mahal", "cepat", "lambat", "pengiriman", "delivered", "penjual", "amanah", "kirim"},
         }
         detected_attrs = [k for k, kws in attr_map.items() if tokens & kws] or ["Kesan Umum Produk"]
+        if tokens & {"koko", "kemeja", "shirt", "kaos", "atasan", "topwear"}:
+            dept_name = "Tops"
+        elif tokens & {"outer", "rompi", "jaket", "jacket", "vest"}:
+            dept_name = "Jackets"
+        else:
+            dept_name = "Dresses"
         m14_pipe = self._get_m14_tek_logreg()
         m14_model_cls = "Unavailable"
         if m14_pipe is not None:
-            wc = max(1, len(raw_txt.split()))
+            m14_text_in = f"{cleaned} {en_bridge}".strip() or raw_txt
+            wc = max(1, len(m14_text_in.split()))
             df_m14 = pd.DataFrame([{
-                "clean_text": cleaned or raw_txt,
+                "clean_text": m14_text_in,
                 "Age": 32,
-                "Review_Length": len(raw_txt),
+                "Review_Length": len(m14_text_in),
                 "Word_Count": wc,
                 "Positive_Feedback_Rate": round(float(rating) / 5.0, 2),
-                "has_recommended": 1 if float(rating) >= 4.0 else 0,
-                "char_per_word": round(len(raw_txt) / float(wc), 2),
-                "Department Name": "Dresses",
+                "has_recommended": 1 if (float(rating) >= 4.0 and pred_label != "Negatif") else 0,
+                "char_per_word": round(len(m14_text_in) / float(wc), 2),
+                "Department Name": dept_name,
                 "Division Name": "General",
                 "Age_Group": "25-35",
             }])
@@ -1265,12 +1700,13 @@ class NibrasRecommendationServer:
         else:
             emotion_label = "Netral / Informatif"
 
-        # M02 (Stage 4 - A1 Teks): Klaster topik ulasan asli a1_lda_k5 + a1_kmeans_k2
+        # M02 (Stage 4 - A1 Teks): Klaster topik ulasan asli a1_lda_k5 + a1_kmeans_k2 + stemmer ID
         m02_b = self._get_m02_models()
         m02_topic_kws = []
         m02_model_cls = "Unavailable"
+        stemmed_id = self._stem_id_for_m02(cleaned or raw_txt)
         if m02_b:
-            x_lda = m02_b["cv_lda"].transform([cleaned or raw_txt])
+            x_lda = m02_b["cv_lda"].transform([stemmed_id])
             dist_lda = m02_b["lda_k5"].transform(x_lda)[0]
             tid = int(np.argmax(dist_lda))
             m02_topic_kws = list((m02_b["topics"] or {}).get(f"topik {tid}", []))[:5]
@@ -1283,7 +1719,7 @@ class NibrasRecommendationServer:
             }
             km_tag = ""
             if m02_b.get("tfidf") is not None and m02_b.get("kmeans") is not None:
-                x_tf = m02_b["tfidf"].transform([cleaned or raw_txt])
+                x_tf = m02_b["tfidf"].transform([stemmed_id])
                 idx_cfs = m02_b.get("idx_cfs")
                 if idx_cfs is not None:
                     x_tf = x_tf[:, idx_cfs]
@@ -1295,8 +1731,22 @@ class NibrasRecommendationServer:
         else:
             topic_cluster = "Topik Umum"
 
+        gemini_insight = ""
+        gemini_model_used = ""
+        if use_gemini and self.gemini_available and cleaned:
+            g_prompt = (
+                f"Ulasan pelanggan (rating {float(rating):.1f}/5): \"{raw_txt}\". "
+                f"Hasil model: Sentimen={pred_label} ({tingkat_keyakinan*100:.0f}%), Aspek={', '.join(detected_attrs)}. "
+                "Tulis ringkasan 1-2 kalimat Bahasa Indonesia (tanpa markdown) berisi inti pujian/keluhan dan saran tindak lanjut toko."
+            )
+            g_res = self._call_gemini_rest(g_prompt, temperature=0.2, max_tokens=140, timeout=10)
+            if g_res.get("ok") and g_res.get("text"):
+                gemini_insight = g_res["text"]
+                gemini_model_used = g_res.get("model", "")
+
         return {
             "skor_sentimen_svm": round(sentiment_prob, 4),
+            "tingkat_keyakinan": tingkat_keyakinan,
             "pred_label": pred_label,
             "class_probs": class_probs,
             "skor_cascading": round(fusion_score, 4),
@@ -1312,6 +1762,8 @@ class NibrasRecommendationServer:
             "m02_topic_cluster": topic_cluster,
             "m02_topic_keywords": m02_topic_kws,
             "m02_model_class": m02_model_cls,
+            "gemini_insight": gemini_insight,
+            "gemini_model": gemini_model_used,
         }
 
     # ------------------------------------------------------------------
@@ -1335,7 +1787,7 @@ class NibrasRecommendationServer:
     def _get_amazon_cluster_counts(self):
         if self._amazon_cluster_counts is not None:
             return self._amazon_cluster_counts
-        bundle = self._get_doc_aecm_bundle()
+        bundle = self._get_doc_subakti_bundle()
         emb_p = self._find_artifact("curated_id9_doc_embeddings.npy")
         counts = {}
         ac = self._resolve_amazon_catalog_meta(bundle)
@@ -1360,7 +1812,7 @@ class NibrasRecommendationServer:
         return self._amazon_cluster_counts
 
     def predict_document_cluster(self, doc_text, top_k=5):
-        bundle = self._get_doc_aecm_bundle()
+        bundle = self._get_doc_subakti_bundle()
         self._ensure_rag_index()
         text_clean = str(doc_text or "").strip()
         if not text_clean:
@@ -1428,10 +1880,14 @@ class NibrasRecommendationServer:
 
     @staticmethod
     def _parse_budget_constraint(query_low):
-        m = re.search(r"(?:di\s*bawah|maks(?:imal)?|kurang\s*dari|budget|<=?|under)\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?", query_low)
+        m = re.search(r"(?:di\s*bawah|dibawah|maks(?:imal)?|kurang\s*dari|budget|<=?|under)\s*(?:rp\.?\s*)?(\d+(?:[.,]\d+)?)\s*(rb|ribu|k|jt|juta)?\b", query_low)
         if not m:
             return None
-        val = float(m.group(1).replace(".", "").replace(",", "."))
+        raw_num = m.group(1)
+        if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", raw_num):
+            val = float(raw_num.replace(".", ""))
+        else:
+            val = float(raw_num.replace(",", "."))
         unit = (m.group(2) or "").lower()
         if unit in ("rb", "ribu", "k"):
             val *= 1000.0
@@ -1439,34 +1895,42 @@ class NibrasRecommendationServer:
             val *= 1000000.0
         elif val < 1000:
             val *= 1000.0
-        return int(val)
+        return int(round(val))
 
     @staticmethod
     def _parse_rag_constraints(query_low):
-        cats = None
-        is_anak = any(w in query_low for w in ("anak", "bocah", "kids"))
-        is_dewasa = any(w in query_low for w in ("dewasa", "pria", "bapak", "ayah", "wanita", "ibu", "bunda", "muslimah"))
-        if any(w in query_low for w in ("koko", "kemeja", "pria", "cowo", "cowok", "ayah", "bapak")):
+        low = str(query_low or "").lower()
+        has_word = lambda pats: bool(re.search(r"\b(?:" + "|".join(pats) + r")\b", low))
+
+        is_anak = has_word(("anak", "anak-anak", "bocah", "kids", "balita"))
+        is_dewasa = has_word(("dewasa", "pria", "bapak", "ayah", "wanita", "ibu", "bunda", "muslimah"))
+        is_female = has_word(("perempuan", "putri", "cewe", "cewek", "wanita", "ibu", "bunda", "muslimah", "gamis", "tunik", "dress", "abaya", "blouse"))
+        is_male = has_word(("laki-laki", "laki", "putra", "cowo", "cowok", "pria", "ayah", "bapak", "koko", "kemeja"))
+        if not is_anak and not is_dewasa and has_word(("putra", "putri")):
+            is_anak = True
+
+        cats = []
+        if is_female:
             if is_anak and not is_dewasa:
-                cats = ["Baju Cowok Anak"]
+                cats.append("Baju Cewe Anak")
             elif is_dewasa and not is_anak:
-                cats = ["Baju Cowo Dewasa"]
+                cats.append("Baju Cewe Dewasa")
             else:
-                cats = ["Baju Cowo Dewasa", "Baju Cowok Anak"]
-        elif any(w in query_low for w in ("gamis", "tunik", "dress", "wanita", "cewe", "cewek", "ibu", "bunda", "muslimah")):
+                cats.extend(["Baju Cewe Dewasa", "Baju Cewe Anak"])
+        if is_male:
             if is_anak and not is_dewasa:
-                cats = ["Baju Cewe Anak"]
+                cats.append("Baju Cowok Anak")
             elif is_dewasa and not is_anak:
-                cats = ["Baju Cewe Dewasa"]
+                cats.append("Baju Cowo Dewasa")
             else:
-                cats = ["Baju Cewe Dewasa", "Baju Cewe Anak"]
-        elif is_anak:
+                cats.extend(["Baju Cowo Dewasa", "Baju Cowok Anak"])
+        if not cats and is_anak:
             cats = ["Baju Cowok Anak", "Baju Cewe Anak"]
 
-        req_colors = keyword_color_buckets(query_low)
-        return cats, req_colors
+        req_colors = keyword_color_buckets(low)
+        return (list(dict.fromkeys(cats)) if cats else None), req_colors
 
-    def rag_search_nibras(self, query, top_k=5):
+    def rag_search_nibras(self, query, top_k=5, use_gemini=False):
         t0 = time.perf_counter()
         self._ensure_rag_index()
         q_clean = str(query or "").strip() or "gamis ibu nyaman"
@@ -1527,10 +1991,13 @@ class NibrasRecommendationServer:
 
         if req_cats:
             cand_df = cand_df[cand_df["category"].isin(req_cats)]
-        if any(w in q_low for w in ("koko", "kemeja")):
-            cand_df = cand_df[cand_df["Garment_Type"] == "koko"]
-        elif any(w in q_low for w in ("gamis", "tunik", "dress", "abaya", "blouse")):
-            cand_df = cand_df[cand_df["Garment_Type"] == "gamis"]
+        allowed_gtypes = set()
+        if re.search(r"\b(?:koko|kemeja)\b", q_low):
+            allowed_gtypes.add("koko")
+        if re.search(r"\b(?:gamis|tunik|dress|abaya|blouse)\b", q_low):
+            allowed_gtypes.add("gamis")
+        if allowed_gtypes:
+            cand_df = cand_df[cand_df["Garment_Type"].isin(allowed_gtypes)]
         if req_colors:
             cand_df = cand_df[cand_df["product_id"].map(lambda p: bool(set(self.catalog_color_accept.get(p, [])) & set(req_colors)))]
         if budget is not None:
@@ -1538,6 +2005,26 @@ class NibrasRecommendationServer:
 
         ret_df = cand_df.head(int(top_k)).copy()
         answer = self._offline_rag_synthesis(q_clean, ret_df, budget, req_cats, req_colors)
+        rag_gen_label = f"Offline FAISS ({self.rag_backend_name})"
+
+        if use_gemini and self.gemini_available and not ret_df.empty:
+            ctx_lines = []
+            for idx_c, (_, rc) in enumerate(ret_df.iterrows(), 1):
+                ctx_lines.append(
+                    f"{idx_c}. ID={rc['product_id']} | Nama={rc['product_name']} | Kategori={rc['category']} | "
+                    f"Harga={rc['Harga_Display']} | Rating={rc['rating']:.1f}/5 | Warna={self.catalog_color_names.get(rc['product_id'], '-')} | "
+                    f"Deskripsi={str(rc.get('description', ''))[:140]} | Pasangan={rc.get('Mix_and_Match_Recommendation', '-')}"
+                )
+            sys_inst = (
+                "Anda adalah asisten stylist resmi Nibras House Surabaya yang ramah, ringkas, dan jelas dalam Bahasa Indonesia. "
+                "Jelaskan keunggulan bahan, harga, serta saran pasangan sarimbit HANYA berdasarkan daftar produk pada konteks. "
+                "DILARANG keras mengarang ID produk, nama produk, atau harga di luar konteks."
+            )
+            u_prompt = f"Pertanyaan pelanggan: {q_clean}\n\nKonteks Produk Terpilih (M09 FAISS + M12 BM25):\n" + "\n".join(ctx_lines)
+            g_res = self._call_gemini_rest(u_prompt, system_instruction=sys_inst, temperature=0.3, max_tokens=360, timeout=12)
+            if g_res.get("ok") and g_res.get("text"):
+                answer = g_res["text"]
+                rag_gen_label = f"Generative RAG Gemini ({g_res['model']}, {g_res['latency_ms']} ms)"
 
         # M12 (A4 Dokumen): Proyeksi LSA + KMeans asli dari jurnal3_trec_lsa_dbscan_and_kmeans.joblib
         m12_b = self._get_m12_trec_lsa()
@@ -1552,7 +2039,7 @@ class NibrasRecommendationServer:
         m11_b = self._get_m11_upm()
         m11_cfg = m11_b.get("config", {}) if isinstance(m11_b, dict) else {}
 
-        engine_mode = f"Offline FAISS ({self.rag_backend_name}) + M12 BM25 Adaptive RRF (k=60) + {m12_model_cls}"
+        engine_mode = f"{rag_gen_label} + M12 BM25 Adaptive RRF (k=60) + {m12_model_cls}"
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         return {
             "answer": answer,
