@@ -47,7 +47,7 @@ for hex_col in ("#FAF8F4", "#1B5E4A", "#1E2421"):
     assert hex_col in cfg_txt, f"Missing Editorial theme hex {hex_col} in config.toml"
 
 req_txt = open(os.path.join(APP_DIR, "requirements.txt"), encoding="utf-8").read()
-for req_tok in ("streamlit>=1.50.0,<2.0.0", "pyarrow>=15.0.0", "scikit-learn==1.6.1", "onnxruntime>=1.18.0"):
+for req_tok in ("streamlit>=1.50.0,<2.0.0", "pyarrow>=15.0.0", "scikit-learn==1.6.1", "onnxruntime>=1.18.0", "xgboost>=", "scikit-image>=", "imbalanced-learn>="):
     assert req_tok in req_txt, f"Missing {req_tok} in requirements.txt"
 assert "tensorflow" not in req_txt.lower() and "keras" not in req_txt.lower() and "torch" not in req_txt.lower(), "Heavy DL framework in requirements.txt"
 
@@ -132,8 +132,12 @@ if os.path.exists(img_a_path):
     assert "Biru" in info_a["detected_color"], f"Scenario A wrong color: {info_a['detected_color']}"
     assert all(r["Garment_Type"] == "koko" for _, r in top_a.iterrows()), f"Scenario A leaked non-koko: {top_a['category'].tolist()}"
     assert info_a["svm_sentiment_score"] is None, "Empty note must keep svm_sentiment_score as None"
-    assert set(info_a["tab1_pipeline"].keys()) >= {"M07_CNN_Adapter", "M01_UMDA_Align", "M10_HOG_Silhouette", "M04_VPKNN_Top", "M13_RF_Fusion"}
-    print(f"[PASS 4a-A] Scenario A Navy Shirt -> color={info_a['detected_color']}, n={len(top_a)}, types={top_a['Garment_Type'].unique().tolist()}, M01-M13 pipeline active")
+    tp = info_a["tab1_pipeline"]
+    assert set(tp.keys()) >= {"M07_CNN_Adapter", "M01_UMDA_Align", "M10_HOG_Silhouette", "M04_VPKNN_Top", "M13_RF_Fusion"}
+    assert "Pipeline" in tp["M10_HOG_Silhouette"] or "SVC" in tp["M10_HOG_Silhouette"], tp
+    assert "PCA144+KMeans16" in tp["M04_VPKNN_Top"], tp
+    assert "RandomForestClassifier" in tp["M13_RF_Fusion"], tp
+    print(f"[PASS 4a-A] Scenario A Navy Shirt -> color={info_a['detected_color']}, n={len(top_a)}, types={top_a['Garment_Type'].unique().tolist()}, M04/M07/M10/M13 real models active")
 
 top_b, _, info_b = srv.match_image_and_text(uploaded_pil_image=Image.open(img_b_path).convert("RGB"), top_k=6)
 assert 1 <= len(top_b) < 6, f"Scenario B expected dynamic selective 1..5 results, got {len(top_b)}"
@@ -145,28 +149,29 @@ if os.path.exists(img_c_path):
     assert len(top_c) == 0 and info_c.get("empty_reason"), f"Scenario C expected 0 products, got {len(top_c)}"
     print(f"[PASS 4a-C] Scenario C Non-Fashion -> n=0, reason={info_c['empty_reason'][:60]}")
 
-# Tab 2: 4-Stage Pipeline (M05 -> M08 -> M14 -> M02)
+# Tab 2: 4-Stage Pipeline with Real Trained Member Artifacts (M05 -> M08 -> M14 -> M02)
 sent_en = srv.predict_live_review("Tailoring stitches and silhouette remain crisp after washes", rating=5.0, lang_mode="Bahasa Inggris")
-assert "SVM RBF" in sent_en["engine"] and sent_en["m05_trust_flag"] and sent_en["m14_emotion"] and sent_en["m02_topic_cluster"]
+assert "SVM RBF" in sent_en["engine"] and "LogisticRegression" in sent_en["m05_model_class"]
+assert "LogisticRegression" in sent_en["m14_model_class"] and "LatentDirichletAllocation" in sent_en["m02_model_class"]
 sent_id = srv.predict_live_review("Bahan katun gamis sangat adem dan rapi!", rating=4.5, lang_mode="Bahasa Indonesia")
 assert "Leksikon" in sent_id["engine"] and sent_id["skor_cascading"] > 0.5
-sent_bias = srv.predict_live_review("BELI!!!", rating=5.0, lang_mode="Bahasa Indonesia")
-assert "Bias" in sent_bias["m05_trust_flag"]
-print(f"[PASS 4b] Live Tab 2 (M05->M08->M14->M02) -> EN={sent_en['pred_label']}, ID={sent_id['pred_label']}, Topic={sent_id['m02_topic_cluster']}")
+sent_bias = srv.predict_live_review("Terrible poor quality ripped broken fabric!", rating=5.0, lang_mode="Bahasa Inggris")
+assert "Bias" in sent_bias["m05_trust_flag"], sent_bias
+print(f"[PASS 4b] Live Tab 2 Real Models (M05+M08+M14+M02) -> EN={sent_en['pred_label']}, M02={sent_en['m02_model_class']}, M14={sent_en['m14_model_class']}")
 
-# Tab 3: Subakti 2022 Document Clustering & Strict Offline FAISS + M12 BM25 Adaptive RRF (k=60)
+# Tab 3: Subakti 2022 Document Clustering & Strict Offline FAISS + M12 Real LSA/KMeans + BM25 RRF (k=60)
 doc_res = srv.predict_document_cluster("soft modest cotton gamis tunic Eid fashion wear for women", top_k=3)
 assert doc_res["nearest_cluster"] and len(doc_res["similar_nibras_df"]) == 3
 rag_koko = srv.rag_search_nibras("koko pria di bawah 200 ribu", top_k=5)
-assert "BM25 Adaptive RRF" in rag_koko["engine_mode"] and rag_koko["budget_detected"] == 200000
+assert "BM25 Adaptive RRF" in rag_koko["engine_mode"] and "TruncatedSVD" in rag_koko["m12_model_class"] and rag_koko["budget_detected"] == 200000
 assert "BM25_Score" in rag_koko["retrieved_df"].columns and "RRF_Score" in rag_koko["retrieved_df"].columns
 assert not rag_koko["retrieved_df"].empty
 assert all(r["Garment_Type"] == "koko" and float(r["price_idr"]) <= 200000 for _, r in rag_koko["retrieved_df"].iterrows())
 rag_empty = srv.rag_search_nibras("koko pria di bawah 50 ribu", top_k=5)
 assert len(rag_empty["retrieved_df"]) == 0
-print(f"[PASS 4c] Live Tab 3 (M09+M12+M11) -> Cluster={doc_res['nearest_cluster']}, Koko<=200rb n={len(rag_koko['retrieved_df'])}, Koko<=50rb n=0")
+print(f"[PASS 4c] Live Tab 3 Real Models (M09+M12+M11) -> LSA={rag_koko['m12_model_class']} Cluster#{rag_koko['m12_lsa_cluster']}, Koko<=200rb n={len(rag_koko['retrieved_df'])}, Koko<=50rb n=0")
 
-# Tab 4A & 4B: Price K-Means++ (M16), Compat Split (M12), Eco-Score (M06), Clickstream (M03), Churn (M15)
+# Tab 4A & 4B: Price K-Means++ (M16), Compat Split (M12), Real RF Eco-Score (M06), Real XGB Intent (M03), Real ImbPipeline XGB Churn (M15)
 seg = srv.predict_price_segment_ae(145000, category="Baju Cewe Dewasa")
 assert "KMeans" in seg["engine"] or "K-Means" in seg["engine"]
 sample_pid = srv.catalog_df.iloc[0]["product_id"]
@@ -175,13 +180,14 @@ assert main_r is not None and len(sub_df) >= 1 and len(comp_df) >= 1
 assert all(r["category"] == main_r["category"] for _, r in sub_df.iterrows())
 assert all(r["category"] != main_r["category"] for _, r in comp_df.iterrows())
 eco = srv.predict_eco_score(main_r)
-assert eco["eco_class"] in ("XS", "S", "M", "NS", "XNS")
+assert eco["eco_class"] in ("XS", "S", "M", "NS", "XNS") and eco["model_class"] == "RandomForestClassifier", eco
 conv = srv.predict_clickstream_conversion(12, 6, 180, 2, 0.15)
 churn = srv.predict_churn_risk(90, 2, 400000, 1)
+assert conv["model_class"] == "XGBClassifier" and "XGBClassifier" in churn["model_class"]
 assert 0.0 <= conv["conversion_prob"] <= 1.0 and 0.0 <= churn["churn_prob"] <= 1.0
-print(f"[PASS 4d] Live Tab 4 (M16+M12+M06+M03+M15) -> Price={seg['label']}, Eco={eco['eco_class']}, Conv={conv['conversion_prob']}, Churn={churn['churn_prob']}")
+print(f"[PASS 4d] Live Tab 4 Real Models -> M16={seg['label']}, M06={eco['eco_class']} ({eco['model_class']}), M03={conv['conversion_prob']} ({conv['model_class']}), M15={churn['churn_prob']} ({churn['model_class']})")
 
-# Tab 5: Dynamic JSON, 96.95% Sarimbit, 15 benchmark rows (A2 Teks M05 + Subakti M09), 16 Manifest Models, RAM < 450 MB
+# Tab 5: Dynamic JSON, 96.95% Sarimbit, 15 benchmark rows (A2 Teks M05 + Subakti M09), 16 Manifest Models, RAM < 800 MB
 rep = srv.get_evaluation_report()
 assert abs(float(rep["bda_eval_nibras"]["mean_sarimbit_harmony"]) - 0.9695) < 1e-4
 assert len(rep["group_benchmark_rows"]) == 15
@@ -192,5 +198,5 @@ assert len(rep["member_manifest"].get("models", {})) == 16
 assert "Dokumen" in rep["modality_jsons"] and "section1_repeat_agnews" in rep["modality_jsons"]["Dokumen"]
 assert len(rep["champion_models"]) == 4
 ram_end = get_runtime_ram_mb()
-print(f"[PASS 5] Eval JSONs (Subakti 2022), 96.95% Sarimbit, 15/15 Selesai (M01-M15 + M16), 4 Champions OK; RAM start={ram_start} MB -> end={ram_end} MB (< 450 MB).")
-assert ram_end is None or ram_end < 450.0, f"RAM too high: {ram_end} MB"
+print(f"[PASS 5] Eval JSONs (Subakti 2022), 96.95% Sarimbit, 15/15 Selesai (M01-M15 + M16), 4 Champions OK; RAM start={ram_start} MB -> peak/end={ram_end} MB (< 800 MB).")
+assert ram_end is None or ram_end < 800.0, f"RAM exceeded 800 MB guardrail: {ram_end} MB"

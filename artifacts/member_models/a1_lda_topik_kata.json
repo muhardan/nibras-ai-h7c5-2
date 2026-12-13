@@ -1,0 +1,152 @@
+{
+ "LDA 3 topik": {
+  "topik 0": [
+   "sesuai",
+   "barang",
+   "pesan",
+   "terima",
+   "baik",
+   "deskripsi",
+   "kasih",
+   "produk",
+   "pas",
+   "pakai"
+  ],
+  "topik 1": [
+   "mantap",
+   "yg",
+   "enak",
+   "nya",
+   "bahan",
+   "bagus",
+   "beli",
+   "banget",
+   "buat",
+   "oke"
+  ],
+  "topik 2": [
+   "cepat",
+   "bagus",
+   "kirim",
+   "barang",
+   "aman",
+   "packing",
+   "kualitas",
+   "seller",
+   "respon",
+   "produk"
+  ]
+ },
+ "LDA 4 topik": {
+  "topik 0": [
+   "sesuai",
+   "barang",
+   "pesan",
+   "deskripsi",
+   "terima",
+   "kasih",
+   "produk",
+   "pakai",
+   "kali",
+   "baik"
+  ],
+  "topik 1": [
+   "nya",
+   "enak",
+   "yg",
+   "banget",
+   "buat",
+   "oke",
+   "harga",
+   "bahan",
+   "beli",
+   "gak"
+  ],
+  "topik 2": [
+   "cepat",
+   "kirim",
+   "bagus",
+   "aman",
+   "packing",
+   "seller",
+   "produk",
+   "respon",
+   "kualitas",
+   "barang"
+  ],
+  "topik 3": [
+   "bagus",
+   "barang",
+   "baik",
+   "mantap",
+   "selalu",
+   "sangat",
+   "terima",
+   "bahan",
+   "dgn",
+   "langgan"
+  ]
+ },
+ "LDA 5 topik": {
+  "topik 0": [
+   "sesuai",
+   "pesan",
+   "barang",
+   "deskripsi",
+   "produk",
+   "beli",
+   "baik",
+   "hari",
+   "kali",
+   "gambar"
+  ],
+  "topik 1": [
+   "nya",
+   "bahan",
+   "bagus",
+   "yg",
+   "oke",
+   "buat",
+   "banget",
+   "enak",
+   "beli",
+   "good"
+  ],
+  "topik 2": [
+   "kirim",
+   "cepat",
+   "bagus",
+   "kualitas",
+   "barang",
+   "produk",
+   "packing",
+   "aman",
+   "harga",
+   "rapi"
+  ],
+  "topik 3": [
+   "barang",
+   "baik",
+   "bagus",
+   "mantap",
+   "enak",
+   "selalu",
+   "terima",
+   "sangat",
+   "dgn",
+   "langgan"
+  ],
+  "topik 4": [
+   "terima",
+   "seller",
+   "cepat",
+   "kasih",
+   "respon",
+   "fast",
+   "packing",
+   "aman",
+   "rapih",
+   "pas"
+  ]
+ }
+}

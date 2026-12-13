@@ -419,6 +419,11 @@ def render_main_app():
                     f"Gabungan Rating+Sentimen: `{res_t['skor_cascading']:.4f}` | "
                     f"Atribut Busana (M14): `{', '.join(res_t.get('m14_attributes', []))}`"
                 )
+                st.caption(
+                    f"Model Aktif -> M05: `{res_t.get('m05_model_class', '-')}` | "
+                    f"M14: `{res_t.get('m14_model_class', '-')}` | "
+                    f"M02: `{res_t.get('m02_model_class', '-')}` (Kata kunci: `{', '.join(res_t.get('m02_topic_keywords', []))}`)"
+                )
 
     # ==================================================================
     # TAB 3: TANYA ASISTEN BELANJA
@@ -458,7 +463,10 @@ def render_main_app():
                                 render_product_card(ret_df.iloc[i + j], show_rag=True, rank_num=i + j + 1)
 
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
-                st.caption(f"Engine: `{rag_out['engine_mode']}` | Latensi Retrieval: `{rag_out['latency_ms']} ms`")
+                st.caption(
+                    f"Engine: `{rag_out['engine_mode']}` | Klaster LSA (M12): `#{rag_out.get('m12_lsa_cluster', '-')}` | "
+                    f"H-UPM Config (M11): `{rag_out.get('m11_upm_config', {})}` | Latensi Retrieval: `{rag_out['latency_ms']} ms`"
+                )
                 if not ret_df.empty:
                     r_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "RAG_Similarity", "BM25_Score", "RRF_Score") if c in ret_df.columns]
                     st.dataframe(ret_df[r_cols], width="stretch", hide_index=True)
@@ -529,7 +537,7 @@ def render_main_app():
             eco_res = server.predict_eco_score(main_item)
             st.info(
                 f"**{main_item['product_name']}** (`{main_item['product_id']}` | SKU `{main_item.get('Golden_SKU_ID', '-')}`) | "
-                f"Harga: **{main_item['Harga_Display']}** | Eco-Score (M06): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
+                f"Harga: **{main_item['Harga_Display']}** | Eco-Score (M06 `{eco_res.get('model_class', 'RF')}`): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
                 f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | "
                 f"Ulasan: {main_item.get('review_text', '-')}"
             )
@@ -547,17 +555,17 @@ def render_main_app():
                         render_product_card(sr_sub)
 
         with st.expander("Panel Analitik Staf Internal (Prediksi Konversi M03 & Churn M15)", expanded=False):
-            st.caption("Simulasi CRM & Clickstream internal berbasis model Numerik A1 (M03 Transformer) dan A5 (M15 XGBoost).")
+            st.caption("Simulasi CRM & Clickstream internal menggunakan model terlatih asli A1 (M03 xgboost.json) dan A5 (M15 best_model_numerik_modified.joblib).")
             stf1, stf2 = st.columns(2)
             with stf1:
                 st.markdown("**Prediksi Peluang Konversi Sesi (M03)**")
                 pv = st.slider("Jumlah Halaman Dilihat:", 1, 40, 10, key="m03_pv")
-                prodv = st.slider("Produk Diklik:", 0, 20, 5, key="m03_prodv")
+                prodv = st.slider("Produk Diklik:", 1, 20, 5, key="m03_prodv")
                 atc = st.slider("Masuk Keranjang (Add-to-Cart):", 0, 5, 1, key="m03_atc")
                 br = st.slider("Bounce Rate:", 0.0, 1.0, 0.20, 0.05, key="m03_br")
                 c_res = server.predict_clickstream_conversion(pv, prodv, 160, atc, br)
                 st.metric("Peluang Konversi Sesi", f"{c_res['conversion_prob']*100:.1f}%", delta=c_res["intent_segment"])
-                st.caption(f"Saran Tindakan: {c_res['recommended_action']}")
+                st.caption(f"Engine: `{c_res.get('engine', '-')}` (`{c_res.get('model_class', '-')}`) | Saran: {c_res['recommended_action']}")
             with stf2:
                 st.markdown("**Prediksi Risiko Customer Churn (M15)**")
                 rec_d = st.slider("Hari Sejak Transaksi Terakhir:", 1, 240, 45, key="m15_rec")
@@ -566,7 +574,7 @@ def render_main_app():
                 comp_o = st.slider("Jumlah Komplain:", 0, 5, 0, key="m15_comp")
                 ch_res = server.predict_churn_risk(rec_d, freq_o, spend_o, comp_o)
                 st.metric("Risiko Churn Pelanggan", f"{ch_res['churn_prob']*100:.1f}%", delta=f"Risiko {ch_res['risk_level']}")
-                st.caption(f"Rekomendasi Promo: {ch_res['retention_promo']}")
+                st.caption(f"Engine: `{ch_res.get('engine', '-')}` (`{ch_res.get('model_class', '-')}`) | Promo: {ch_res['retention_promo']}")
 
     # ==================================================================
     # TAB 5: DASHBOARD EVALUASI 15+1 & PEMISAHAN JUARA VS ENGINE PRODUKSI
@@ -597,34 +605,34 @@ def render_main_app():
 
         st.markdown("#### 2. Engine Produksi & Integrasi Multi-Anggota M01-M16 (Aktif pada Tab 1-4)")
         st.caption(
-            "Seluruh 15 notebook anggota (M01-M15) plus 1 orkestrator PySpark (M16) terhubung secara 2-lapis. "
-            "Catatan transparansi: A2 Numerik GBRT (.joblib 91,85 MB melebihi batas 50 MB GitHub) dijalankan via Batch Pre-Inference + kalibrasi Eco-Score M06 ringan."
+            "Seluruh 15 notebook anggota (M01-M15) plus 1 orkestrator PySpark (M16) terhubung menggunakan artefak model terlatih asli "
+            "di `artifacts/member_models/` (`a2_rf_final.joblib` 0,98 MB berjalan live sementara `gbrt_final.joblib` 85,7 MB dijalankan batch di File ke-16)."
         )
         prod_engines = [
             {
                 "Tab / Layanan": "Modul 0 - Deduplikasi Katalog",
                 "Model Terhubung": "M11 (A4 Teks H-UPM-Merge)",
-                "Skema & Peran Nyata": "Menyatukan varian judul produk Nibras ke 148 Golden SKU (GSKU-001..148) pada Analytical Store.",
+                "Skema & Peran Nyata": "Menyatukan varian judul produk Nibras ke Golden SKU (`a4_h_upm_merge_artifacts.joblib`, tau=0.56, merge_tau=0.74) pada Analytical Store.",
             },
             {
                 "Tab / Layanan": "Tab 1 - Cari dari Foto (5 Model Gambar)",
-                "Model Terhubung": "M07 (A3) + M01 (A1) + M10 (A4) + M04 (A2) + M13 (A5)",
-                "Skema & Peran Nyata": "Condition-CNN ONNX + Domain Adapter + CIELAB (M07), Domain Align UMDA (M01), HOG Silhouette (M10), VPKNN Rank (M04), RF-Fusion (M13).",
+                "Model Terhubung": "M07 (A3) + M10 (A4) + M04 (A2) + M13 (A5) + M01 (A1)",
+                "Skema & Peran Nyata": "Condition-CNN ONNX + Domain Adapter (M07), Multi-Scale HOG+SVM (M10), Scaler+PCA144+KMeans16 (M04), PCA64+RandomForest (M13), UMDA batch/align (M01).",
             },
             {
                 "Tab / Layanan": "Tab 2 - Analisis Ulasan (4 Stage)",
                 "Model Terhubung": "M05 (A2) -> M08 (A3) -> M14 (A5) -> M02 (A1)",
-                "Skema & Peran Nyata": "Filter bias review (M05), SVM RBF / Leksikon ID (M08), Emosi & Atribut Busana (M14), Klaster Topik Ulasan (M02).",
+                "Skema & Peran Nyata": "STWV+CFS LogReg `a2_unfair_review_lr.pkl` (M05), SVM RBF (M08), `best_model_teks_modified` (M14), `lda_k5`+`kmeans_k2` (M02).",
             },
             {
                 "Tab / Layanan": "Tab 3 - Tanya Asisten Belanja (RAG)",
                 "Model Terhubung": "M09 (A3 Subakti 2022) + M12 (A4) + M11 (A4)",
-                "Skema & Peran Nyata": "FAISS IndexFlatIP + Spherical vMF-IDEC (AG News ACC=88,76%) digabung BM25 Adaptive RRF k=60 (M12) & Golden SKU (M11).",
+                "Skema & Peran Nyata": "FAISS IndexFlatIP + Spherical vMF-IDEC (M09) + `jurnal3_trec_lsa_dbscan_and_kmeans` + BM25 RRF k=60 (M12) & Golden SKU (M11).",
             },
             {
                 "Tab / Layanan": "Tab 4A & 4B - Harga, Eco, Compat, CRM",
                 "Model Terhubung": "M16 (Tim) + M12 (A4) + M06 (A2) + M03 (A1) + M15 (A5)",
-                "Skema & Peran Nyata": "Native Price K-Means++ (Sil=0,7412), Complementary vs Substitute (M12), Eco-Score XS-XNS (M06), Panel Staf Clickstream M03 & Churn M15.",
+                "Skema & Peran Nyata": "Native Price K-Means++ (M16), Compat Graph (M12), Live `a2_rf_final.joblib` Eco-Score (M06), Live `a1_xgboost.json` (M03) & `a5_num_best_model.joblib` (M15).",
             },
         ]
         st.dataframe(pd.DataFrame(prod_engines), width="stretch", hide_index=True)

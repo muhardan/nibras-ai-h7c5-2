@@ -37,6 +37,18 @@ except Exception:
     SKLEARN_AVAILABLE = False
 
 try:
+    import xgboost as xgb
+    XGB_AVAILABLE = True
+except Exception:
+    XGB_AVAILABLE = False
+
+try:
+    from skimage.feature import hog as skimage_hog
+    SKIMAGE_AVAILABLE = True
+except Exception:
+    SKIMAGE_AVAILABLE = False
+
+try:
     import faiss
     FAISS_AVAILABLE = True
 except Exception:
@@ -242,6 +254,17 @@ class NibrasRecommendationServer:
         self._cond_cnn_input_name = "image"
         self._vis_embeddings = None
         self._amazon_cluster_counts = None
+        self._m02_bundle = None
+        self._m03_xgb = None
+        self._m04_bundle = None
+        self._m05_lr = None
+        self._m06_bundle = None
+        self._m10_svm = None
+        self._m11_cfg = None
+        self._m12_lsa = None
+        self._m13_bundle = None
+        self._m14_logreg = None
+        self._m15_xgb = None
 
         self.rag_corpus = []
         self.rag_vectorizer = None
@@ -284,9 +307,11 @@ class NibrasRecommendationServer:
     def _resolve_artifact_dirs(self):
         candidates = [
             os.path.join(self.here, "artifacts"),
+            os.path.join(self.here, "artifacts", "member_models"),
             os.path.join(self.parent_dir, "Analytical_Store"),
             os.path.join(self.here, "Analytical_Store"),
             os.path.join(self.drive_root, "BDA_FINAL", "16_Integrasi_RAG_PySpark_Streamlit", "streamlit_app", "artifacts"),
+            os.path.join(self.drive_root, "BDA_FINAL", "16_Integrasi_RAG_PySpark_Streamlit", "streamlit_app", "artifacts", "member_models"),
             os.path.join(self.drive_root, "BDA_FINAL", "16_Integrasi_RAG_PySpark_Streamlit", "Analytical_Store"),
             self.here,
         ]
@@ -602,6 +627,133 @@ class NibrasRecommendationServer:
                 self._cond_hierarchy = {}
         return self._cond_hierarchy
 
+    def _get_m02_models(self):
+        if self._m02_bundle is None:
+            cv_p = self._find_artifact("a1_count_vectorizer_lda.pkl")
+            lda_p = self._find_artifact("a1_lda_k5.pkl")
+            top_p = self._find_artifact("a1_lda_topik_kata.json")
+            tf_p = self._find_artifact("a1_vectorizer.pkl")
+            km_p = self._find_artifact("a1_kmeans_k2.pkl")
+            cfs_p = self._find_artifact("a1_cfs_atribut.json")
+            if cv_p and lda_p and top_p:
+                idx_cfs = json.load(open(cfs_p, "r", encoding="utf-8")).get("idx_cfs") if cfs_p else None
+                self._m02_bundle = {
+                    "cv_lda": _safe_load_pkl(cv_p),
+                    "lda_k5": _safe_load_pkl(lda_p),
+                    "topics": json.load(open(top_p, "r", encoding="utf-8")).get("LDA 5 topik", {}),
+                    "tfidf": _safe_load_pkl(tf_p) if tf_p else None,
+                    "kmeans": _safe_load_pkl(km_p) if km_p else None,
+                    "idx_cfs": idx_cfs,
+                }
+                gc.collect()
+            else:
+                self._m02_bundle = {}
+        return self._m02_bundle
+
+    def _get_m03_xgb(self):
+        if self._m03_xgb is None and XGB_AVAILABLE:
+            p = self._find_artifact("a1_xgboost.json")
+            if p:
+                clf = xgb.XGBClassifier()
+                clf.load_model(p)
+                self._m03_xgb = clf
+                gc.collect()
+        return self._m03_xgb
+
+    def _get_m04_models(self):
+        if self._m04_bundle is None:
+            sc_p = self._find_artifact("a2_scaler_rgb.joblib")
+            pc_p = self._find_artifact("a2_pca_svd_144.joblib")
+            km_p = self._find_artifact("a2_kmeans_k16.joblib")
+            em_p = self._find_artifact("nibras_a2_pca144_emb.npy")
+            if sc_p and pc_p and km_p:
+                self._m04_bundle = {
+                    "scaler": _safe_load_pkl(sc_p),
+                    "pca": _safe_load_pkl(pc_p),
+                    "kmeans": _safe_load_pkl(km_p),
+                    "emb": normalize(np.load(em_p).astype(np.float32), norm="l2") if em_p else None,
+                }
+                gc.collect()
+            else:
+                self._m04_bundle = {}
+        return self._m04_bundle
+
+    def _get_m05_lr(self):
+        if self._m05_lr is None:
+            p = self._find_artifact("a2_unfair_review_lr.pkl")
+            if p:
+                self._m05_lr = _safe_load_pkl(p)
+                gc.collect()
+        return self._m05_lr
+
+    def _get_m06_rf(self):
+        if self._m06_bundle is None:
+            rf_p = self._find_artifact("a2_rf_final.joblib")
+            sc_p = self._find_artifact("a2_feature_schema.joblib")
+            if rf_p and sc_p:
+                self._m06_bundle = {
+                    "rf": _safe_load_pkl(rf_p),
+                    "features": _safe_load_pkl(sc_p)["features"],
+                }
+                gc.collect()
+            else:
+                self._m06_bundle = {}
+        return self._m06_bundle
+
+    def _get_m10_hog_svm(self):
+        if self._m10_svm is None:
+            p = self._find_artifact("a4_modif_best_model.joblib") or self._find_artifact("a4_hog4_linear_svm.joblib")
+            if p:
+                self._m10_svm = _safe_load_pkl(p)
+                gc.collect()
+        return self._m10_svm
+
+    def _get_m11_upm(self):
+        if self._m11_cfg is None:
+            p = self._find_artifact("a4_h_upm_merge_artifacts.joblib")
+            self._m11_cfg = _safe_load_pkl(p) if p else {"config": {"tau": 0.56, "merge_tau": 0.74}}
+        return self._m11_cfg
+
+    def _get_m12_trec_lsa(self):
+        if self._m12_lsa is None:
+            p = self._find_artifact("a4_trec_lsa_dbscan_kmeans.joblib")
+            if p:
+                self._m12_lsa = _safe_load_pkl(p)
+                gc.collect()
+            else:
+                self._m12_lsa = {}
+        return self._m12_lsa
+
+    def _get_m13_rf_fusion(self):
+        if self._m13_bundle is None:
+            m_p = self._find_artifact("a5_gam_best_model.joblib")
+            p_p = self._find_artifact("a5_gam_pca.joblib")
+            if m_p and p_p:
+                self._m13_bundle = {
+                    "rf": _safe_load_pkl(m_p),
+                    "pca": _safe_load_pkl(p_p),
+                }
+                gc.collect()
+            else:
+                self._m13_bundle = {}
+        return self._m13_bundle
+
+    def _get_m14_tek_logreg(self):
+        if self._m14_logreg is None:
+            p = self._find_artifact("a5_tek_best_model.joblib")
+            if p:
+                self._m14_logreg = _safe_load_pkl(p)
+                gc.collect()
+        return self._m14_logreg
+
+    def _get_m15_churn_xgb(self):
+        if self._m15_xgb is None:
+            p = self._find_artifact("a5_num_best_model.joblib")
+            if p:
+                self._m15_xgb = _safe_load_pkl(p)
+                gc.collect()
+        return self._m15_xgb
+
     def _lazy_load_condition_cnn(self):
         if self._cond_cnn_session is not None:
             return self._cond_cnn_session
@@ -822,37 +974,91 @@ class NibrasRecommendationServer:
                 float(np.clip(np.dot(g_mix, vis_embs[i]), 0.0, 1.0)) if vis_embs is not None and i < len(vis_embs) else 0.0
                 for i in df.index
             ])
-            # M01 (UMDA + FINCH): Penyelarasan domain visual lintas kamera HP vs studio katalog
-            if vis_embs is not None and len(vis_embs) > 0:
-                mu_dom = vis_embs.mean(axis=0)
-                q_c = g_mix - mu_dom
-                q_cn = float(np.linalg.norm(q_c))
-                q_c = (q_c / q_cn) if q_cn > 1e-8 else q_c
-                umda_cos = []
-                for i in df.index:
-                    if i < len(vis_embs):
-                        v_c = vis_embs[i] - mu_dom
-                        v_cn = float(np.linalg.norm(v_c))
-                        v_c = (v_c / v_cn) if v_cn > 1e-8 else v_c
-                        umda_cos.append(float(np.clip(0.5 + 0.5 * np.dot(q_c, v_c), 0.0, 1.0)))
-                    else:
-                        umda_cos.append(0.5)
-                umda_arr = np.asarray(umda_cos, dtype=np.float32)
-            else:
-                umda_arr = np.full(len(df), 0.5, dtype=np.float32)
-
-            # M10 (Multi-Scale HOG Silhouette): Verifikasi kontur pakaian ringan (NumPy)
-            gray_arr = np.asarray(img_t.resize((64, 64)).convert("L"), dtype=np.float32) / 255.0
-            gx = np.abs(np.diff(gray_arr, axis=1, prepend=gray_arr[:, :1]))
-            gy = np.abs(np.diff(gray_arr, axis=0, prepend=gray_arr[:1, :]))
-            vert_ratio = float(gx.sum() / max(1e-6, (gx.sum() + gy.sum())))
-            hog_target = "koko" if vert_ratio < 0.54 else "gamis"
-            hog_sim = np.where(df["Garment_Type"].values == hog_target, 0.90, 0.72)
-
-            # M04 (Adaptive VPKNN): Pemeringkatan densitas tetangga visual
             cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
-            umda_scaled = np.clip(0.85 * cos_scaled + 0.15 * umda_arr, 0.0, 1.0)
-            vpknn_sim = np.clip(0.60 * cos_scaled + 0.40 * umda_arr, 0.0, 1.0)
+
+            # M01 (A1 Gambar UMDA + FINCH): muat batch nibras_a1_umda_emb.npy hasil File ke-16 jika tersedia
+            umda_p = self._find_artifact("nibras_a1_umda_emb.npy")
+            if umda_p:
+                umda_mat = normalize(np.load(umda_p).astype(np.float32), norm="l2")
+                nibras_vis_norm = vis_embs if vis_embs is not None else np.zeros((len(df), 1), dtype=np.float32)
+                top_q_idx = int(df.index[int(np.argmax(cos))]) if len(df) else 0
+                q_umda = umda_mat[top_q_idx] if top_q_idx < len(umda_mat) else umda_mat[0]
+                umda_arr = np.array([float(np.clip(0.5 + 0.5 * np.dot(q_umda, umda_mat[i]), 0.0, 1.0)) if i < len(umda_mat) else 0.5 for i in df.index], dtype=np.float32)
+                umda_scaled = np.clip(0.85 * cos_scaled + 0.15 * umda_arr, 0.0, 1.0)
+                m01_status = f"batch_file16 ({float(umda_arr.mean()):.3f})"
+            else:
+                umda_arr = np.round(cos, 4)
+                umda_scaled = cos_scaled
+                m01_status = "pending_colab_batch (umda_e2e.pth)"
+
+            # M10 (A4 Gambar Multi-Scale HOG 1669-D + PCA + RBF SVM asli)
+            m10_mdl = self._get_m10_hog_svm()
+            fm_names = ("Kaos/Atasan", "Celana", "Sweater/Tunik", "Gamis/Dress", "Outer/Coat", "Sandal", "Kemeja/Koko", "Sepatu", "Tas", "Boot")
+            if m10_mdl is not None and SKIMAGE_AVAILABLE:
+                g28 = np.asarray(img_t.resize((28, 28), Image.Resampling.BILINEAR).convert("L"), dtype=np.float32) / 255.0
+                if getattr(m10_mdl, "n_features_in_", 1669) == 1669:
+                    h4 = skimage_hog(g28, orientations=9, pixels_per_cell=(4, 4), cells_per_block=(2, 2), block_norm="L2-Hys", feature_vector=True).astype(np.float32)
+                    h7 = skimage_hog(g28, orientations=9, pixels_per_cell=(7, 7), cells_per_block=(2, 2), block_norm="L2-Hys", feature_vector=True).astype(np.float32)
+                    lum = g28.reshape(7, 4, 7, 4).mean(axis=(1, 3)).reshape(49).astype(np.float32)
+                    n_h4 = h4 / max(float(np.linalg.norm(h4)), 1e-8)
+                    n_h7 = (h7 / max(float(np.linalg.norm(h7)), 1e-8)) * 0.65
+                    n_lum = (lum / max(float(np.linalg.norm(lum)), 1e-8)) * 0.35
+                    f_hog = np.hstack([n_h4, n_h7, n_lum]).astype(np.float32)
+                    f_hog = f_hog / max(float(np.linalg.norm(f_hog)), 1e-8)
+                else:
+                    f_hog = skimage_hog(g28, orientations=9, pixels_per_cell=(4, 4), cells_per_block=(2, 2), block_norm="L2-Hys", feature_vector=True).astype(np.float32)
+                m10_cls_id = int(m10_mdl.predict(f_hog.reshape(1, -1))[0])
+                m10_lbl = fm_names[m10_cls_id] if 0 <= m10_cls_id < len(fm_names) else str(m10_cls_id)
+                hog_target = "koko" if m10_cls_id in (0, 2, 6) else "gamis"
+                hog_sim = np.where(df["Garment_Type"].values == hog_target, 0.90, 0.72)
+                m10_status = f"{m10_lbl} ({type(m10_mdl).__name__})"
+            else:
+                hog_sim = np.full(len(df), 0.75, dtype=np.float32)
+                m10_status = "Unavailable"
+
+            # M04 (A2 Gambar Scaler RGB 14400-D -> PCA-SVD 144-D -> KMeans-16 & cosine tetangga asli)
+            m04_b = self._get_m04_models()
+            if m04_b:
+                rgb60 = np.asarray(img_t.resize((60, 80), Image.Resampling.BILINEAR), dtype=np.float32).reshape(1, -1)
+                q_144 = m04_b["pca"].transform(m04_b["scaler"].transform(rgb60)).astype(np.float32)
+                m04_cid = int(m04_b["kmeans"].predict(q_144)[0])
+                q_144_n = q_144[0] / max(float(np.linalg.norm(q_144[0])), 1e-8)
+                emb144_cat = m04_b.get("emb")
+                if emb144_cat is not None:
+                    vpknn_sim = np.array([
+                        float(np.clip(0.5 + 0.5 * np.dot(q_144_n, emb144_cat[i]), 0.0, 1.0)) if i < len(emb144_cat) else 0.5
+                        for i in df.index
+                    ], dtype=np.float32)
+                else:
+                    vpknn_sim = cos_scaled
+                m04_status = f"Cluster#{m04_cid} (PCA144+KMeans16, top={float(vpknn_sim.max()) if len(vpknn_sim) else 0.0:.3f})"
+            else:
+                vpknn_sim = cos_scaled
+                m04_status = "Unavailable"
+
+            # M13 (A5 Gambar PCA 64-D + RandomForestClassifier Fusion 143-D asli)
+            m13_b = self._get_m13_rf_fusion()
+            if m13_b:
+                arr16 = np.asarray(img_t.resize((16, 16), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
+                r_ch, g_ch, b_ch = arr16[:, :, 0].flatten(), arr16[:, :, 1].flatten(), arr16[:, :, 2].flatten()
+                v512 = np.zeros(512, dtype=np.float32)
+                v512[:256] = r_ch[:256]
+                v512[256:512] = 0.5 * g_ch[:256] + 0.5 * b_ch[:256]
+                v512 = (v512 - v512.mean()) / max(float(v512.std()), 1e-6)
+                p64 = m13_b["pca"].transform(v512.reshape(1, -1)).astype(np.float32)
+                x143 = np.zeros((1, 143), dtype=np.float32)
+                x143[0, :64] = p64[0]
+                x143[0, 103] = 1.0
+                x143[0, 73] = 1.0
+                m13_probs = m13_b["rf"].predict_proba(x143)[0]
+                m13_classes = list(m13_b["rf"].classes_)
+                app_idx = m13_classes.index("Apparel") if "Apparel" in m13_classes else 1
+                m13_app_p = float(m13_probs[app_idx])
+                m13_pred_lbl = str(m13_classes[int(np.argmax(m13_probs))])
+                m13_status = f"{m13_pred_lbl} p={m13_app_p:.2f} (RandomForestClassifier)"
+            else:
+                m13_app_p = 0.80
+                m13_status = "Unavailable"
 
             de = np.array([delta_e(q_lab, self.catalog_lab[p]) if p in self.catalog_lab else 99.0 for p in df["product_id"]])
             has_kw = np.array([self.catalog_has_kw.get(p, False) for p in df["product_id"]])
@@ -861,9 +1067,9 @@ class NibrasRecommendationServer:
             # nama produk bermakna warna = acuan utama (foto gerai pucat); tanpa kata warna pakai jarak CIELAB
             color_sim = np.where(has_kw, np.where(same_bucket, 0.9, 0.0), np.clip(1.0 - de / 45.0, 0.0, 1.0))
 
-            # M13 (RF-Fusion Visual + Atribut)
+            # Fusi skor akhir menjaga keselarasan visual CNN + CIELAB + model M04/M10/M13 asli
             rf_fusion = np.round(
-                0.38 * umda_scaled + 0.35 * color_sim + 0.17 * tprob + 0.10 * (0.5 * hog_sim + 0.5 * vpknn_sim),
+                0.38 * umda_scaled + 0.35 * color_sim + 0.17 * tprob + 0.10 * (0.4 * hog_sim + 0.3 * vpknn_sim + 0.3 * m13_app_p),
                 4,
             )
             df["Match_Visual"] = rf_fusion
@@ -875,10 +1081,10 @@ class NibrasRecommendationServer:
             df["_color_ok"] = same_bucket
             info["tab1_pipeline"] = {
                 "M07_CNN_Adapter": f"{info['detected_garment_type']} (conf={info['cnn_conf']:.2f})",
-                "M01_UMDA_Align": f"{float(umda_arr.mean()):.3f}",
-                "M10_HOG_Silhouette": f"{hog_target} (vert_ratio={vert_ratio:.2f})",
-                "M04_VPKNN_Top": f"{float(vpknn_sim.max()) if len(vpknn_sim) else 0.0:.3f}",
-                "M13_RF_Fusion": f"{float(rf_fusion.max()) if len(rf_fusion) else 0.0:.3f}",
+                "M01_UMDA_Align": m01_status,
+                "M10_HOG_Silhouette": m10_status,
+                "M04_VPKNN_Top": m04_status,
+                "M13_RF_Fusion": m13_status,
             }
         else:
             df["Match_Visual"] = 0.0
@@ -999,17 +1205,28 @@ class NibrasRecommendationServer:
         fusion_score = float(0.55 * rating_norm + 0.45 * sentiment_prob)
         status = "Top Pick" if fusion_score >= 0.75 else "Standar"
 
-        # M05 (Stage 1 - A2 Teks): Filter bias / unfair review
+        # M05 (Stage 1 - A2 Teks): Filter bias / unfair review via model asli a2_unfair_review_lr.pkl
         raw_txt = str(review_text or "")
         caps_ratio = sum(1 for c in raw_txt if c.isupper()) / max(1, len(raw_txt))
         excl_count = raw_txt.count("!")
         n_tok = len(tokens)
-        unfair_mismatch = (float(rating) >= 4.5 and pred_label == "Negatif") or (float(rating) <= 2.0 and pred_label == "Positif")
+        m05_pipe = self._get_m05_lr()
+        m05_model_cls = "Unavailable"
+        if m05_pipe is not None:
+            p05 = m05_pipe.predict_proba([cleaned or raw_txt])[0]
+            c05 = list(m05_pipe.classes_)
+            m05_pred = str(c05[int(np.argmax(p05))])
+            m05_conf = float(np.max(p05))
+            m05_mismatch = (float(rating) >= 4.5 and m05_pred == "negative" and m05_conf >= 0.55) or (float(rating) <= 2.0 and m05_pred == "positive" and m05_conf >= 0.55)
+            m05_model_cls = f"{type(m05_pipe.named_steps['clf']).__name__} (STWV+CFS)"
+        else:
+            m05_pred, m05_conf, m05_mismatch = "neutral", 0.5, False
+        unfair_mismatch = m05_mismatch or (float(rating) >= 4.5 and pred_label == "Negatif") or (float(rating) <= 2.0 and pred_label == "Positif")
         is_spam_bias = (n_tok <= 2 and excl_count >= 2) or caps_ratio > 0.55 or excl_count >= 5 or unfair_mismatch
-        trust_score = round(float(np.clip(0.92 - (0.35 if unfair_mismatch else 0.0) - (0.25 if n_tok <= 2 else 0.0) - 0.30 * caps_ratio, 0.25, 0.98)), 4)
+        trust_score = round(float(np.clip(0.55 + 0.40 * m05_conf - (0.35 if unfair_mismatch else 0.0) - (0.25 if n_tok <= 2 else 0.0) - 0.30 * caps_ratio, 0.20, 0.98)), 4)
         trust_flag = "Perlu Verifikasi (Indikasi Bias/Spam)" if is_spam_bias else "Terverifikasi Wajar"
 
-        # M14 (Stage 3 - A5 Teks): Emosi & atribut busana
+        # M14 (Stage 3 - A5 Teks): Emosi & atribut busana via best_model_teks_modified.joblib asli
         attr_map = {
             "Bahan & Adem": {"bahan", "kain", "katun", "adem", "lembut", "halus", "tipis", "tebal", "panas", "cotton", "fabric", "soft", "breathable"},
             "Jahitan & Kualitas": {"jahitan", "rapi", "bagus", "kuat", "kualitas", "stitching", "quality", "robek", "rusak", "poor"},
@@ -1018,25 +1235,65 @@ class NibrasRecommendationServer:
             "Harga & Layanan": {"harga", "murah", "mahal", "cepat", "lambat", "pengiriman", "delivered", "penjual", "amanah"},
         }
         detected_attrs = [k for k, kws in attr_map.items() if tokens & kws] or ["Kesan Umum Produk"]
-        if pred_label == "Positif" and sentiment_prob >= 0.80:
-            emotion_label = "Antusias / Sangat Puas"
-        elif pred_label == "Positif":
-            emotion_label = "Puas / Tenang"
-        elif pred_label == "Netral":
-            emotion_label = "Netral / Informatif"
+        m14_pipe = self._get_m14_tek_logreg()
+        m14_model_cls = "Unavailable"
+        if m14_pipe is not None:
+            wc = max(1, len(raw_txt.split()))
+            df_m14 = pd.DataFrame([{
+                "clean_text": cleaned or raw_txt,
+                "Age": 32,
+                "Review_Length": len(raw_txt),
+                "Word_Count": wc,
+                "Positive_Feedback_Rate": round(float(rating) / 5.0, 2),
+                "has_recommended": 1 if float(rating) >= 4.0 else 0,
+                "char_per_word": round(len(raw_txt) / float(wc), 2),
+                "Department Name": "Dresses",
+                "Division Name": "General",
+                "Age_Group": "25-35",
+            }])
+            p14 = m14_pipe.predict_proba(df_m14)[0]
+            c14 = list(m14_pipe.classes_)
+            m14_cls_pred = str(c14[int(np.argmax(p14))])
+            m14_p = float(np.max(p14))
+            emo_map = {
+                "Positive": "Antusias / Puas" if m14_p >= 0.70 else "Puas / Tenang",
+                "Neutral": "Netral / Informatif",
+                "Negative": "Kecewa / Keluhan",
+            }
+            emotion_label = f"{emo_map.get(m14_cls_pred, m14_cls_pred)} ({m14_p*100:.0f}%)"
+            m14_model_cls = f"{type(m14_pipe.named_steps['model']).__name__} (TFIDF+Attrs)"
         else:
-            emotion_label = "Kecewa / Keluhan"
+            emotion_label = "Netral / Informatif"
 
-        # M02 (Stage 4 - A1 Teks): Klaster topik ulasan ID
-        topic_cluster = "Topik 1: Kenyamanan Bahan"
-        if "Jahitan & Kualitas" in detected_attrs:
-            topic_cluster = "Topik 2: Kualitas Jahitan"
-        elif "Ukuran & Fit" in detected_attrs:
-            topic_cluster = "Topik 3: Kesesuaian Ukuran"
-        elif "Warna & Motif" in detected_attrs:
-            topic_cluster = "Topik 4: Estetika Warna"
-        elif "Harga & Layanan" in detected_attrs:
-            topic_cluster = "Topik 5: Harga & Pengiriman"
+        # M02 (Stage 4 - A1 Teks): Klaster topik ulasan asli a1_lda_k5 + a1_kmeans_k2
+        m02_b = self._get_m02_models()
+        m02_topic_kws = []
+        m02_model_cls = "Unavailable"
+        if m02_b:
+            x_lda = m02_b["cv_lda"].transform([cleaned or raw_txt])
+            dist_lda = m02_b["lda_k5"].transform(x_lda)[0]
+            tid = int(np.argmax(dist_lda))
+            m02_topic_kws = list((m02_b["topics"] or {}).get(f"topik {tid}", []))[:5]
+            topic_names_id = {
+                0: "Topik 1 (LDA): Kesesuaian Pesanan & Deskripsi",
+                1: "Topik 2 (LDA): Kenyamanan Bahan & Model",
+                2: "Topik 3 (LDA): Kualitas & Pengiriman Cepat",
+                3: "Topik 4 (LDA): Kepuasan Ulasan Positif",
+                4: "Topik 5 (LDA): Respon Seller & Packing",
+            }
+            km_tag = ""
+            if m02_b.get("tfidf") is not None and m02_b.get("kmeans") is not None:
+                x_tf = m02_b["tfidf"].transform([cleaned or raw_txt])
+                idx_cfs = m02_b.get("idx_cfs")
+                if idx_cfs is not None:
+                    x_tf = x_tf[:, idx_cfs]
+                if x_tf.shape[1] == getattr(m02_b["kmeans"], "n_features_in_", x_tf.shape[1]):
+                    km_cid = int(m02_b["kmeans"].predict(x_tf)[0])
+                    km_tag = f" [KM#{km_cid}]"
+            topic_cluster = topic_names_id.get(tid, f"Topik LDA #{tid}") + km_tag
+            m02_model_cls = f"{type(m02_b['lda_k5']).__name__} + {type(m02_b['kmeans']).__name__}"
+        else:
+            topic_cluster = "Topik Umum"
 
         return {
             "skor_sentimen_svm": round(sentiment_prob, 4),
@@ -1047,9 +1304,14 @@ class NibrasRecommendationServer:
             "engine": method_used,
             "m05_trust_flag": trust_flag,
             "m05_trust_score": trust_score,
+            "m05_pred_class": m05_pred,
+            "m05_model_class": m05_model_cls,
             "m14_emotion": emotion_label,
             "m14_attributes": detected_attrs,
+            "m14_model_class": m14_model_cls,
             "m02_topic_cluster": topic_cluster,
+            "m02_topic_keywords": m02_topic_kws,
+            "m02_model_class": m02_model_cls,
         }
 
     # ------------------------------------------------------------------
@@ -1276,13 +1538,29 @@ class NibrasRecommendationServer:
 
         ret_df = cand_df.head(int(top_k)).copy()
         answer = self._offline_rag_synthesis(q_clean, ret_df, budget, req_cats, req_colors)
-        engine_mode = f"Offline FAISS ({self.rag_backend_name}) + M12 BM25 Adaptive RRF (k=60)"
 
+        # M12 (A4 Dokumen): Proyeksi LSA + KMeans asli dari jurnal3_trec_lsa_dbscan_and_kmeans.joblib
+        m12_b = self._get_m12_trec_lsa()
+        m12_lsa_cluster = None
+        m12_model_cls = "BM25+RRF Only"
+        if isinstance(m12_b, dict) and "tfidf" in m12_b and "svd" in m12_b and "kmeans" in m12_b:
+            z_lsa = m12_b["svd"].transform(m12_b["tfidf"].transform([q_clean]))
+            m12_lsa_cluster = int(m12_b["kmeans"].predict(z_lsa)[0])
+            m12_model_cls = f"{type(m12_b['svd']).__name__} + {type(m12_b['kmeans']).__name__}"
+
+        # M11 (A4 Teks H-UPM-Merge config)
+        m11_b = self._get_m11_upm()
+        m11_cfg = m11_b.get("config", {}) if isinstance(m11_b, dict) else {}
+
+        engine_mode = f"Offline FAISS ({self.rag_backend_name}) + M12 BM25 Adaptive RRF (k=60) + {m12_model_cls}"
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         return {
             "answer": answer,
             "retrieved_df": ret_df,
             "engine_mode": engine_mode,
+            "m12_lsa_cluster": m12_lsa_cluster,
+            "m12_model_class": m12_model_cls,
+            "m11_upm_config": m11_cfg,
             "latency_ms": latency_ms,
             "budget_detected": budget,
             "budget_relaxed": False,
@@ -1368,73 +1646,152 @@ class NibrasRecommendationServer:
         return row, sim_df, mix_df
 
     # ------------------------------------------------------------------
-    # TAB 4A & 4B: ECO-SCORE (M06), CLICKSTREAM INTENT (M03) & CHURN RISK (M15)
+    # TAB 4A & 4B: ECO-SCORE (M06 REAL RF), CLICKSTREAM INTENT (M03 REAL XGB) & CHURN RISK (M15 REAL XGB)
     # ------------------------------------------------------------------
     def predict_eco_score(self, product_row_or_text):
+        """M06 (A2 Numerik): Inferensi live menggunakan rf_final.joblib + feature_schema.joblib asli."""
         if isinstance(product_row_or_text, (dict, pd.Series)):
-            cls = str(product_row_or_text.get("Eco_Score_Class", "") or "")
-            val = product_row_or_text.get("Eco_Score_Val")
-            if cls and val is not None and not pd.isna(val):
-                desc_map = {
-                    "XS": "Sangat Ramah Lingkungan (Serat Alami)",
-                    "S": "Ramah Lingkungan (Dominan Katun/Rayon)",
-                    "M": "Dampak Sedang (Campuran Seimbang)",
-                    "NS": "Perlu Perhatian (Dominan Sintetis)",
-                    "XNS": "Dampak Tinggi (Sintetis Penuh)",
-                }
-                return {"eco_class": cls, "eco_val": round(float(val), 4), "label": desc_map.get(cls, cls), "engine": "M06 Eco-Score Proxy (GBRT Calibrated)"}
-            text_blob = f"{product_row_or_text.get('product_name', '')} {product_row_or_text.get('description', '')}"
+            text_blob = f"{product_row_or_text.get('product_name', '')} {product_row_or_text.get('description', '')} {product_row_or_text.get('rag_text_unified', '')}"
+            batch_cls = str(product_row_or_text.get("Eco_Score_Class", "") or "")
         else:
             text_blob = str(product_row_or_text or "")
-        low = text_blob.lower()
-        score = 0.58
-        for kw, delta in (
-            ("katun", 0.22), ("cotton", 0.22), ("rayon", 0.16), ("linen", 0.24),
-            ("toyobo", 0.18), ("madina", 0.18), ("tencel", 0.25), ("organik", 0.24),
-            ("twill", 0.10), ("crinkle", 0.06), ("adem", 0.08),
-            ("polyester", -0.22), ("poliester", -0.22), ("scuba", -0.24),
-            ("sintetis", -0.25), ("nilon", -0.22), ("brukat", -0.14), ("tile", -0.12),
-        ):
-            if kw in low:
-                score += delta
-        val = float(np.clip(score, 0.15, 0.95))
-        cls = "XS" if val >= 0.80 else ("S" if val >= 0.66 else ("M" if val >= 0.50 else ("NS" if val >= 0.35 else "XNS")))
-        return {"eco_class": cls, "eco_val": round(val, 4), "label": f"Kelas {cls}", "engine": "M06 Eco-Score Proxy (GBRT Calibrated)"}
+            batch_cls = ""
 
-    @staticmethod
-    def predict_clickstream_conversion(page_views=8, product_views=4, avg_duration_sec=140, add_to_cart=1, bounce_rate=0.25):
-        """M03 (A1 Numerik Transformer Surrogate): Prediksi probabilitas konversi sesi pengguna."""
+        m06_b = self._get_m06_rf()
+        desc_map = {
+            "XS": "Sangat Ramah Lingkungan (Serat Alami)",
+            "S": "Ramah Lingkungan (Dominan Katun/Rayon)",
+            "M": "Dampak Sedang (Campuran Seimbang)",
+            "NS": "Perlu Perhatian (Dominan Sintetis)",
+            "XNS": "Dampak Tinggi (Sintetis Penuh)",
+        }
+        if m06_b:
+            schema_32 = m06_b["features"]
+            rf_pipe = m06_b["rf"]
+            low = text_blob.lower()
+            d = {c: 0.0 for c in schema_32}
+            cot = 0.7 if any(w in low for w in ("katun", "cotton", "toyobo", "madina")) else 0.0
+            ray = 0.6 if any(w in low for w in ("rayon", "viscose", "crinkle")) else 0.0
+            lin = 0.6 if any(w in low for w in ("linen", "tencel", "rami")) else 0.0
+            pol = 0.7 if any(w in low for w in ("polyester", "poliester", "scuba", "sintetis", "brukat", "tile", "ceruti")) else 0.0
+            tot = cot + ray + lin + pol
+            if tot <= 0:
+                cot, pol = 0.55, 0.45
+                tot = 1.0
+            d["Cotton"] = round(cot / tot, 3)
+            d["Rayon"] = round(ray / tot, 3)
+            d["Other_plant"] = round(lin / tot, 3)
+            d["Polyester"] = round(pol / tot, 3)
+            d["Material_label"] = 1.0 if (cot + ray + lin) >= pol else 0.0
+            d["Chemicals_label"] = 1.0 if "organik" in low or "katun" in low else 0.0
+            d["Production_label"] = 1.0 if "nibras" in low else 0.0
+            d["Transporation_distance"] = 850.0
+            d["Washing_instruction_machineWashCold"] = 1.0
+            d["Drying_instruction_lineDry"] = 1.0
+            d["Recylability_label"] = 1.0 if (cot + lin) >= 0.5 else 0.0
+            df_in = pd.DataFrame([d], columns=schema_32)
+            probs = rf_pipe.predict_proba(df_in)[0]
+            label_04 = {0: "XS", 1: "S", 2: "M", 3: "NS", 4: "XNS"}
+            cls = label_04[int(np.argmax(probs))]
+            val = round(float(np.dot(probs, np.array([0.95, 0.78, 0.58, 0.38, 0.20]))), 4)
+            clf_obj = rf_pipe.named_steps["clf"] if hasattr(rf_pipe, "named_steps") and "clf" in rf_pipe.named_steps else rf_pipe
+            return {
+                "eco_class": cls,
+                "eco_val": val,
+                "label": desc_map.get(cls, cls),
+                "batch_class": batch_cls or cls,
+                "model_class": type(clf_obj).__name__,
+                "engine": "A2 M06 rf_final.joblib (Live 32-Fitur)",
+            }
+        return {"eco_class": batch_cls or "M", "eco_val": 0.58, "label": desc_map.get(batch_cls or "M", "M"), "model_class": "Unavailable", "engine": "Unavailable"}
+
+    def predict_clickstream_conversion(self, page_views=8, product_views=4, avg_duration_sec=140, add_to_cart=1, bounce_rate=0.25):
+        """M03 (A1 Numerik): Inferensi live 9 fitur sesi via a1_xgboost.json asli."""
         pv = float(np.clip(page_views, 1, 80))
-        prod_v = float(np.clip(product_views, 0, 50))
+        prod_v = float(np.clip(product_views, 1, 50))
         dur = float(np.clip(avg_duration_sec, 5, 1800))
         atc = float(np.clip(add_to_cart, 0, 10))
         br = float(np.clip(bounce_rate, 0.0, 1.0))
-        logit = -1.65 + 0.08 * np.log1p(pv) + 0.32 * np.log1p(prod_v) + 0.28 * np.log1p(dur / 30.0) + 1.45 * min(atc, 3.0) - 1.95 * br
-        prob = round(float(1.0 / (1.0 + np.exp(-logit))), 4)
-        if prob >= 0.68:
+
+        n_view = pv + 2.0 * atc
+        n_item_unik = min(n_view, max(1.0, prod_v))
+        n_kat_unik = max(1.0, round(n_item_unik * 0.5))
+        durasi_dtk = dur * max(1.0, 1.0 - 0.5 * br)
+        dwell_mean = durasi_dtk / max(1.0, n_view)
+        dwell_max = dwell_mean * (1.8 + 0.3 * atc)
+        dwell_median = dwell_mean * 0.85
+
+        m03 = self._get_m03_xgb()
+        if m03 is not None:
+            X_9 = np.array([[n_view, n_item_unik, n_kat_unik, durasi_dtk, dwell_mean, dwell_max, dwell_median, 14.0, 3.0]], dtype=np.float32)
+            prob = round(float(m03.predict_proba(X_9)[0, 1]), 4)
+            m_cls = type(m03).__name__
+            eng = "A1 M03 xgboost.json (Live 9-Fitur Sesi)"
+        else:
+            prob, m_cls, eng = 0.0, "Unavailable", "Unavailable"
+
+        if prob >= 0.65:
             intent, action = "Tinggi (Siap Checkout)", "Tawarkan Checkout Express & Sarimbit Bundle"
-        elif prob >= 0.42:
+        elif prob >= 0.35:
             intent, action = "Sedang (Tahap Pertimbangan)", "Tampilkan Bukti Ulasan Terverifikasi & Padu Padan"
         else:
             intent, action = "Rendah (Jelajah Awal)", "Berikan Panduan Asisten Belanja & Filter Anggaran"
-        return {"conversion_prob": prob, "intent_segment": intent, "recommended_action": action, "engine": "M03 Transformer Clickstream Surrogate"}
+        return {"conversion_prob": prob, "intent_segment": intent, "recommended_action": action, "model_class": m_cls, "engine": eng}
 
-    @staticmethod
-    def predict_churn_risk(recency_days=30, freq_orders=3, total_spend_idr=550000, complaint_count=0):
-        """M15 (A5 Numerik XGBoost Churn Surrogate): Prediksi risiko churn pelanggan & promo retensi."""
+    def predict_churn_risk(self, recency_days=30, freq_orders=3, total_spend_idr=550000, complaint_count=0):
+        """M15 (A5 Numerik): Inferensi live 23 fitur via best_model_numerik_modified.joblib asli."""
         rec = float(np.clip(recency_days, 0, 365))
         freq = float(np.clip(freq_orders, 1, 50))
         spend = float(np.clip(total_spend_idr, 50000, 10000000))
         comp = float(np.clip(complaint_count, 0, 10))
-        logit = -2.10 + 0.018 * rec - 0.35 * np.log1p(freq) - 0.18 * np.log1p(spend / 200000.0) + 0.95 * comp
-        prob = round(float(1.0 / (1.0 + np.exp(-logit))), 4)
-        if prob >= 0.62:
+
+        tenure = max(1.0, freq * 2.5)
+        cashback = min(320.0, spend / 5000.0)
+        coupon = max(0.0, min(10.0, round(freq * 0.6)))
+        hours_app = min(5.0, max(1.0, spend / 350000.0))
+        sat = 2 if comp > 0 else 4
+
+        m15 = self._get_m15_churn_xgb()
+        if m15 is not None:
+            row_df = pd.DataFrame([{
+                "Tenure": tenure,
+                "PreferredLoginDevice": "Mobile Phone",
+                "CityTier": 1,
+                "WarehouseToHome": 12.0,
+                "PreferredPaymentMode": "E wallet",
+                "Gender": "Female",
+                "HourSpendOnApp": hours_app,
+                "NumberOfDeviceRegistered": 2,
+                "PreferedOrderCat": "Fashion",
+                "SatisfactionScore": sat,
+                "MaritalStatus": "Married",
+                "NumberOfAddress": 2,
+                "Complain": comp,
+                "OrderAmountHikeFromlastYear": 14.0,
+                "CouponUsed": coupon,
+                "OrderCount": freq,
+                "DaySinceLastOrder": rec,
+                "CashbackAmount": cashback,
+                "cashback_per_order": cashback / (freq + 1.0),
+                "spend_per_device": hours_app / 2.0,
+                "tenure_to_recency_ratio": tenure / (rec + 1.0),
+                "has_complain": 1 if comp > 0 else 0,
+                "high_coupon_flag": 1 if coupon >= 2.0 else 0,
+            }])
+            prob = round(float(m15.predict_proba(row_df)[0, 1]), 4)
+            xgb_step = m15.named_steps["xgb"] if hasattr(m15, "named_steps") and "xgb" in m15.named_steps else m15
+            m_cls = f"{type(m15).__name__}({type(xgb_step).__name__})"
+            eng = "A5 M15 best_model_numerik_modified.joblib (Live 23-Fitur)"
+        else:
+            prob, m_cls, eng = 0.0, "Unavailable", "Unavailable"
+
+        if prob >= 0.55:
             risk, promo = "Tinggi", "Kirim Voucher Retensi Sarimbit 15% + Free Ongkir Surabaya"
-        elif prob >= 0.35:
+        elif prob >= 0.25:
             risk, promo = "Sedang", "Kirim Katalog Koleksi Muslimah Terbaru & Poin Loyalitas"
         else:
             risk, promo = "Rendah", "Pertahankan Program Member Prioritas Nibras"
-        return {"churn_prob": prob, "risk_level": risk, "retention_promo": promo, "engine": "M15 XGBoost Churn Surrogate"}
+        return {"churn_prob": prob, "risk_level": risk, "retention_promo": promo, "model_class": m_cls, "engine": eng}
 
     def filter_catalog(self, category="Semua", source_filter="Semua", status_filter="Semua", price_segment="Semua", search_query="", sort_by="Skor Multimodal (Tertinggi)"):
         df = self.catalog_df.copy()
