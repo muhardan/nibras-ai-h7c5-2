@@ -1,5 +1,5 @@
 {
-  "evaluated_at": "2026-12-13 13:18:35",
+  "evaluated_at": "2026-12-13 19:03:22",
   "n_catalog_products": 251,
   "n_with_real_photo": 251,
   "n_top_pick": 76,
@@ -15,5 +15,5 @@
   "mean_similar_cosine": 0.6259,
   "mean_sarimbit_harmony": 0.9695,
   "n_golden_skus": 95,
-  "mean_eco_score": 0.8078
+  "mean_eco_score": 0.7798
 }

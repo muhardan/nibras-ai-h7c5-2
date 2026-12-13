@@ -734,6 +734,7 @@ def render_main_app():
             {"Komponen": "Modalitas Teks (Rintyarna 2019) - Hybrid SVM RBF (.pkl)", "Status": "Siap Live" if ms.get("svm_rbf") else "Menunggu"},
             {"Komponen": "Modalitas Dokumen (Subakti et al. 2022) - BGE-base Spherical vMF-IDEC + FAISS", "Status": "Siap Live" if ms.get("doc_aecm") else "Menunggu"},
             {"Komponen": "Segmentasi Numerik - Native Nibras K-Means++ (.pkl)", "Status": "Siap Live" if ms.get("nibras_price_kmeans") else "Menunggu"},
+            {"Komponen": "Artefak Model Terlatih Anggota A1-A5 (artifacts/member_models/)", "Status": f"{int(eval_rep.get('member_models_count', 0))} file aktif" if eval_rep.get("member_models_count") else "Menunggu"},
             {"Komponen": "Integrasi File ke-16 PySpark 1x Load & JOIN (15/15 Lengkap)", "Status": "Terhubung" if uni else "Menunggu"},
             {"Komponen": "Memori Proses Runtime (Batas Container 1024 MB)", "Status": f"{ram_live:.1f} MB" if ram_live is not None else "-"},
         ]

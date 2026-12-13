@@ -1716,7 +1716,7 @@ class NibrasRecommendationServer:
         n_view = pv + 2.0 * atc
         n_item_unik = min(n_view, max(1.0, prod_v))
         n_kat_unik = max(1.0, round(n_item_unik * 0.5))
-        durasi_dtk = dur * max(1.0, 1.0 - 0.5 * br)
+        durasi_dtk = dur * max(0.2, 1.0 - 0.5 * br)
         dwell_mean = durasi_dtk / max(1.0, n_view)
         dwell_max = dwell_mean * (1.8 + 0.3 * atc)
         dwell_median = dwell_mean * 0.85
@@ -1843,6 +1843,13 @@ class NibrasRecommendationServer:
         }
 
     def get_evaluation_report(self):
+        mm_count = 0
+        for d in self.artifact_dirs:
+            mm_dir = os.path.join(d, "member_models")
+            if os.path.isdir(mm_dir):
+                mm_count = len([f for f in os.listdir(mm_dir) if os.path.isfile(os.path.join(mm_dir, f))])
+                if mm_count > 0:
+                    break
         return {
             "models_status": self.models_status,
             "rag_backend": self.rag_backend_name,
@@ -1852,5 +1859,6 @@ class NibrasRecommendationServer:
             "group_benchmark_rows": self.group_benchmark_rows,
             "champion_models": self.champion_models,
             "modality_jsons": self.modality_jsons,
+            "member_models_count": mm_count,
             "ram_mb": get_runtime_ram_mb(),
         }

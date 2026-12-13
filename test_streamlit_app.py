@@ -182,14 +182,23 @@ assert all(r["category"] != main_r["category"] for _, r in comp_df.iterrows())
 eco = srv.predict_eco_score(main_r)
 assert eco["eco_class"] in ("XS", "S", "M", "NS", "XNS") and eco["model_class"] == "RandomForestClassifier", eco
 conv = srv.predict_clickstream_conversion(12, 6, 180, 2, 0.15)
+conv_br0 = srv.predict_clickstream_conversion(12, 6, 180, 2, 0.0)
+conv_br9 = srv.predict_clickstream_conversion(12, 6, 180, 2, 0.9)
 churn = srv.predict_churn_risk(90, 2, 400000, 1)
 assert conv["model_class"] == "XGBClassifier" and "XGBClassifier" in churn["model_class"]
 assert 0.0 <= conv["conversion_prob"] <= 1.0 and 0.0 <= churn["churn_prob"] <= 1.0
-print(f"[PASS 4d] Live Tab 4 Real Models -> M16={seg['label']}, M06={eco['eco_class']} ({eco['model_class']}), M03={conv['conversion_prob']} ({conv['model_class']}), M15={churn['churn_prob']} ({churn['model_class']})")
+assert conv_br0["conversion_prob"] != conv_br9["conversion_prob"], f"Bounce rate had no effect: {conv_br0} vs {conv_br9}"
+print(f"[PASS 4d] Live Tab 4 Real Models -> M16={seg['label']}, M06={eco['eco_class']} ({eco['model_class']}), M03={conv['conversion_prob']} (br0={conv_br0['conversion_prob']}, br9={conv_br9['conversion_prob']}), M15={churn['churn_prob']} ({churn['model_class']})")
 
 # Tab 5: Dynamic JSON, 96.95% Sarimbit, 15 benchmark rows (A2 Teks M05 + Subakti M09), 16 Manifest Models, RAM < 800 MB
 rep = srv.get_evaluation_report()
 assert abs(float(rep["bda_eval_nibras"]["mean_sarimbit_harmony"]) - 0.9695) < 1e-4
+assert abs(float(rep["bda_eval_nibras"]["mean_eco_score"]) - 0.7798) < 1e-4
+assert int(rep["bda_eval_nibras"]["n_golden_skus"]) == 95
+assert abs(float(rep["modality_jsons"]["Gambar"]["section2_modifikasi"]["L3_article_accuracy"]) - 0.9127) < 1e-4
+assert abs(float(rep["modality_jsons"]["Teks"]["section2_modifikasi"]["electronics"]["W_F1"]) - 0.8069) < 1e-4
+assert abs(float(rep["modality_jsons"]["Teks"]["section2_modifikasi"]["automobile"]["W_F1"]) - 0.8410) < 1e-4
+assert int(rep.get("member_models_count", 0)) == 22
 assert len(rep["group_benchmark_rows"]) == 15
 assert any(r.get("ID_Model") == "M05" and r.get("Anggota") == "A2" and r.get("Modalitas") == "Teks" for r in rep["group_benchmark_rows"])
 assert any(r.get("ID_Model") == "M09" and "Subakti" in str(r.get("Metode_Repeated", "")) for r in rep["group_benchmark_rows"])

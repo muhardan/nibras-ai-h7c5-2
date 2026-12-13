@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-13 21:12:35",
-  "architecture": "15 Member Notebooks (M01-M15, 3-Section) + 1 PySpark Unified 3-Modality JOIN (M16) & Analytical Store",
+  "generated_at": "2026-12-13 19:04:03",
+  "architecture": "15 Member Notebooks (3-Section) + 1 PySpark Unified 3-Modality JOIN & Analytical Store",
   "members_inventory": [
     {
       "Anggota": "A1",
@@ -24,7 +24,7 @@
       "Folder_Drive": "Najwa Clara Ayswaria",
       "Mod_Folders": 3,
       "Notebooks": 3,
-      "Hasil_Files": 308,
+      "Hasil_Files": 319,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -38,8 +38,8 @@
       "NIM": "09020624051",
       "Folder_Drive": "Muhammad Ramadhan",
       "Mod_Folders": 3,
-      "Notebooks": 14,
-      "Hasil_Files": 131,
+      "Notebooks": 3,
+      "Hasil_Files": 73,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -93,19 +93,6 @@
       "Status": "Selesai"
     },
     {
-      "ID_Model": "M02",
-      "Anggota": "A1",
-      "Nama": "Aprilia Nur Maulidya",
-      "NIM": "09010624003",
-      "Modalitas": "Teks",
-      "Metode_Repeated": "K-Means k=2 (TF-IDF 85, CFS 50)",
-      "Metrik_Repeated": "Sil=0.2132 NMI=0.0079",
-      "Metode_Modifikasi": "Agglomerative Ward k=2",
-      "Metrik_Modifikasi": "Sil=0.6595 | NMI_KM=0.0172",
-      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
-      "Status": "Selesai"
-    },
-    {
       "ID_Model": "M03",
       "Anggota": "A1",
       "Nama": "Aprilia Nur Maulidya",
@@ -119,29 +106,29 @@
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M02",
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "K-Means k=2 (TF-IDF 85, CFS 50)",
+      "Metrik_Repeated": "Sil=0.2132 NMI=0.0079",
+      "Metode_Modifikasi": "Agglomerative Ward k=2",
+      "Metrik_Modifikasi": "Sil=0.6595 | NMI_KM=0.0172",
+      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
+      "Status": "Selesai"
+    },
+    {
       "ID_Model": "M04",
       "Anggota": "A2",
       "Nama": "Najwa Clara Ayswaria",
       "NIM": "09040624094",
       "Modalitas": "Gambar",
       "Metode_Repeated": "PCA-SVD + K-Means++",
-      "Metrik_Repeated": "ACC=0.4144 SC=0.1743 P@5=0.7994",
+      "Metrik_Repeated": "ACC=0.4518 SC=0.1714 P@5=0.8294",
       "Metode_Modifikasi": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
       "Metrik_Modifikasi": "Acc=0.9162 ARI=0.8365 P@5=0.8722",
       "Peran_App_AI": "Tab 1: Ranking tetangga visual Adaptive VPKNN",
-      "Status": "Selesai"
-    },
-    {
-      "ID_Model": "M05",
-      "Anggota": "A2",
-      "Nama": "Najwa Clara Ayswaria",
-      "NIM": "09040624094",
-      "Modalitas": "Teks",
-      "Metode_Repeated": "Logistic Regression (STWV+CFS)",
-      "Metrik_Repeated": "Avg Acc=80.25%",
-      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
-      "Metrik_Modifikasi": "KNN Trigram Avg Acc=78.12% | Bigram=76.9%",
-      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
       "Status": "Selesai"
     },
     {
@@ -155,6 +142,19 @@
       "Metode_Modifikasi": "GBRT (Romeiko tuned)",
       "Metrik_Modifikasi": "Acc=0.9076 Tau-b=0.9258 Ketat=-",
       "Peran_App_AI": "Tab 4A: Eco-Score GBRT 5 kelas XS-XNS",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M05",
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "Logistic Regression (STWV+CFS)",
+      "Metrik_Repeated": "Avg Acc=80.25%",
+      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
+      "Metrik_Modifikasi": "KNN Trigram Avg Acc=78.12% | Bigram=76.9%",
+      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
       "Status": "Selesai"
     },
     {
@@ -236,19 +236,6 @@
       "Status": "Selesai"
     },
     {
-      "ID_Model": "M13",
-      "Anggota": "A5",
-      "Nama": "Ryo Satriagung Hidayat",
-      "NIM": "09010624015",
-      "Modalitas": "Gambar",
-      "Metode_Repeated": "KNN_Cosine_k6",
-      "Metrik_Repeated": "Acc=0.4583 Macro-F1=0.2407",
-      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
-      "Metrik_Modifikasi": "Acc=0.9867 Macro-F1=0.7917",
-      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
-      "Status": "Selesai"
-    },
-    {
       "ID_Model": "M14",
       "Anggota": "A5",
       "Nama": "Ryo Satriagung Hidayat",
@@ -272,6 +259,19 @@
       "Metode_Modifikasi": "Modified_XGBoost",
       "Metrik_Modifikasi": "Acc=0.9885 AUC=0.9985 F1=0.9651",
       "Peran_App_AI": "Tab 4B Staf: Prediksi risiko churn XGBoost",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M13",
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Gambar",
+      "Metode_Repeated": "KNN_Cosine_k6",
+      "Metrik_Repeated": "Acc=0.4583 Macro-F1=0.2407",
+      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
+      "Metrik_Modifikasi": "Acc=0.9867 Macro-F1=0.7917",
+      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
       "Status": "Selesai"
     }
   ],
@@ -1757,32 +1757,43 @@
       "mahasiswa": "Najwa Clara Ayswaria (09040624094)",
       "jurnal_utama": "Addagarla & Amalanathan (2020), Symmetry 12(11):1783",
       "jurnal_pembanding": "Malhi et al. (2023), Applied Sciences 13(5):2828 (FIDC)",
-      "n_sampel_seimbang": 7520,
+      "n_sampel_seimbang": 7296,
       "jumlah_subkategori": 16,
       "repeated_method": {
         "dimensi_awal": 14400,
         "komponen_utama": 144,
-        "varians_kumulatif_%": 88.5915,
-        "SC": 0.174337,
-        "CH": 640.8047,
-        "DB": 1.744745,
-        "ACC": 0.4144,
-        "NMI": 0.4989,
-        "ARI": 0.2382,
-        "Precision@5": 0.7994
+        "varians_kumulatif_%": 88.56,
+        "SC": 0.171406,
+        "CH": 611.3376,
+        "DB": 1.83395,
+        "ACC": 0.4518,
+        "NMI": 0.5121,
+        "ARI": 0.2501,
+        "Precision@5": 0.8294
       },
       "modifikasi_fidc": {
         "cnn_input_dim": 4096,
         "latent_dim": 256,
-        "SC": 0.391497,
-        "CH": 1778.0615,
-        "DB": 0.667168,
-        "ACC": 0.1029,
-        "NMI": 0.054,
-        "ARI": 0.0098,
-        "Precision@5": 0.6625
+        "SC": 0.008601,
+        "CH": 178.3273,
+        "DB": 2.166475,
+        "ACC": 0.1785,
+        "NMI": 0.2459,
+        "ARI": 0.0763,
+        "Precision@5": 0.8463
       },
-      "generated_at": "2026-12-06 15:50:44"
+      "model_winner_by_external_metrics": "Repeat: PCA-SVD + K-Means++",
+      "model_winner_average_external_rank": 1.0,
+      "model_winner_scores": {
+        "ACC": 0.4518,
+        "NMI": 0.5121,
+        "ARI": 0.2501,
+        "FMS": 0.3381,
+        "Precision@5": 0.829375
+      },
+      "fidc_noise_rate_selected": 0.2,
+      "feature_extractor": "VGG16 fc2 pretrained adaptation; not CNN-F",
+      "generated_at": "2026-12-13 15:03:15"
     },
     "A2_Numerik_ringkasan_akhir.json": {
       "modalitas": "Numerik (tabular)",
@@ -3387,43 +3398,43 @@
     "A2_Gambar_modifikasi_fidc_vs_baselines.csv": [
       {
         "Model": "Repeated: PCA-SVD (144-D) + K-Means++",
-        "ACC": 0.4144,
-        "NMI": 0.4989,
-        "ARI": 0.2382,
-        "FMS": 0.3287,
-        "SC": 0.1743,
-        "CH": 640.8047,
-        "DB": 1.7447
+        "ACC": 0.4518,
+        "NMI": 0.5121,
+        "ARI": 0.2501,
+        "FMS": 0.3381,
+        "SC": 0.1714,
+        "CH": 611.3376,
+        "DB": 1.8339
       },
       {
         "Model": "Baseline Pembanding: CNN (4096-D) + K-Means",
-        "ACC": 0.7471,
-        "NMI": 0.7393,
-        "ARI": 0.6029,
-        "FMS": 0.6293,
-        "SC": 0.1094,
-        "CH": 294.6924,
-        "DB": 2.59
+        "ACC": 0.7245,
+        "NMI": 0.7406,
+        "ARI": 0.5874,
+        "FMS": 0.6166,
+        "SC": 0.1111,
+        "CH": 288.9553,
+        "DB": 2.5475
       },
       {
         "Model": "Baseline Pembanding: DSAE (256-D) + K-Means",
-        "ACC": 0.1237,
-        "NMI": 0.0649,
-        "ARI": 0.0176,
-        "FMS": 0.0877,
-        "SC": 0.3781,
-        "CH": 32240.7773,
-        "DB": 0.7158
+        "ACC": 0.6612,
+        "NMI": 0.7107,
+        "ARI": 0.5446,
+        "FMS": 0.5755,
+        "SC": 0.1957,
+        "CH": 723.2401,
+        "DB": 1.7496
       },
       {
         "Model": "Modifikasi: FIDC (Joint DSAE + KL Clustering)",
-        "ACC": 0.1029,
-        "NMI": 0.054,
-        "ARI": 0.0098,
-        "FMS": 0.1974,
-        "SC": 0.3915,
-        "CH": 1778.0615,
-        "DB": 0.6672
+        "ACC": 0.1785,
+        "NMI": 0.2459,
+        "ARI": 0.0763,
+        "FMS": 0.2496,
+        "SC": 0.0086,
+        "CH": 178.3273,
+        "DB": 2.1665
       }
     ],
     "A2_Gambar_perbandingan_final.csv": [
@@ -3512,6 +3523,36 @@
         "Accuracy": 0.9869,
         "F1": 0.9576,
         "Precision@5": ""
+      }
+    ],
+    "A2_Gambar_eda_ringkasan.csv": [
+      {
+        "indikator": "Jumlah baris metadata awal",
+        "nilai": 44424
+      },
+      {
+        "indikator": "Jumlah metadata bersih dengan gambar valid",
+        "nilai": 41515
+      },
+      {
+        "indikator": "Jumlah gambar sampel eksperimen",
+        "nilai": 7296
+      },
+      {
+        "indikator": "Jumlah master category",
+        "nilai": 7
+      },
+      {
+        "indikator": "Jumlah subcategory",
+        "nilai": 45
+      },
+      {
+        "indikator": "Jumlah subkategori terpilih",
+        "nilai": 16
+      },
+      {
+        "indikator": "Jumlah file gambar hilang/tidak valid",
+        "nilai": 2909
       }
     ],
     "A2_Numerik_modif_gbrt_metrics.csv": [
@@ -4728,7 +4769,7 @@
     ]
   },
   "bda_nibras_eval": {
-    "evaluated_at": "2026-12-13 13:18:35",
+    "evaluated_at": "2026-12-13 19:03:22",
     "n_catalog_products": 251,
     "n_with_real_photo": 251,
     "n_top_pick": 76,
@@ -4743,7 +4784,7 @@
     "map_at_5": 0.9128,
     "mean_similar_cosine": 0.6259,
     "mean_sarimbit_harmony": 0.9695,
-    "n_golden_skus": 148,
-    "mean_eco_score": 0.6424
+    "n_golden_skus": 95,
+    "mean_eco_score": 0.7798
   }
 }
