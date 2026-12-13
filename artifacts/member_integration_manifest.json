@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-12-13 21:12:35",
+  "total_models": 16,
+  "dokumen_reference": "Subakti et al. (2022)",
+  "models": {
+    "M01": {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "UMDA + FINCH PLS7",
+      "Peran_App_AI": "Tab 1: Penyelarasan domain visual UMDA + FINCH",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M02": {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "Agglomerative Ward k=2",
+      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M03": {
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "Modalitas": "Numerik",
+      "Metode_Modifikasi": "Transformer",
+      "Peran_App_AI": "Tab 4B Staf: Prediksi konversi sesi clickstream",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M04": {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
+      "Peran_App_AI": "Tab 1: Ranking tetangga visual Adaptive VPKNN",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M05": {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
+      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M06": {
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "Modalitas": "Numerik",
+      "Metode_Modifikasi": "GBRT (Romeiko tuned)",
+      "Peran_App_AI": "Tab 4A: Eco-Score GBRT 5 kelas XS-XNS",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "batch_file16",
+      "Catatan_Limit": "A2 GBRT .joblib 91.85 MB (>50 MB GitHub); pre-inference File ke-16 + kalibrasi Eco-Score"
+    },
+    "M07": {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "EfficientNetB0 + GAP + CPWM",
+      "Peran_App_AI": "Tab 1: Condition-CNN ONNX + Domain Adapter + CIELAB",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "live_artifact",
+      "Catatan_Limit": "Artefak biner/indeks dimuat langsung (lazy-load, <50 MB, <450 MB RAM)"
+    },
+    "M08": {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "Hybrid TF-IDF+L2-SLF/DSF+SVM",
+      "Peran_App_AI": "Tab 2 Stage 2: Sentimen Hybrid SVM RBF",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "live_artifact",
+      "Catatan_Limit": "Artefak biner/indeks dimuat langsung (lazy-load, <50 MB, <450 MB RAM)"
+    },
+    "M09": {
+      "Anggota": "A3",
+      "Nama": "Muhammad Ramadhan",
+      "Modalitas": "Dokumen",
+      "Metode_Modifikasi": "BGE-base + Spherical vMF-IDEC + FAISS",
+      "Peran_App_AI": "Tab 3: BGE-base + Spherical vMF-IDEC FAISS RAG",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "live_artifact",
+      "Catatan_Limit": "Artefak biner/indeks dimuat langsung (lazy-load, <50 MB, <450 MB RAM)"
+    },
+    "M10": {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM",
+      "Peran_App_AI": "Tab 1: Verifikasi siluet Multi-Scale HOG+SVM",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M11": {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "H-UPM-Merge (Stage 4)",
+      "Peran_App_AI": "Modul 0: Deduplikasi Golden SKU H-UPM-Merge",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "batch_file16",
+      "Catatan_Limit": "Pre-computed di Analytical Store PySpark; dipadukan BM25 Adaptive RRF live di Tab 3/4"
+    },
+    "M12": {
+      "Anggota": "A4",
+      "Nama": "Muhammad Fanisam",
+      "Modalitas": "Dokumen",
+      "Metode_Modifikasi": "Adaptive RRF + Compat + Sph-LSA",
+      "Peran_App_AI": "Tab 3 & 4: BM25 Adaptive RRF + Compat Graph",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "batch_file16",
+      "Catatan_Limit": "Pre-computed di Analytical Store PySpark; dipadukan BM25 Adaptive RRF live di Tab 3/4"
+    },
+    "M13": {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Modalitas": "Gambar",
+      "Metode_Modifikasi": "Modified_RandomForest_Fusion",
+      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M14": {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Modalitas": "Teks",
+      "Metode_Modifikasi": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
+      "Peran_App_AI": "Tab 2 Stage 3: Deteksi emosi & atribut LogReg",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M15": {
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Modalitas": "Numerik",
+      "Metode_Modifikasi": "Modified_XGBoost",
+      "Peran_App_AI": "Tab 4B Staf: Prediksi risiko churn XGBoost",
+      "Status": "Aktif (2-Layer App AI + Analytical Store)",
+      "Mode_Eksekusi": "lightweight_surrogate",
+      "Catatan_Limit": "Surrogate ringan NumPy/Python live agar total RAM <450 MB dan 0 TF/PyTorch"
+    },
+    "M16": {
+      "Anggota": "Tim (A1-A5)",
+      "Nama": "Integrasi H7C.5-2",
+      "Modalitas": "Multimodal PySpark + RAG",
+      "Metode_Modifikasi": "Single SparkSession 1x Load + INNER JOIN + Native Price K-Means++",
+      "Peran_App_AI": "Tab 1-5: Orkes Analytical Store (251 SKU, 76 Top Pick)",
+      "Status": "Aktif (Analytical Store)",
+      "Mode_Eksekusi": "live_artifact",
+      "Catatan_Limit": "Artefak biner/indeks dimuat langsung (lazy-load, <50 MB, <450 MB RAM)"
+    }
+  }
+}

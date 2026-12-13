@@ -1,0 +1,550 @@
+{
+  "modality": "Dokumen",
+  "version": "v4_FINAL (Denoising AE Pre-training + GPU Interval @tf.function IDEC + Amazon p_dim=64)",
+  "paradigm": "USL + Dokumen + DL",
+  "member": "A3 - Muhammad Ramadhan (09020624051)",
+  "paper_ref": "Subakti, Murfi, & Hariadi (2022), Journal of Big Data, 9:15 (SpringerOpen Q1, DOI: 10.1186/s40537-022-00564-9)",
+  "benchmark_dataset": "AG News (4.000 dokumen seimbang: 1.000/kelas \u00d7 4 kategori: World, Sports, Business, Sci/Tech)",
+  "selected_repeat_method": "BERT-base-uncased (Layer 11, 25 token Masked Mean) + Standard L2 Norm + IDEC (768-500-500-2000-5)",
+  "modified_method": "BAAI/bge-base-en-v1.5 (Full Context 256 tok) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+  "generated_at": "2026-12-12 15:09:58",
+  "repeat_max_error_pct": 1.47,
+  "repeat_within_2pct": true,
+  "paper_targets": {
+    "AGNews_BERT_Mean_N_IDEC": {
+      "ACC": 0.8019,
+      "NMI": 0.5383,
+      "ARI": 0.5688
+    },
+    "AGNews_Ref_Other": {
+      "TFIDF_IDEC": {
+        "ACC": 0.7453,
+        "NMI": 0.4251,
+        "ARI": 0.4571
+      },
+      "BERT_Max_LN_KM": {
+        "ACC": 0.7913,
+        "NMI": 0.5199,
+        "ARI": 0.5195
+      },
+      "BERT_Mean_N_DEC": {
+        "ACC": 0.8038,
+        "NMI": 0.538,
+        "ARI": 0.5707
+      }
+    }
+  },
+  "section1_repeat_agnews": {
+    "method": "BERT-base-uncased (Layer 11, 25 token Masked Mean) + Standard L2 Norm + IDEC (768-500-500-2000-5, Denoising AE Pre-training)",
+    "n_repetitions": 20,
+    "ACC": 0.7872,
+    "NMI": 0.5395,
+    "ARI": 0.5555,
+    "ACC_std": 0.0599,
+    "NMI_std": 0.0386,
+    "ARI_std": 0.0635,
+    "max_error_pct": 1.47,
+    "sanity_check_bert_max_ln_km": {
+      "ACC": 0.7963,
+      "NMI": 0.5181,
+      "ARI": 0.5426,
+      "n_active_clusters": 4,
+      "silhouette": 0.024,
+      "davies_bouldin": 5.4749,
+      "calinski_harabasz": 87.58
+    },
+    "elapsed_sec": 1663.56,
+    "all_runs": [
+      {
+        "ACC": 0.696,
+        "NMI": 0.4856,
+        "ARI": 0.4553,
+        "n_active_clusters": 4,
+        "silhouette": 0.7942,
+        "davies_bouldin": 0.2817,
+        "calinski_harabasz": 34427.71,
+        "pretrain_ae_ACC": 0.6827,
+        "pretrain_val_loss": 0.21362,
+        "pretrain_epochs": 83
+      },
+      {
+        "ACC": 0.7095,
+        "NMI": 0.4846,
+        "ARI": 0.462,
+        "n_active_clusters": 4,
+        "silhouette": 0.7609,
+        "davies_bouldin": 0.3174,
+        "calinski_harabasz": 27340.25,
+        "pretrain_ae_ACC": 0.6937,
+        "pretrain_val_loss": 0.21611,
+        "pretrain_epochs": 65
+      },
+      {
+        "ACC": 0.797,
+        "NMI": 0.537,
+        "ARI": 0.5507,
+        "n_active_clusters": 4,
+        "silhouette": 0.8123,
+        "davies_bouldin": 0.2536,
+        "calinski_harabasz": 34505.2,
+        "pretrain_ae_ACC": 0.7715,
+        "pretrain_val_loss": 0.20735,
+        "pretrain_epochs": 97
+      },
+      {
+        "ACC": 0.8017,
+        "NMI": 0.5305,
+        "ARI": 0.5534,
+        "n_active_clusters": 4,
+        "silhouette": 0.788,
+        "davies_bouldin": 0.2839,
+        "calinski_harabasz": 25028.36,
+        "pretrain_ae_ACC": 0.7857,
+        "pretrain_val_loss": 0.20813,
+        "pretrain_epochs": 121
+      },
+      {
+        "ACC": 0.8205,
+        "NMI": 0.5705,
+        "ARI": 0.5958,
+        "n_active_clusters": 4,
+        "silhouette": 0.8276,
+        "davies_bouldin": 0.2387,
+        "calinski_harabasz": 43504.89,
+        "pretrain_ae_ACC": 0.7957,
+        "pretrain_val_loss": 0.20935,
+        "pretrain_epochs": 93
+      },
+      {
+        "ACC": 0.8185,
+        "NMI": 0.5624,
+        "ARI": 0.592,
+        "n_active_clusters": 4,
+        "silhouette": 0.8282,
+        "davies_bouldin": 0.2323,
+        "calinski_harabasz": 41532.77,
+        "pretrain_ae_ACC": 0.7947,
+        "pretrain_val_loss": 0.21152,
+        "pretrain_epochs": 83
+      },
+      {
+        "ACC": 0.8147,
+        "NMI": 0.5484,
+        "ARI": 0.5803,
+        "n_active_clusters": 4,
+        "silhouette": 0.8124,
+        "davies_bouldin": 0.2566,
+        "calinski_harabasz": 35916.95,
+        "pretrain_ae_ACC": 0.7965,
+        "pretrain_val_loss": 0.21036,
+        "pretrain_epochs": 108
+      },
+      {
+        "ACC": 0.8215,
+        "NMI": 0.5587,
+        "ARI": 0.5952,
+        "n_active_clusters": 4,
+        "silhouette": 0.7985,
+        "davies_bouldin": 0.2741,
+        "calinski_harabasz": 30110.82,
+        "pretrain_ae_ACC": 0.79,
+        "pretrain_val_loss": 0.20883,
+        "pretrain_epochs": 89
+      },
+      {
+        "ACC": 0.7957,
+        "NMI": 0.5352,
+        "ARI": 0.5551,
+        "n_active_clusters": 4,
+        "silhouette": 0.7823,
+        "davies_bouldin": 0.298,
+        "calinski_harabasz": 28537.12,
+        "pretrain_ae_ACC": 0.777,
+        "pretrain_val_loss": 0.21872,
+        "pretrain_epochs": 60
+      },
+      {
+        "ACC": 0.8233,
+        "NMI": 0.5661,
+        "ARI": 0.6005,
+        "n_active_clusters": 4,
+        "silhouette": 0.817,
+        "davies_bouldin": 0.2512,
+        "calinski_harabasz": 39742.47,
+        "pretrain_ae_ACC": 0.8073,
+        "pretrain_val_loss": 0.22807,
+        "pretrain_epochs": 54
+      },
+      {
+        "ACC": 0.7847,
+        "NMI": 0.5205,
+        "ARI": 0.5316,
+        "n_active_clusters": 4,
+        "silhouette": 0.8085,
+        "davies_bouldin": 0.2581,
+        "calinski_harabasz": 37155.33,
+        "pretrain_ae_ACC": 0.761,
+        "pretrain_val_loss": 0.21095,
+        "pretrain_epochs": 83
+      },
+      {
+        "ACC": 0.8275,
+        "NMI": 0.5719,
+        "ARI": 0.6074,
+        "n_active_clusters": 4,
+        "silhouette": 0.8064,
+        "davies_bouldin": 0.2659,
+        "calinski_harabasz": 33312.44,
+        "pretrain_ae_ACC": 0.795,
+        "pretrain_val_loss": 0.21387,
+        "pretrain_epochs": 69
+      },
+      {
+        "ACC": 0.8335,
+        "NMI": 0.5776,
+        "ARI": 0.6161,
+        "n_active_clusters": 4,
+        "silhouette": 0.8157,
+        "davies_bouldin": 0.2502,
+        "calinski_harabasz": 36070.75,
+        "pretrain_ae_ACC": 0.8105,
+        "pretrain_val_loss": 0.20704,
+        "pretrain_epochs": 117
+      },
+      {
+        "ACC": 0.6665,
+        "NMI": 0.4729,
+        "ARI": 0.4449,
+        "n_active_clusters": 4,
+        "silhouette": 0.8158,
+        "davies_bouldin": 0.2531,
+        "calinski_harabasz": 45556.58,
+        "pretrain_ae_ACC": 0.648,
+        "pretrain_val_loss": 0.21184,
+        "pretrain_epochs": 92
+      },
+      {
+        "ACC": 0.8305,
+        "NMI": 0.5745,
+        "ARI": 0.6126,
+        "n_active_clusters": 4,
+        "silhouette": 0.8063,
+        "davies_bouldin": 0.2671,
+        "calinski_harabasz": 33824.92,
+        "pretrain_ae_ACC": 0.811,
+        "pretrain_val_loss": 0.21334,
+        "pretrain_epochs": 91
+      },
+      {
+        "ACC": 0.8127,
+        "NMI": 0.5503,
+        "ARI": 0.5751,
+        "n_active_clusters": 4,
+        "silhouette": 0.7887,
+        "davies_bouldin": 0.2852,
+        "calinski_harabasz": 28064.51,
+        "pretrain_ae_ACC": 0.7935,
+        "pretrain_val_loss": 0.21307,
+        "pretrain_epochs": 85
+      },
+      {
+        "ACC": 0.8173,
+        "NMI": 0.5601,
+        "ARI": 0.5859,
+        "n_active_clusters": 4,
+        "silhouette": 0.8161,
+        "davies_bouldin": 0.2482,
+        "calinski_harabasz": 38127.96,
+        "pretrain_ae_ACC": 0.7873,
+        "pretrain_val_loss": 0.23009,
+        "pretrain_epochs": 43
+      },
+      {
+        "ACC": 0.6228,
+        "NMI": 0.4396,
+        "ARI": 0.3924,
+        "n_active_clusters": 4,
+        "silhouette": 0.8383,
+        "davies_bouldin": 0.2345,
+        "calinski_harabasz": 39814.07,
+        "pretrain_ae_ACC": 0.5982,
+        "pretrain_val_loss": 0.20222,
+        "pretrain_epochs": 161
+      },
+      {
+        "ACC": 0.8253,
+        "NMI": 0.5715,
+        "ARI": 0.6006,
+        "n_active_clusters": 4,
+        "silhouette": 0.8213,
+        "davies_bouldin": 0.2486,
+        "calinski_harabasz": 41859.67,
+        "pretrain_ae_ACC": 0.7907,
+        "pretrain_val_loss": 0.21002,
+        "pretrain_epochs": 86
+      },
+      {
+        "ACC": 0.8253,
+        "NMI": 0.5728,
+        "ARI": 0.6038,
+        "n_active_clusters": 4,
+        "silhouette": 0.8159,
+        "davies_bouldin": 0.2541,
+        "calinski_harabasz": 33473.85,
+        "pretrain_ae_ACC": 0.7977,
+        "pretrain_val_loss": 0.23104,
+        "pretrain_epochs": 43
+      }
+    ]
+  },
+  "section2_modifikasi_agnews": {
+    "model": "BAAI/bge-base-en-v1.5 (Full Context 256 tok) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+    "dense_backbone": "BAAI/bge-base-en-v1.5",
+    "n_repetitions": 10,
+    "ACC": 0.8876,
+    "NMI": 0.692,
+    "ARI": 0.7315,
+    "ACC_std": 0.0012,
+    "NMI_std": 0.0022,
+    "ARI_std": 0.0025,
+    "faiss_precision_at_5": 0.865,
+    "cosine_silhouette": 0.4683,
+    "all_runs": [
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.469,
+        "ACC": 0.8898,
+        "NMI": 0.6956,
+        "ARI": 0.7359,
+        "n_active_clusters": 4,
+        "silhouette": 0.2781,
+        "davies_bouldin": 1.3519,
+        "calinski_harabasz": 1144.89,
+        "faiss_precision_at_5": 0.8671,
+        "faiss_hit_rate_at_5": 0.956
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4692,
+        "ACC": 0.8868,
+        "NMI": 0.6908,
+        "ARI": 0.7298,
+        "n_active_clusters": 4,
+        "silhouette": 0.2782,
+        "davies_bouldin": 1.3508,
+        "calinski_harabasz": 1146.52,
+        "faiss_precision_at_5": 0.8645,
+        "faiss_hit_rate_at_5": 0.9587
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4679,
+        "ACC": 0.8875,
+        "NMI": 0.6915,
+        "ARI": 0.731,
+        "n_active_clusters": 4,
+        "silhouette": 0.2774,
+        "davies_bouldin": 1.3581,
+        "calinski_harabasz": 1143.82,
+        "faiss_precision_at_5": 0.8663,
+        "faiss_hit_rate_at_5": 0.9547
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4679,
+        "ACC": 0.8888,
+        "NMI": 0.6927,
+        "ARI": 0.7335,
+        "n_active_clusters": 4,
+        "silhouette": 0.2774,
+        "davies_bouldin": 1.3541,
+        "calinski_harabasz": 1142.52,
+        "faiss_precision_at_5": 0.8628,
+        "faiss_hit_rate_at_5": 0.956
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4681,
+        "ACC": 0.8888,
+        "NMI": 0.6947,
+        "ARI": 0.7342,
+        "n_active_clusters": 4,
+        "silhouette": 0.2775,
+        "davies_bouldin": 1.3537,
+        "calinski_harabasz": 1142.63,
+        "faiss_precision_at_5": 0.868,
+        "faiss_hit_rate_at_5": 0.9553
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4688,
+        "ACC": 0.8862,
+        "NMI": 0.6896,
+        "ARI": 0.7285,
+        "n_active_clusters": 4,
+        "silhouette": 0.278,
+        "davies_bouldin": 1.3509,
+        "calinski_harabasz": 1143.91,
+        "faiss_precision_at_5": 0.8627,
+        "faiss_hit_rate_at_5": 0.9527
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4672,
+        "ACC": 0.8855,
+        "NMI": 0.6884,
+        "ARI": 0.7273,
+        "n_active_clusters": 4,
+        "silhouette": 0.2769,
+        "davies_bouldin": 1.3512,
+        "calinski_harabasz": 1140.67,
+        "faiss_precision_at_5": 0.8655,
+        "faiss_hit_rate_at_5": 0.9593
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.469,
+        "ACC": 0.887,
+        "NMI": 0.6903,
+        "ARI": 0.7303,
+        "n_active_clusters": 4,
+        "silhouette": 0.2782,
+        "davies_bouldin": 1.3494,
+        "calinski_harabasz": 1147.02,
+        "faiss_precision_at_5": 0.8632,
+        "faiss_hit_rate_at_5": 0.958
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4688,
+        "ACC": 0.888,
+        "NMI": 0.6939,
+        "ARI": 0.7326,
+        "n_active_clusters": 4,
+        "silhouette": 0.2779,
+        "davies_bouldin": 1.3518,
+        "calinski_harabasz": 1144.57,
+        "faiss_precision_at_5": 0.8639,
+        "faiss_hit_rate_at_5": 0.9533
+      },
+      {
+        "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "n_docs": 4000,
+        "k": 4,
+        "cosine_silhouette": 0.4671,
+        "ACC": 0.8875,
+        "NMI": 0.6925,
+        "ARI": 0.7315,
+        "n_active_clusters": 4,
+        "silhouette": 0.2768,
+        "davies_bouldin": 1.3558,
+        "calinski_harabasz": 1140.66,
+        "faiss_precision_at_5": 0.8664,
+        "faiss_hit_rate_at_5": 0.9587
+      }
+    ]
+  },
+  "section2_amazon_catalog": {
+    "repeat": {
+      "model": "BERT-base-uncased (Layer 11, 25 tok) + Mean + N + IDEC (Repeat)",
+      "n_docs": 8955,
+      "k": 7,
+      "ACC": 0.2598,
+      "NMI": 0.1074,
+      "ARI": 0.0275
+    },
+    "modifikasi": {
+      "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+      "n_docs": 8955,
+      "k": 7,
+      "cosine_silhouette": 0.3622,
+      "ACC": 0.3313,
+      "NMI": 0.1832,
+      "ARI": 0.046,
+      "n_active_clusters": 7,
+      "silhouette": 0.211,
+      "davies_bouldin": 1.4599,
+      "calinski_harabasz": 1203.39,
+      "faiss_precision_at_5": 0.8556,
+      "faiss_hit_rate_at_5": 0.97,
+      "categories": [
+        "Toys & Games",
+        "Home & Kitchen",
+        "Clothing, Shoes & Jewelry",
+        "Sports & Outdoors",
+        "Baby Products",
+        "Arts, Crafts & Sewing",
+        "Office Products"
+      ],
+      "dense_backbone": "BAAI/bge-base-en-v1.5"
+    }
+  },
+  "summary_6baris": [
+    {
+      "Tahap / Perbandingan": "1. Target Jurnal (Angka Asli)",
+      "ACC": "0.8019 (80.19%)",
+      "NMI": "0.5383 (53.83%)",
+      "ARI": "0.5688 (56.88%)",
+      "Keterangan": "Angka rujukan asli dari Tabel 2 Subakti et al. (2022)"
+    },
+    {
+      "Tahap / Perbandingan": "2. Hasil Repeat Jurnal",
+      "ACC": "0.7872 (78.72%)",
+      "NMI": "0.5395 (53.95%)",
+      "ARI": "0.5555 (55.55%)",
+      "Keterangan": "Hasil replikasi metode jurnal (Section 1 \u2014 USL + DL)"
+    },
+    {
+      "Tahap / Perbandingan": "3. Hasil Modifikasi",
+      "ACC": "0.8876 (88.76%)",
+      "NMI": "0.6920 (69.20%)",
+      "ARI": "0.7315 (73.15%)",
+      "Keterangan": "Hasil metode modifikasi usulan (Section 2 \u2014 USL + DL)"
+    },
+    {
+      "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
+      "ACC": "-1.47% (OK <=2%)",
+      "NMI": "+0.12% (OK <=2%)",
+      "ARI": "-1.33% (OK <=2%)",
+      "Keterangan": "Max |Error| = 1.47% -> LULUS (<= 2%)"
+    },
+    {
+      "Tahap / Perbandingan": "5. Selisih Modifikasi vs Repeat (M - R)",
+      "ACC": "+10.04%",
+      "NMI": "+15.25%",
+      "ARI": "+17.60%",
+      "Keterangan": "Peningkatan performa Modifikasi terhadap Repeat"
+    },
+    {
+      "Tahap / Perbandingan": "6. Selisih Modifikasi vs Target (M - T)",
+      "ACC": "+8.57%",
+      "NMI": "+15.37%",
+      "ARI": "+16.27%",
+      "Keterangan": "Peningkatan performa Modifikasi terhadap Target Jurnal"
+    }
+  ],
+  "nibras_rag_index": {
+    "n_docs": 251,
+    "faiss_ntotal": 251,
+    "dim": 832,
+    "dense_backbone": "BAAI/bge-base-en-v1.5"
+  }
+}

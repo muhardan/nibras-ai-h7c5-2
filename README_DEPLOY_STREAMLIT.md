@@ -9,9 +9,9 @@ Aplikasi web ini merupakan antarmuka produksi **Kelompok 2 Kelas H7C.5 (`H7C.5-2
 ## 2. Arsitektur Anti-OOM (< 1 GB RAM) & Offline FAISS RAG
 - `tensorflow` tidak diimpor saat startup modul (`server_engine.py`).
 - Startup hanya memuat katalog 251 produk Nibras, 71 foto gerai lokal terkompresi, JSON evaluasi, dan lookup HSV lalu menjalankan `gc.collect()` (< 250 MB RSS).
-- Indeks FAISS IndexFlatIP, model `SVM RBF`, `Spherical AE-CM W_enc`, `Native Price K-Means++`, dan `Condition-CNN .keras` dimuat secara **lazy** per tab.
-- Asisten Belanja Tab 3 berjalan 100% offline berbasis **FAISS IndexFlatIP + Synthesized Ranking** tanpa ketergantungan API eksternal.
-- Tab 5 memisahkan secara eksplisit **Juara Benchmark Jurnal per Modalitas** (`A4 Gambar 92,13%`, `A5 Numerik 98,85%`, `A3 Teks 84,99%`, `A3 Dokumen P@5 93,84%`) dan **Engine Produksi Katalog Nibras (Tab 1-4)**.
+- Indeks FAISS IndexFlatIP, model `SVM RBF`, `Spherical vMF-IDEC (Subakti 2022) W_enc`, `Native Price K-Means++`, dan `Condition-CNN .onnx` dimuat secara **lazy** per tab.
+- Asisten Belanja Tab 3 berjalan 100% offline berbasis **FAISS IndexFlatIP + BM25 Adaptive RRF (k=60)** tanpa ketergantungan API eksternal.
+- Tab 5 memisahkan secara eksplisit **Juara Benchmark Jurnal per Modalitas** (`A4 Gambar 92,13%`, `A5 Numerik 98,85%`, `A5 Teks 84,57%`, `A3 Dokumen AG News ACC=88,76%`) dan **Engine Produksi & Koneksi 16 Model M01-M16 (Tab 1-4)**.
 
 ## 3. Langkah Deploy ke GitHub Private & Streamlit Community Cloud
 1. Pastikan kode ter-push ke repositori GitHub Private `muhardan/nibras-ai-h7c5-2` (branch `main`, berkas utama `app.py`).

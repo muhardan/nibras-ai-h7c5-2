@@ -1,16 +1,16 @@
-Anggota,Nama,NIM,Modalitas,Metode_Repeated,Metrik_Repeated,Metode_Modifikasi,Metrik_Modifikasi,Status
-A1,Aprilia Nur Maulidya,09010624003,Gambar,DF-BL (DF-BL),mAP=27.11% Top-1=42.3%,UMDA + FINCH PLS7,Top-1=42.3% mAP=27.11% | FINCH cos=0.4084,Selesai
-A1,Aprilia Nur Maulidya,09010624003,Numerik,LSTM-3,AUC=0.8811 F1=0.0978,Transformer,AUC=0.886 F1=0.0982 (6.4954M),Selesai
-A1,Aprilia Nur Maulidya,09010624003,Teks,"K-Means k=2 (TF-IDF 85, CFS 50)",Sil=0.2132 NMI=0.0079,Agglomerative Ward k=2,Sil=0.6595 | NMI_KM=0.0172,Selesai
-A2,Najwa Clara Ayswaria,09040624094,Gambar,PCA-SVD + K-Means++,ACC=0.4144 SC=0.1743 P@5=0.7994,Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D)),Acc=0.9162 ARI=0.8365 P@5=0.8722,Selesai
-A2,Najwa Clara Ayswaria,09040624094,Numerik,Random Forest (31 pohon),Acc=0.912 Tau-b=0.9224,GBRT (Romeiko tuned),Acc=0.9067 Tau-b=0.9253 Ketat=0.8768,Selesai
-A2,Najwa Clara Ayswaria,09040624094,Teks,Logistic Regression (STWV+CFS),Avg Acc=80.38%,"KNN (K=7, Feature Hadir)",Avg Acc=79.3% Avg F1=70.21%,Selesai
-A3,Muhammad Ramadhan,09020624051,Gambar,VGG-16 Condition-CNN,L1=0.9973 L2=0.9792 L3=0.9064,EfficientNetB0 + GAP + CPWM,L1=0.9987 L2=0.9823 L3=0.9129 (-99.17%),Selesai
-A3,Muhammad Ramadhan,09020624051,Teks,SLF+DSF + Random Tree,Elec W-F1=0.6784,Hybrid TF-IDF+L2-SLF/DSF+SVM,Elec W-F1=0.7921 Auto W-F1=0.8499 (M=0.4771),Selesai
-A3,Muhammad Ramadhan,09020624051,Dokumen,AE-CMp (R10K),ACC=0.7605 ARI=0.5615 NMI=0.5993,Spherical AE-CM vMF + FAISS,R10K P@5=0.9164 | Amz7 P@5=0.9384,Selesai
-A4,Muhammad Fanisam,09040624090,Gambar,HOG (4x4) + Linear SVM,Acc=87.38%,Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM,Acc=92.13% | P@5=76.63%,Selesai
-A4,Muhammad Fanisam,09040624090,Teks,UPM Asli (Alg. 1-4),Dishwashers F1=0.6746,H-UPM-Merge (Stage 4),Dishwashers F1=0.6832 (17095 SKU),Selesai
-A4,Muhammad Fanisam,09040624090,Dokumen,TREC Baseline + K-Means++,Task1 diff=1.67% | Sil=0.0909,Adaptive RRF + Compat + Sph-LSA,Task1 nDCG=0.5933 Task2=1.0 Sil=0.1863,Selesai
-A5,Ryo Satriagung Hidayat,09010624015,Teks,DistilRoBERTa Emotion,Acc=0.6526 Macro-F1=0.4771,TFIDF_1_2gram_plus_Attributes_LogReg_Balanced,Acc=0.8457 Macro-F1=0.6643,Selesai
-A5,Ryo Satriagung Hidayat,09010624015,Numerik,Baseline_XGBoost,Acc=0.992 AUC=0.9991,Modified_XGBoost,Acc=0.9885 AUC=0.9985 F1=0.9651,Selesai
-A5,Ryo Satriagung Hidayat,09010624015,Gambar,KNN_Cosine_k6,Acc=0.4583 Macro-F1=0.2407,Modified_RandomForest_Fusion,Acc=0.9867 Macro-F1=0.7917,Selesai
+ID_Model,Anggota,Nama,NIM,Modalitas,Metode_Repeated,Metrik_Repeated,Metode_Modifikasi,Metrik_Modifikasi,Peran_App_AI,Status
+M01,A1,Aprilia Nur Maulidya,09010624003,Gambar,DF-BL (DF-BL),mAP=27.11% Top-1=42.3%,UMDA + FINCH PLS7,Top-1=42.3% mAP=27.11% | FINCH cos=0.4084,Tab 1: Penyelarasan domain visual UMDA + FINCH,Selesai
+M02,A1,Aprilia Nur Maulidya,09010624003,Teks,"K-Means k=2 (TF-IDF 85, CFS 50)",Sil=0.2132 NMI=0.0079,Agglomerative Ward k=2,Sil=0.6595 | NMI_KM=0.0172,Tab 2 Stage 4: Klaster topik ulasan ID,Selesai
+M03,A1,Aprilia Nur Maulidya,09010624003,Numerik,LSTM-3,AUC=0.8811 F1=0.0978,Transformer,AUC=0.886 F1=0.0982 (6.4954M),Tab 4B Staf: Prediksi konversi sesi clickstream,Selesai
+M04,A2,Najwa Clara Ayswaria,09040624094,Gambar,PCA-SVD + K-Means++,ACC=0.4144 SC=0.1743 P@5=0.7994,Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D)),Acc=0.9162 ARI=0.8365 P@5=0.8722,Tab 1: Ranking tetangga visual Adaptive VPKNN,Selesai
+M05,A2,Najwa Clara Ayswaria,09040624094,Teks,Logistic Regression (STWV+CFS),Avg Acc=80.25%,"KNN (K=7, Feature Hadir)",KNN Trigram Avg Acc=78.12% | Bigram=76.9%,Tab 2 Stage 1: Filter bias / unfair review,Selesai
+M06,A2,Najwa Clara Ayswaria,09040624094,Numerik,Random Forest (31 pohon),Acc=0.912 Tau-b=0.9224,GBRT (Romeiko tuned),Acc=0.9076 Tau-b=0.9258 Ketat=-,Tab 4A: Eco-Score GBRT 5 kelas XS-XNS,Selesai
+M07,A3,Muhammad Ramadhan,09020624051,Gambar,VGG-16 Condition-CNN,L1=0.9973 L2=0.9793 L3=0.9063,EfficientNetB0 + GAP + CPWM,L1=0.9987 L2=0.9822 L3=0.9127 (-99.17%),Tab 1: Condition-CNN ONNX + Domain Adapter + CIELAB,Selesai
+M08,A3,Muhammad Ramadhan,09020624051,Teks,SLF+DSF + Random Tree,Elec W-F1=0.69,Hybrid TF-IDF+L2-SLF/DSF+SVM,Elec W-F1=0.8069 Auto W-F1=0.841 (M=0.4402),Tab 2 Stage 2: Sentimen Hybrid SVM RBF,Selesai
+M09,A3,Muhammad Ramadhan,09020624051,Dokumen,BERT L11+Mean+N+IDEC (Subakti 2022),AGNews ACC=0.7872 NMI=0.5395 ARI=0.5555 (Err=1.47%),BGE-base + Spherical vMF-IDEC + FAISS,AGNews ACC=0.8876 P@5=0.865 | Amz7 P@5=0.8556 Hit@5=0.97,Tab 3: BGE-base + Spherical vMF-IDEC FAISS RAG,Selesai
+M10,A4,Muhammad Fanisam,09040624090,Gambar,HOG (4x4) + Linear SVM,Acc=87.38%,Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM,Acc=92.13% | P@5=76.63%,Tab 1: Verifikasi siluet Multi-Scale HOG+SVM,Selesai
+M11,A4,Muhammad Fanisam,09040624090,Teks,UPM Asli (Alg. 1-4),Dishwashers F1=0.6746,H-UPM-Merge (Stage 4),Dishwashers F1=0.6832 (17095 SKU),Modul 0: Deduplikasi Golden SKU H-UPM-Merge,Selesai
+M12,A4,Muhammad Fanisam,09040624090,Dokumen,TREC Baseline + K-Means++,Task1 diff=1.67% | Sil=0.0909,Adaptive RRF + Compat + Sph-LSA,Task1 nDCG=0.5933 Task2=1.0 Sil=0.1863,Tab 3 & 4: BM25 Adaptive RRF + Compat Graph,Selesai
+M13,A5,Ryo Satriagung Hidayat,09010624015,Gambar,KNN_Cosine_k6,Acc=0.4583 Macro-F1=0.2407,Modified_RandomForest_Fusion,Acc=0.9867 Macro-F1=0.7917,Tab 1: Fusi visual + atribut RF-Fusion,Selesai
+M14,A5,Ryo Satriagung Hidayat,09010624015,Teks,DistilRoBERTa Emotion,Acc=0.6526 Macro-F1=0.4771,TFIDF_1_2gram_plus_Attributes_LogReg_Balanced,Acc=0.8457 Macro-F1=0.6643,Tab 2 Stage 3: Deteksi emosi & atribut LogReg,Selesai
+M15,A5,Ryo Satriagung Hidayat,09010624015,Numerik,Baseline_XGBoost,Acc=0.992 AUC=0.9991,Modified_XGBoost,Acc=0.9885 AUC=0.9985 F1=0.9651,Tab 4B Staf: Prediksi risiko churn XGBoost,Selesai

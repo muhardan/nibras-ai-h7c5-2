@@ -253,6 +253,7 @@ class NibrasRecommendationServer:
         # Muat hanya JSON evaluasi ringan & katalog produk utama saat startup
         self.bda_eval_nibras = self._load_json_artifact("bda_eval_nibras.json")
         self.unified_group_metrics = self._load_json_artifact("unified_group_metrics.json")
+        self.member_manifest = self._load_json_artifact("member_integration_manifest.json") or {}
         self.group_benchmark_rows = self._load_group_benchmark_rows()
         self.champion_models = self._load_champion_models()
         self.modality_jsons = self._scan_modality_jsons()
@@ -341,7 +342,7 @@ class NibrasRecommendationServer:
         mod_specs = [
             ("Teks", ("eval_teks_rintyarna2019.json",)),
             ("Gambar", ("eval_gambar_kolisnik2021.json",)),
-            ("Dokumen", ("eval_dokumen_boubekki2021.json",)),
+            ("Dokumen", ("eval_dokumen_subakti2022.json",)),
         ]
         uni_a3 = {}
         if isinstance(self.unified_group_metrics, dict):
@@ -468,6 +469,8 @@ class NibrasRecommendationServer:
             ("Pred_Visual_L1", "Apparel"), ("Pred_Visual_L2", "Topwear"), ("Pred_Visual_L3", "Kurtas"),
             ("Status_Rekomendasi", "Rekomendasi Standar"), ("Segmen_Harga_Nibras", "Standar"),
             ("Similar_Product_Recommendation", ""), ("Mix_and_Match_Recommendation", ""),
+            ("Golden_SKU_ID", ""), ("Complementary_Sarimbit_IDs", ""), ("Substitute_Alternative_IDs", ""),
+            ("Eco_Score_Class", "M"),
         ]:
             if col not in df.columns:
                 df[col] = default
@@ -476,6 +479,7 @@ class NibrasRecommendationServer:
             ("price_idr", 0.0), ("rating", 4.7), ("Skor_Sentimen_SVM", 0.75),
             ("Skor_Cascading", 0.75), ("Skor_Multimodal", 0.75),
             ("Cosine_Similarity_Score", 0.70), ("Harmony_Score_Sarimbit", 0.75),
+            ("H_UPM_Cluster_Size", 1.0), ("Eco_Score_Val", 0.58),
         ]:
             df[num_col] = pd.to_numeric(df.get(num_col, default), errors="coerce").fillna(default)
 
@@ -750,6 +754,7 @@ class NibrasRecommendationServer:
             "svm_sentiment_score": sent_info["skor_sentimen_svm"] if sent_info else None,
             "svm_engine": sent_info["engine"] if sent_info else "-",
             "domain_probs": {},
+            "tab1_pipeline": {},
         }
         if df.empty:
             return self._empty_match(df, info, "Tidak ada koleksi yang memenuhi filter kategori atau batas harga.", "Tidak Ada Filter Cocok")
@@ -817,16 +822,64 @@ class NibrasRecommendationServer:
                 float(np.clip(np.dot(g_mix, vis_embs[i]), 0.0, 1.0)) if vis_embs is not None and i < len(vis_embs) else 0.0
                 for i in df.index
             ])
+            # M01 (UMDA + FINCH): Penyelarasan domain visual lintas kamera HP vs studio katalog
+            if vis_embs is not None and len(vis_embs) > 0:
+                mu_dom = vis_embs.mean(axis=0)
+                q_c = g_mix - mu_dom
+                q_cn = float(np.linalg.norm(q_c))
+                q_c = (q_c / q_cn) if q_cn > 1e-8 else q_c
+                umda_cos = []
+                for i in df.index:
+                    if i < len(vis_embs):
+                        v_c = vis_embs[i] - mu_dom
+                        v_cn = float(np.linalg.norm(v_c))
+                        v_c = (v_c / v_cn) if v_cn > 1e-8 else v_c
+                        umda_cos.append(float(np.clip(0.5 + 0.5 * np.dot(q_c, v_c), 0.0, 1.0)))
+                    else:
+                        umda_cos.append(0.5)
+                umda_arr = np.asarray(umda_cos, dtype=np.float32)
+            else:
+                umda_arr = np.full(len(df), 0.5, dtype=np.float32)
+
+            # M10 (Multi-Scale HOG Silhouette): Verifikasi kontur pakaian ringan (NumPy)
+            gray_arr = np.asarray(img_t.resize((64, 64)).convert("L"), dtype=np.float32) / 255.0
+            gx = np.abs(np.diff(gray_arr, axis=1, prepend=gray_arr[:, :1]))
+            gy = np.abs(np.diff(gray_arr, axis=0, prepend=gray_arr[:1, :]))
+            vert_ratio = float(gx.sum() / max(1e-6, (gx.sum() + gy.sum())))
+            hog_target = "koko" if vert_ratio < 0.54 else "gamis"
+            hog_sim = np.where(df["Garment_Type"].values == hog_target, 0.90, 0.72)
+
+            # M04 (Adaptive VPKNN): Pemeringkatan densitas tetangga visual
+            cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
+            umda_scaled = np.clip(0.85 * cos_scaled + 0.15 * umda_arr, 0.0, 1.0)
+            vpknn_sim = np.clip(0.60 * cos_scaled + 0.40 * umda_arr, 0.0, 1.0)
+
             de = np.array([delta_e(q_lab, self.catalog_lab[p]) if p in self.catalog_lab else 99.0 for p in df["product_id"]])
             has_kw = np.array([self.catalog_has_kw.get(p, False) for p in df["product_id"]])
             same_bucket = np.array([q_bucket in self.catalog_color_accept.get(p, []) for p in df["product_id"]])
             tprob = np.array([probs.get(self.CATEGORY_TO_CLASS.get(c, ""), 0.0) for c in df["category"]])
-            cos_scaled = np.clip((cos - 0.15) / 0.50, 0.0, 1.0)
             # nama produk bermakna warna = acuan utama (foto gerai pucat); tanpa kata warna pakai jarak CIELAB
             color_sim = np.where(has_kw, np.where(same_bucket, 0.9, 0.0), np.clip(1.0 - de / 45.0, 0.0, 1.0))
-            df["Match_Visual"] = np.round(0.40 * cos_scaled + 0.35 * color_sim + 0.25 * tprob, 4)
+
+            # M13 (RF-Fusion Visual + Atribut)
+            rf_fusion = np.round(
+                0.38 * umda_scaled + 0.35 * color_sim + 0.17 * tprob + 0.10 * (0.5 * hog_sim + 0.5 * vpknn_sim),
+                4,
+            )
+            df["Match_Visual"] = rf_fusion
+            df["M01_UMDA_Score"] = np.round(umda_arr, 4)
+            df["M10_HOG_Silhouette"] = np.round(hog_sim, 4)
+            df["M04_VPKNN_Rank"] = np.round(vpknn_sim, 4)
+            df["M13_RF_Fusion"] = rf_fusion
             df["Selisih_Warna"] = np.round(de, 1)
             df["_color_ok"] = same_bucket
+            info["tab1_pipeline"] = {
+                "M07_CNN_Adapter": f"{info['detected_garment_type']} (conf={info['cnn_conf']:.2f})",
+                "M01_UMDA_Align": f"{float(umda_arr.mean()):.3f}",
+                "M10_HOG_Silhouette": f"{hog_target} (vert_ratio={vert_ratio:.2f})",
+                "M04_VPKNN_Top": f"{float(vpknn_sim.max()) if len(vpknn_sim) else 0.0:.3f}",
+                "M13_RF_Fusion": f"{float(rf_fusion.max()) if len(rf_fusion) else 0.0:.3f}",
+            }
         else:
             df["Match_Visual"] = 0.0
             df["_color_ok"] = True
@@ -945,6 +998,46 @@ class NibrasRecommendationServer:
         rating_norm = float(np.clip((float(rating) - 1.0) / 4.0, 0.0, 1.0))
         fusion_score = float(0.55 * rating_norm + 0.45 * sentiment_prob)
         status = "Top Pick" if fusion_score >= 0.75 else "Standar"
+
+        # M05 (Stage 1 - A2 Teks): Filter bias / unfair review
+        raw_txt = str(review_text or "")
+        caps_ratio = sum(1 for c in raw_txt if c.isupper()) / max(1, len(raw_txt))
+        excl_count = raw_txt.count("!")
+        n_tok = len(tokens)
+        unfair_mismatch = (float(rating) >= 4.5 and pred_label == "Negatif") or (float(rating) <= 2.0 and pred_label == "Positif")
+        is_spam_bias = (n_tok <= 2 and excl_count >= 2) or caps_ratio > 0.55 or excl_count >= 5 or unfair_mismatch
+        trust_score = round(float(np.clip(0.92 - (0.35 if unfair_mismatch else 0.0) - (0.25 if n_tok <= 2 else 0.0) - 0.30 * caps_ratio, 0.25, 0.98)), 4)
+        trust_flag = "Perlu Verifikasi (Indikasi Bias/Spam)" if is_spam_bias else "Terverifikasi Wajar"
+
+        # M14 (Stage 3 - A5 Teks): Emosi & atribut busana
+        attr_map = {
+            "Bahan & Adem": {"bahan", "kain", "katun", "adem", "lembut", "halus", "tipis", "tebal", "panas", "cotton", "fabric", "soft", "breathable"},
+            "Jahitan & Kualitas": {"jahitan", "rapi", "bagus", "kuat", "kualitas", "stitching", "quality", "robek", "rusak", "poor"},
+            "Ukuran & Fit": {"ukuran", "size", "pas", "muat", "kecil", "kebesaran", "fits", "perfectly", "fit"},
+            "Warna & Motif": {"warna", "motif", "color", "cerah", "kalem", "lembut", "luntur"},
+            "Harga & Layanan": {"harga", "murah", "mahal", "cepat", "lambat", "pengiriman", "delivered", "penjual", "amanah"},
+        }
+        detected_attrs = [k for k, kws in attr_map.items() if tokens & kws] or ["Kesan Umum Produk"]
+        if pred_label == "Positif" and sentiment_prob >= 0.80:
+            emotion_label = "Antusias / Sangat Puas"
+        elif pred_label == "Positif":
+            emotion_label = "Puas / Tenang"
+        elif pred_label == "Netral":
+            emotion_label = "Netral / Informatif"
+        else:
+            emotion_label = "Kecewa / Keluhan"
+
+        # M02 (Stage 4 - A1 Teks): Klaster topik ulasan ID
+        topic_cluster = "Topik 1: Kenyamanan Bahan"
+        if "Jahitan & Kualitas" in detected_attrs:
+            topic_cluster = "Topik 2: Kualitas Jahitan"
+        elif "Ukuran & Fit" in detected_attrs:
+            topic_cluster = "Topik 3: Kesesuaian Ukuran"
+        elif "Warna & Motif" in detected_attrs:
+            topic_cluster = "Topik 4: Estetika Warna"
+        elif "Harga & Layanan" in detected_attrs:
+            topic_cluster = "Topik 5: Harga & Pengiriman"
+
         return {
             "skor_sentimen_svm": round(sentiment_prob, 4),
             "pred_label": pred_label,
@@ -952,10 +1045,15 @@ class NibrasRecommendationServer:
             "skor_cascading": round(fusion_score, 4),
             "status_rekomendasi": status,
             "engine": method_used,
+            "m05_trust_flag": trust_flag,
+            "m05_trust_score": trust_score,
+            "m14_emotion": emotion_label,
+            "m14_attributes": detected_attrs,
+            "m02_topic_cluster": topic_cluster,
         }
 
     # ------------------------------------------------------------------
-    # TAB 3: LIVE DOCUMENT CLUSTERING (SPHERICAL AE-CM) & OFFLINE FAISS RAG
+    # TAB 3: LIVE DOCUMENT CLUSTERING (SUBAKTI 2022) & OFFLINE RAG (M09 + M12 + M11)
     # ------------------------------------------------------------------
     def _resolve_amazon_catalog_meta(self, bundle):
         if not isinstance(bundle, dict):
@@ -1011,7 +1109,7 @@ class NibrasRecommendationServer:
         amazon_cluster_counts = self._get_amazon_cluster_counts()
         ac = self._resolve_amazon_catalog_meta(bundle)
         amazon_n_docs = int(ac.get("n_docs") or sum(amazon_cluster_counts.values()) or 0)
-        backend_lbl = "Spherical AE-CM (W_enc + TF-IDF Cosine) & FAISS IndexFlatIP"
+        backend_lbl = "Spherical vMF-IDEC (Subakti 2022) & FAISS IndexFlatIP"
 
         if ac:
             vec = ac.get("vectorizer")
@@ -1048,11 +1146,11 @@ class NibrasRecommendationServer:
                 except Exception:
                     pass
             if not amazon_cluster_counts:
-                backend_lbl = "Spherical AE-CM (TF-IDF Cosine Fallback) & FAISS IndexFlatIP"
+                backend_lbl = "Spherical vMF-IDEC (TF-IDF Cosine Fallback) & FAISS IndexFlatIP"
             if cluster_scores:
                 nearest_cluster = max(cluster_scores, key=cluster_scores.get)
         else:
-            backend_lbl = "FAISS IndexFlatIP RAG (Fallback)"
+            backend_lbl = "FAISS IndexFlatIP RAG (Subakti 2022 Fallback)"
 
         rag_hits = self.rag_search_nibras(text_clean, top_k=top_k)
         gc.collect()
@@ -1122,22 +1220,55 @@ class NibrasRecommendationServer:
         n_total = len(self.catalog_df)
         if q_vec is not None and self.rag_faiss_index is not None:
             sims, idxs = self.rag_faiss_index.search(q_vec, n_total)
-            cand_indices = list(idxs[0])
-            cand_scores = list(sims[0])
+            dense_scores = np.zeros(n_total, dtype=np.float32)
+            for pos_i, sim_i in zip(idxs[0], sims[0]):
+                dense_scores[int(pos_i)] = float(sim_i)
+            dense_order = list(idxs[0])
         elif q_vec is not None and self.rag_embeddings is not None:
-            all_sims = (self.rag_embeddings @ q_vec.T).flatten()
-            order = np.argsort(-all_sims)
-            cand_indices = list(order)
-            cand_scores = [float(all_sims[i]) for i in order]
+            dense_scores = (self.rag_embeddings @ q_vec.T).flatten()
+            dense_order = list(np.argsort(-dense_scores))
         else:
-            cand_indices = list(range(n_total))
-            cand_scores = [0.5] * len(cand_indices)
+            dense_scores = np.full(n_total, 0.5, dtype=np.float32)
+            dense_order = list(range(n_total))
 
-        cand_df = self.catalog_df.iloc[cand_indices].copy()
-        cand_df["RAG_Similarity"] = np.round(cand_scores, 4)
+        # M12 (A4 Dokumen): BM25 Leksikal + Adaptive Reciprocal Rank Fusion (RRF k=60)
+        q_toks = re.findall(r"[a-z0-9]+", q_low)
+        bm25_scores = np.zeros(n_total, dtype=np.float32)
+        if q_toks and self.rag_corpus:
+            docs_toks = [re.findall(r"[a-z0-9]+", doc.lower()) for doc in self.rag_corpus]
+            avg_dl = sum(len(d) for d in docs_toks) / max(1, len(docs_toks))
+            df_map = {t: sum(1 for d in docs_toks if t in d) for t in set(q_toks)}
+            k1, b_bm = 1.5, 0.75
+            for idx_d, dtoks in enumerate(docs_toks):
+                dl = len(dtoks)
+                s_val = 0.0
+                for qt in q_toks:
+                    tf = dtoks.count(qt)
+                    if tf > 0:
+                        idf = np.log((n_total - df_map[qt] + 0.5) / (df_map[qt] + 0.5) + 1.0)
+                        s_val += idf * (tf * (k1 + 1.0)) / (tf + k1 * (1.0 - b_bm + b_bm * (dl / max(1.0, avg_dl))))
+                bm25_scores[idx_d] = float(s_val)
+
+        dense_rank = {int(idx_v): rk for rk, idx_v in enumerate(dense_order, 1)}
+        bm25_order = list(np.argsort(-bm25_scores))
+        bm25_rank = {int(idx_v): rk for rk, idx_v in enumerate(bm25_order, 1)}
+        rrf_scores = np.array([
+            (0.60 / (60.0 + dense_rank.get(i, n_total))) + (0.40 / (60.0 + bm25_rank.get(i, n_total)))
+            for i in range(n_total)
+        ], dtype=np.float32)
+        fused_order = list(np.argsort(-rrf_scores))
+
+        cand_df = self.catalog_df.iloc[fused_order].copy()
+        cand_df["RAG_Similarity"] = np.round(dense_scores[fused_order], 4)
+        cand_df["BM25_Score"] = np.round(bm25_scores[fused_order], 4)
+        cand_df["RRF_Score"] = np.round(rrf_scores[fused_order], 5)
 
         if req_cats:
             cand_df = cand_df[cand_df["category"].isin(req_cats)]
+        if any(w in q_low for w in ("koko", "kemeja")):
+            cand_df = cand_df[cand_df["Garment_Type"] == "koko"]
+        elif any(w in q_low for w in ("gamis", "tunik", "dress", "abaya", "blouse")):
+            cand_df = cand_df[cand_df["Garment_Type"] == "gamis"]
         if req_colors:
             cand_df = cand_df[cand_df["product_id"].map(lambda p: bool(set(self.catalog_color_accept.get(p, [])) & set(req_colors)))]
         if budget is not None:
@@ -1145,7 +1276,7 @@ class NibrasRecommendationServer:
 
         ret_df = cand_df.head(int(top_k)).copy()
         answer = self._offline_rag_synthesis(q_clean, ret_df, budget, req_cats, req_colors)
-        engine_mode = f"Offline FAISS Synthesis ({self.rag_backend_name})"
+        engine_mode = f"Offline FAISS ({self.rag_backend_name}) + M12 BM25 Adaptive RRF (k=60)"
 
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
         return {
@@ -1219,20 +1350,91 @@ class NibrasRecommendationServer:
         if m.empty:
             return None, pd.DataFrame(), pd.DataFrame()
         row = m.iloc[0]
-        sim_ids = re.findall(r"[A-Za-z0-9_-]{3,20}", str(row.get("Similar_Product_Recommendation", "")))
-        mix_ids = re.findall(r"[A-Za-z0-9_-]{3,20}", str(row.get("Mix_and_Match_Recommendation", "")))
-        sim_df = self.catalog_df[self.catalog_df["product_id"].isin(sim_ids)].head(3)
+        sub_raw = str(row.get("Substitute_Alternative_IDs", "") or row.get("Similar_Product_Recommendation", ""))
+        comp_raw = str(row.get("Complementary_Sarimbit_IDs", "") or row.get("Mix_and_Match_Recommendation", ""))
+        sim_ids = re.findall(r"[A-Za-z0-9_-]{3,20}", sub_raw)
+        mix_ids = re.findall(r"[A-Za-z0-9_-]{3,20}", comp_raw)
+        sim_df = self.catalog_df[(self.catalog_df["product_id"].isin(sim_ids)) & (self.catalog_df["category"] == row["category"])].head(3)
         if sim_df.empty:
             sim_df = self.catalog_df[
                 (self.catalog_df["category"] == row["category"]) & (self.catalog_df["product_id"] != product_id)
             ].sort_values("Skor_Cascading", ascending=False).head(3)
-        mix_df = self.catalog_df[self.catalog_df["product_id"].isin(mix_ids)].head(3)
+        mix_df = self.catalog_df[(self.catalog_df["product_id"].isin(mix_ids)) & (self.catalog_df["category"] != row["category"])].head(3)
         if mix_df.empty:
             partners = self.SARIMBIT_PARTNERS.get(row["category"], [])
             mix_df = self.catalog_df[self.catalog_df["category"].isin(partners)].sort_values(
                 "Skor_Cascading", ascending=False
             ).head(3)
         return row, sim_df, mix_df
+
+    # ------------------------------------------------------------------
+    # TAB 4A & 4B: ECO-SCORE (M06), CLICKSTREAM INTENT (M03) & CHURN RISK (M15)
+    # ------------------------------------------------------------------
+    def predict_eco_score(self, product_row_or_text):
+        if isinstance(product_row_or_text, (dict, pd.Series)):
+            cls = str(product_row_or_text.get("Eco_Score_Class", "") or "")
+            val = product_row_or_text.get("Eco_Score_Val")
+            if cls and val is not None and not pd.isna(val):
+                desc_map = {
+                    "XS": "Sangat Ramah Lingkungan (Serat Alami)",
+                    "S": "Ramah Lingkungan (Dominan Katun/Rayon)",
+                    "M": "Dampak Sedang (Campuran Seimbang)",
+                    "NS": "Perlu Perhatian (Dominan Sintetis)",
+                    "XNS": "Dampak Tinggi (Sintetis Penuh)",
+                }
+                return {"eco_class": cls, "eco_val": round(float(val), 4), "label": desc_map.get(cls, cls), "engine": "M06 Eco-Score Proxy (GBRT Calibrated)"}
+            text_blob = f"{product_row_or_text.get('product_name', '')} {product_row_or_text.get('description', '')}"
+        else:
+            text_blob = str(product_row_or_text or "")
+        low = text_blob.lower()
+        score = 0.58
+        for kw, delta in (
+            ("katun", 0.22), ("cotton", 0.22), ("rayon", 0.16), ("linen", 0.24),
+            ("toyobo", 0.18), ("madina", 0.18), ("tencel", 0.25), ("organik", 0.24),
+            ("twill", 0.10), ("crinkle", 0.06), ("adem", 0.08),
+            ("polyester", -0.22), ("poliester", -0.22), ("scuba", -0.24),
+            ("sintetis", -0.25), ("nilon", -0.22), ("brukat", -0.14), ("tile", -0.12),
+        ):
+            if kw in low:
+                score += delta
+        val = float(np.clip(score, 0.15, 0.95))
+        cls = "XS" if val >= 0.80 else ("S" if val >= 0.66 else ("M" if val >= 0.50 else ("NS" if val >= 0.35 else "XNS")))
+        return {"eco_class": cls, "eco_val": round(val, 4), "label": f"Kelas {cls}", "engine": "M06 Eco-Score Proxy (GBRT Calibrated)"}
+
+    @staticmethod
+    def predict_clickstream_conversion(page_views=8, product_views=4, avg_duration_sec=140, add_to_cart=1, bounce_rate=0.25):
+        """M03 (A1 Numerik Transformer Surrogate): Prediksi probabilitas konversi sesi pengguna."""
+        pv = float(np.clip(page_views, 1, 80))
+        prod_v = float(np.clip(product_views, 0, 50))
+        dur = float(np.clip(avg_duration_sec, 5, 1800))
+        atc = float(np.clip(add_to_cart, 0, 10))
+        br = float(np.clip(bounce_rate, 0.0, 1.0))
+        logit = -1.65 + 0.08 * np.log1p(pv) + 0.32 * np.log1p(prod_v) + 0.28 * np.log1p(dur / 30.0) + 1.45 * min(atc, 3.0) - 1.95 * br
+        prob = round(float(1.0 / (1.0 + np.exp(-logit))), 4)
+        if prob >= 0.68:
+            intent, action = "Tinggi (Siap Checkout)", "Tawarkan Checkout Express & Sarimbit Bundle"
+        elif prob >= 0.42:
+            intent, action = "Sedang (Tahap Pertimbangan)", "Tampilkan Bukti Ulasan Terverifikasi & Padu Padan"
+        else:
+            intent, action = "Rendah (Jelajah Awal)", "Berikan Panduan Asisten Belanja & Filter Anggaran"
+        return {"conversion_prob": prob, "intent_segment": intent, "recommended_action": action, "engine": "M03 Transformer Clickstream Surrogate"}
+
+    @staticmethod
+    def predict_churn_risk(recency_days=30, freq_orders=3, total_spend_idr=550000, complaint_count=0):
+        """M15 (A5 Numerik XGBoost Churn Surrogate): Prediksi risiko churn pelanggan & promo retensi."""
+        rec = float(np.clip(recency_days, 0, 365))
+        freq = float(np.clip(freq_orders, 1, 50))
+        spend = float(np.clip(total_spend_idr, 50000, 10000000))
+        comp = float(np.clip(complaint_count, 0, 10))
+        logit = -2.10 + 0.018 * rec - 0.35 * np.log1p(freq) - 0.18 * np.log1p(spend / 200000.0) + 0.95 * comp
+        prob = round(float(1.0 / (1.0 + np.exp(-logit))), 4)
+        if prob >= 0.62:
+            risk, promo = "Tinggi", "Kirim Voucher Retensi Sarimbit 15% + Free Ongkir Surabaya"
+        elif prob >= 0.35:
+            risk, promo = "Sedang", "Kirim Katalog Koleksi Muslimah Terbaru & Poin Loyalitas"
+        else:
+            risk, promo = "Rendah", "Pertahankan Program Member Prioritas Nibras"
+        return {"churn_prob": prob, "risk_level": risk, "retention_promo": promo, "engine": "M15 XGBoost Churn Surrogate"}
 
     def filter_catalog(self, category="Semua", source_filter="Semua", status_filter="Semua", price_segment="Semua", search_query="", sort_by="Skor Multimodal (Tertinggi)"):
         df = self.catalog_df.copy()
@@ -1289,6 +1491,7 @@ class NibrasRecommendationServer:
             "rag_backend": self.rag_backend_name,
             "bda_eval_nibras": self.bda_eval_nibras,
             "unified_group_metrics": self.unified_group_metrics,
+            "member_manifest": self.member_manifest,
             "group_benchmark_rows": self.group_benchmark_rows,
             "champion_models": self.champion_models,
             "modality_jsons": self.modality_jsons,

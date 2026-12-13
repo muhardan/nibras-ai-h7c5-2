@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07 07:03:08",
-  "architecture": "15 Member Notebooks (3-Section) + 1 PySpark Unified 3-Modality JOIN & Analytical Store",
+  "generated_at": "2026-12-13 21:12:35",
+  "architecture": "15 Member Notebooks (M01-M15, 3-Section) + 1 PySpark Unified 3-Modality JOIN (M16) & Analytical Store",
   "members_inventory": [
     {
       "Anggota": "A1",
@@ -24,7 +24,7 @@
       "Folder_Drive": "Najwa Clara Ayswaria",
       "Mod_Folders": 3,
       "Notebooks": 3,
-      "Hasil_Files": 176,
+      "Hasil_Files": 308,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -38,8 +38,8 @@
       "NIM": "09020624051",
       "Folder_Drive": "Muhammad Ramadhan",
       "Mod_Folders": 3,
-      "Notebooks": 3,
-      "Hasil_Files": 28,
+      "Notebooks": 14,
+      "Hasil_Files": 131,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -54,7 +54,7 @@
       "Folder_Drive": "Muhammad Fanisam",
       "Mod_Folders": 3,
       "Notebooks": 3,
-      "Hasil_Files": 50,
+      "Hasil_Files": 56,
       "Modalitas_Selesai": [
         "Gambar",
         "Teks",
@@ -80,6 +80,7 @@
   ],
   "df_group_benchmark": [
     {
+      "ID_Model": "M01",
       "Anggota": "A1",
       "Nama": "Aprilia Nur Maulidya",
       "NIM": "09010624003",
@@ -88,20 +89,11 @@
       "Metrik_Repeated": "mAP=27.11% Top-1=42.3%",
       "Metode_Modifikasi": "UMDA + FINCH PLS7",
       "Metrik_Modifikasi": "Top-1=42.3% mAP=27.11% | FINCH cos=0.4084",
+      "Peran_App_AI": "Tab 1: Penyelarasan domain visual UMDA + FINCH",
       "Status": "Selesai"
     },
     {
-      "Anggota": "A1",
-      "Nama": "Aprilia Nur Maulidya",
-      "NIM": "09010624003",
-      "Modalitas": "Numerik",
-      "Metode_Repeated": "LSTM-3",
-      "Metrik_Repeated": "AUC=0.8811 F1=0.0978",
-      "Metode_Modifikasi": "Transformer",
-      "Metrik_Modifikasi": "AUC=0.886 F1=0.0982 (6.4954M)",
-      "Status": "Selesai"
-    },
-    {
+      "ID_Model": "M02",
       "Anggota": "A1",
       "Nama": "Aprilia Nur Maulidya",
       "NIM": "09010624003",
@@ -110,9 +102,24 @@
       "Metrik_Repeated": "Sil=0.2132 NMI=0.0079",
       "Metode_Modifikasi": "Agglomerative Ward k=2",
       "Metrik_Modifikasi": "Sil=0.6595 | NMI_KM=0.0172",
+      "Peran_App_AI": "Tab 2 Stage 4: Klaster topik ulasan ID",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M03",
+      "Anggota": "A1",
+      "Nama": "Aprilia Nur Maulidya",
+      "NIM": "09010624003",
+      "Modalitas": "Numerik",
+      "Metode_Repeated": "LSTM-3",
+      "Metrik_Repeated": "AUC=0.8811 F1=0.0978",
+      "Metode_Modifikasi": "Transformer",
+      "Metrik_Modifikasi": "AUC=0.886 F1=0.0982 (6.4954M)",
+      "Peran_App_AI": "Tab 4B Staf: Prediksi konversi sesi clickstream",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M04",
       "Anggota": "A2",
       "Nama": "Najwa Clara Ayswaria",
       "NIM": "09040624094",
@@ -121,9 +128,24 @@
       "Metrik_Repeated": "ACC=0.4144 SC=0.1743 P@5=0.7994",
       "Metode_Modifikasi": "Modif: Adaptive VPKNN (VGG16-GAP + PCA 99% (456-D))",
       "Metrik_Modifikasi": "Acc=0.9162 ARI=0.8365 P@5=0.8722",
+      "Peran_App_AI": "Tab 1: Ranking tetangga visual Adaptive VPKNN",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M05",
+      "Anggota": "A2",
+      "Nama": "Najwa Clara Ayswaria",
+      "NIM": "09040624094",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "Logistic Regression (STWV+CFS)",
+      "Metrik_Repeated": "Avg Acc=80.25%",
+      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
+      "Metrik_Modifikasi": "KNN Trigram Avg Acc=78.12% | Bigram=76.9%",
+      "Peran_App_AI": "Tab 2 Stage 1: Filter bias / unfair review",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M06",
       "Anggota": "A2",
       "Nama": "Najwa Clara Ayswaria",
       "NIM": "09040624094",
@@ -131,54 +153,51 @@
       "Metode_Repeated": "Random Forest (31 pohon)",
       "Metrik_Repeated": "Acc=0.912 Tau-b=0.9224",
       "Metode_Modifikasi": "GBRT (Romeiko tuned)",
-      "Metrik_Modifikasi": "Acc=0.9067 Tau-b=0.9253 Ketat=0.8768",
+      "Metrik_Modifikasi": "Acc=0.9076 Tau-b=0.9258 Ketat=-",
+      "Peran_App_AI": "Tab 4A: Eco-Score GBRT 5 kelas XS-XNS",
       "Status": "Selesai"
     },
     {
-      "Anggota": "A2",
-      "Nama": "Najwa Clara Ayswaria",
-      "NIM": "09040624094",
-      "Modalitas": "Teks",
-      "Metode_Repeated": "Logistic Regression (STWV+CFS)",
-      "Metrik_Repeated": "Avg Acc=80.38%",
-      "Metode_Modifikasi": "KNN (K=7, Feature Hadir)",
-      "Metrik_Modifikasi": "Avg Acc=79.3% Avg F1=70.21%",
-      "Status": "Selesai"
-    },
-    {
+      "ID_Model": "M07",
       "Anggota": "A3",
       "Nama": "Muhammad Ramadhan",
       "NIM": "09020624051",
       "Modalitas": "Gambar",
       "Metode_Repeated": "VGG-16 Condition-CNN",
-      "Metrik_Repeated": "L1=0.9973 L2=0.9792 L3=0.9064",
+      "Metrik_Repeated": "L1=0.9973 L2=0.9793 L3=0.9063",
       "Metode_Modifikasi": "EfficientNetB0 + GAP + CPWM",
-      "Metrik_Modifikasi": "L1=0.9987 L2=0.9823 L3=0.9129 (-99.17%)",
+      "Metrik_Modifikasi": "L1=0.9987 L2=0.9822 L3=0.9127 (-99.17%)",
+      "Peran_App_AI": "Tab 1: Condition-CNN ONNX + Domain Adapter + CIELAB",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M08",
       "Anggota": "A3",
       "Nama": "Muhammad Ramadhan",
       "NIM": "09020624051",
       "Modalitas": "Teks",
       "Metode_Repeated": "SLF+DSF + Random Tree",
-      "Metrik_Repeated": "Elec W-F1=0.6784",
+      "Metrik_Repeated": "Elec W-F1=0.69",
       "Metode_Modifikasi": "Hybrid TF-IDF+L2-SLF/DSF+SVM",
-      "Metrik_Modifikasi": "Elec W-F1=0.7921 Auto W-F1=0.8499 (M=0.4771)",
+      "Metrik_Modifikasi": "Elec W-F1=0.8069 Auto W-F1=0.841 (M=0.4402)",
+      "Peran_App_AI": "Tab 2 Stage 2: Sentimen Hybrid SVM RBF",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M09",
       "Anggota": "A3",
       "Nama": "Muhammad Ramadhan",
       "NIM": "09020624051",
       "Modalitas": "Dokumen",
-      "Metode_Repeated": "AE-CMp (R10K)",
-      "Metrik_Repeated": "ACC=0.7605 ARI=0.5615 NMI=0.5993",
-      "Metode_Modifikasi": "Spherical AE-CM vMF + FAISS",
-      "Metrik_Modifikasi": "R10K P@5=0.9164 | Amz7 P@5=0.9384",
+      "Metode_Repeated": "BERT L11+Mean+N+IDEC (Subakti 2022)",
+      "Metrik_Repeated": "AGNews ACC=0.7872 NMI=0.5395 ARI=0.5555 (Err=1.47%)",
+      "Metode_Modifikasi": "BGE-base + Spherical vMF-IDEC + FAISS",
+      "Metrik_Modifikasi": "AGNews ACC=0.8876 P@5=0.865 | Amz7 P@5=0.8556 Hit@5=0.97",
+      "Peran_App_AI": "Tab 3: BGE-base + Spherical vMF-IDEC FAISS RAG",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M10",
       "Anggota": "A4",
       "Nama": "Muhammad Fanisam",
       "NIM": "09040624090",
@@ -187,9 +206,11 @@
       "Metrik_Repeated": "Acc=87.38%",
       "Metode_Modifikasi": "Modifikasi 2: Multi-Scale HOG + PCA + RBF SVM",
       "Metrik_Modifikasi": "Acc=92.13% | P@5=76.63%",
+      "Peran_App_AI": "Tab 1: Verifikasi siluet Multi-Scale HOG+SVM",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M11",
       "Anggota": "A4",
       "Nama": "Muhammad Fanisam",
       "NIM": "09040624090",
@@ -198,9 +219,11 @@
       "Metrik_Repeated": "Dishwashers F1=0.6746",
       "Metode_Modifikasi": "H-UPM-Merge (Stage 4)",
       "Metrik_Modifikasi": "Dishwashers F1=0.6832 (17095 SKU)",
+      "Peran_App_AI": "Modul 0: Deduplikasi Golden SKU H-UPM-Merge",
       "Status": "Selesai"
     },
     {
+      "ID_Model": "M12",
       "Anggota": "A4",
       "Nama": "Muhammad Fanisam",
       "NIM": "09040624090",
@@ -209,31 +232,11 @@
       "Metrik_Repeated": "Task1 diff=1.67% | Sil=0.0909",
       "Metode_Modifikasi": "Adaptive RRF + Compat + Sph-LSA",
       "Metrik_Modifikasi": "Task1 nDCG=0.5933 Task2=1.0 Sil=0.1863",
+      "Peran_App_AI": "Tab 3 & 4: BM25 Adaptive RRF + Compat Graph",
       "Status": "Selesai"
     },
     {
-      "Anggota": "A5",
-      "Nama": "Ryo Satriagung Hidayat",
-      "NIM": "09010624015",
-      "Modalitas": "Teks",
-      "Metode_Repeated": "DistilRoBERTa Emotion",
-      "Metrik_Repeated": "Acc=0.6526 Macro-F1=0.4771",
-      "Metode_Modifikasi": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
-      "Metrik_Modifikasi": "Acc=0.8457 Macro-F1=0.6643",
-      "Status": "Selesai"
-    },
-    {
-      "Anggota": "A5",
-      "Nama": "Ryo Satriagung Hidayat",
-      "NIM": "09010624015",
-      "Modalitas": "Numerik",
-      "Metode_Repeated": "Baseline_XGBoost",
-      "Metrik_Repeated": "Acc=0.992 AUC=0.9991",
-      "Metode_Modifikasi": "Modified_XGBoost",
-      "Metrik_Modifikasi": "Acc=0.9885 AUC=0.9985 F1=0.9651",
-      "Status": "Selesai"
-    },
-    {
+      "ID_Model": "M13",
       "Anggota": "A5",
       "Nama": "Ryo Satriagung Hidayat",
       "NIM": "09010624015",
@@ -242,6 +245,33 @@
       "Metrik_Repeated": "Acc=0.4583 Macro-F1=0.2407",
       "Metode_Modifikasi": "Modified_RandomForest_Fusion",
       "Metrik_Modifikasi": "Acc=0.9867 Macro-F1=0.7917",
+      "Peran_App_AI": "Tab 1: Fusi visual + atribut RF-Fusion",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M14",
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Teks",
+      "Metode_Repeated": "DistilRoBERTa Emotion",
+      "Metrik_Repeated": "Acc=0.6526 Macro-F1=0.4771",
+      "Metode_Modifikasi": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
+      "Metrik_Modifikasi": "Acc=0.8457 Macro-F1=0.6643",
+      "Peran_App_AI": "Tab 2 Stage 3: Deteksi emosi & atribut LogReg",
+      "Status": "Selesai"
+    },
+    {
+      "ID_Model": "M15",
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "NIM": "09010624015",
+      "Modalitas": "Numerik",
+      "Metode_Repeated": "Baseline_XGBoost",
+      "Metrik_Repeated": "Acc=0.992 AUC=0.9991",
+      "Metode_Modifikasi": "Modified_XGBoost",
+      "Metrik_Modifikasi": "Acc=0.9885 AUC=0.9985 F1=0.9651",
+      "Peran_App_AI": "Tab 4B Staf: Prediksi risiko churn XGBoost",
       "Status": "Selesai"
     }
   ],
@@ -249,8 +279,8 @@
     "Dokumen": {
       "Anggota": "A3",
       "Nama": "Muhammad Ramadhan",
-      "Model_Juara": "Spherical AE-CM vMF + FAISS",
-      "Metrik": "R10K P@5=0.9164 | Amz7 P@5=0.9384"
+      "Model_Juara": "BGE-base + Spherical vMF-IDEC + FAISS",
+      "Metrik": "AGNews ACC=0.8876 P@5=0.865 | Amz7 P@5=0.8556 Hit@5=0.97"
     },
     "Gambar": {
       "Anggota": "A4",
@@ -265,125 +295,561 @@
       "Metrik": "Acc=0.9885 AUC=0.9985 F1=0.9651"
     },
     "Teks": {
-      "Anggota": "A3",
-      "Nama": "Muhammad Ramadhan",
-      "Model_Juara": "Hybrid TF-IDF+L2-SLF/DSF+SVM",
-      "Metrik": "Elec W-F1=0.7921 Auto W-F1=0.8499 (M=0.4771)"
+      "Anggota": "A5",
+      "Nama": "Ryo Satriagung Hidayat",
+      "Model_Juara": "TFIDF_1_2gram_plus_Attributes_LogReg_Balanced",
+      "Metrik": "Acc=0.8457 Macro-F1=0.6643"
     }
   },
   "a3_evaluated_modalities": {
-    "eval_dokumen_boubekki2021.json": {
+    "eval_dokumen_subakti2022.json": {
       "modality": "Dokumen",
+      "version": "v4_FINAL (Denoising AE Pre-training + GPU Interval @tf.function IDEC + Amazon p_dim=64)",
+      "paradigm": "USL + Dokumen + DL",
       "member": "A3 - Muhammad Ramadhan (09020624051)",
-      "paper_ref": "Boubekki et al. (2021), Machine Learning (s10994-021-06015-5)",
-      "selected_balanced_repeat_method": "AE-CMp (R10K, Table 13 exact hyper-parameters + internal L_sp selection & anti-collapse guard)",
-      "modified_method": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss + Max Cosine Silhouette) + FAISS IndexFlatIP (Banerjee et al., JMLR 2005; Johnson et al., IEEE TBD 2021)",
-      "generated_at": "2026-12-06 07:15:30",
+      "paper_ref": "Subakti, Murfi, & Hariadi (2022), Journal of Big Data, 9:15 (SpringerOpen Q1, DOI: 10.1186/s40537-022-00564-9)",
+      "benchmark_dataset": "AG News (4.000 dokumen seimbang: 1.000/kelas × 4 kategori: World, Sports, Business, Sci/Tech)",
+      "selected_repeat_method": "BERT-base-uncased (Layer 11, 25 token Masked Mean) + Standard L2 Norm + IDEC (768-500-500-2000-5)",
+      "modified_method": "BAAI/bge-base-en-v1.5 (Full Context 256 tok) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+      "generated_at": "2026-12-12 15:09:58",
+      "repeat_max_error_pct": 1.47,
+      "repeat_within_2pct": true,
       "paper_targets": {
-        "R10K_AE_CMp": {
-          "ARI": 0.641,
-          "NMI": 0.6,
-          "ACC": 0.763
+        "AGNews_BERT_Mean_N_IDEC": {
+          "ACC": 0.8019,
+          "NMI": 0.5383,
+          "ARI": 0.5688
         },
-        "20News_AE_CMr": {
-          "ARI": 0.315,
-          "NMI": 0.453,
-          "ACC": 0.433
-        }
-      },
-      "section1_repeat_r10k": {
-        "selected_by_Lsp": {
-          "ARI": 0.5615,
-          "NMI": 0.5993,
-          "ACC": 0.7605,
-          "n_active_clusters": 4,
-          "silhouette": 0.1043,
-          "davies_bouldin": 2.992,
-          "calinski_harabasz": 828.91,
-          "L_sp": 426.55,
-          "AE_KM_ref": {
-            "ARI": 0.5123,
-            "NMI": 0.5465,
-            "ACC": 0.721,
-            "n_active_clusters": 4,
-            "silhouette": 0.0624,
-            "davies_bouldin": 3.4074,
-            "calinski_harabasz": 637.38
+        "AGNews_Ref_Other": {
+          "TFIDF_IDEC": {
+            "ACC": 0.7453,
+            "NMI": 0.4251,
+            "ARI": 0.4571
+          },
+          "BERT_Max_LN_KM": {
+            "ACC": 0.7913,
+            "NMI": 0.5199,
+            "ARI": 0.5195
+          },
+          "BERT_Mean_N_DEC": {
+            "ACC": 0.8038,
+            "NMI": 0.538,
+            "ARI": 0.5707
           }
-        },
-        "mean_across_runs": {
-          "ARI": 0.485,
-          "NMI": 0.5576,
-          "ACC": 0.7133
-        },
-        "std_across_runs": {
-          "ARI": 0.1227,
-          "NMI": 0.0632,
-          "ACC": 0.0905
         }
       },
-      "section1_repeat_20news": {
-        "ARI": 0.1986,
-        "NMI": 0.3282,
-        "ACC": 0.3615,
-        "n_active_clusters": 20,
-        "silhouette": 0.0202,
-        "davies_bouldin": 4.0945,
-        "calinski_harabasz": 193.41,
-        "L_sp": 11.93,
-        "AE_KM_ref": {
-          "ARI": 0.014,
-          "NMI": 0.0413,
-          "ACC": 0.1096,
-          "n_active_clusters": 20,
-          "silhouette": 0.0136,
-          "davies_bouldin": 4.3941,
-          "calinski_harabasz": 132.69
-        }
-      },
-      "section2_modifikasi_r10k": {
-        "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
-        "n_docs": 10000,
-        "k": 4,
-        "cosine_silhouette": 0.9635,
-        "ARI": 0.3155,
-        "NMI": 0.3186,
-        "ACC": 0.6276,
-        "n_active_clusters": 4,
-        "silhouette": 0.8139,
-        "davies_bouldin": 0.2755,
-        "calinski_harabasz": 64908.3,
-        "faiss_precision_at_5": 0.9164,
-        "faiss_hit_rate_at_5": 0.98
-      },
-      "section2_modifikasi_amazon_catalog": {
-        "model": "Spherical AE-CM vMF (kappa=6.0, Recon Anchor + Ramped Cosine Loss) + FAISS IndexFlatIP",
-        "n_docs": 8955,
-        "k": 7,
-        "cosine_silhouette": 0.9676,
-        "ARI": 0.163,
-        "NMI": 0.28,
-        "ACC": 0.5386,
-        "n_active_clusters": 7,
-        "silhouette": 0.8263,
-        "davies_bouldin": 0.2511,
-        "calinski_harabasz": 36431.3,
-        "faiss_precision_at_5": 0.9384,
-        "faiss_hit_rate_at_5": 0.984,
-        "categories": [
-          "Toys & Games",
-          "Home & Kitchen",
-          "Clothing, Shoes & Jewelry",
-          "Sports & Outdoors",
-          "Baby Products",
-          "Arts, Crafts & Sewing",
-          "Office Products"
+      "section1_repeat_agnews": {
+        "method": "BERT-base-uncased (Layer 11, 25 token Masked Mean) + Standard L2 Norm + IDEC (768-500-500-2000-5, Denoising AE Pre-training)",
+        "n_repetitions": 20,
+        "ACC": 0.7872,
+        "NMI": 0.5395,
+        "ARI": 0.5555,
+        "ACC_std": 0.0599,
+        "NMI_std": 0.0386,
+        "ARI_std": 0.0635,
+        "max_error_pct": 1.47,
+        "sanity_check_bert_max_ln_km": {
+          "ACC": 0.7963,
+          "NMI": 0.5181,
+          "ARI": 0.5426,
+          "n_active_clusters": 4,
+          "silhouette": 0.024,
+          "davies_bouldin": 5.4749,
+          "calinski_harabasz": 87.58
+        },
+        "elapsed_sec": 1663.56,
+        "all_runs": [
+          {
+            "ACC": 0.696,
+            "NMI": 0.4856,
+            "ARI": 0.4553,
+            "n_active_clusters": 4,
+            "silhouette": 0.7942,
+            "davies_bouldin": 0.2817,
+            "calinski_harabasz": 34427.71,
+            "pretrain_ae_ACC": 0.6827,
+            "pretrain_val_loss": 0.21362,
+            "pretrain_epochs": 83
+          },
+          {
+            "ACC": 0.7095,
+            "NMI": 0.4846,
+            "ARI": 0.462,
+            "n_active_clusters": 4,
+            "silhouette": 0.7609,
+            "davies_bouldin": 0.3174,
+            "calinski_harabasz": 27340.25,
+            "pretrain_ae_ACC": 0.6937,
+            "pretrain_val_loss": 0.21611,
+            "pretrain_epochs": 65
+          },
+          {
+            "ACC": 0.797,
+            "NMI": 0.537,
+            "ARI": 0.5507,
+            "n_active_clusters": 4,
+            "silhouette": 0.8123,
+            "davies_bouldin": 0.2536,
+            "calinski_harabasz": 34505.2,
+            "pretrain_ae_ACC": 0.7715,
+            "pretrain_val_loss": 0.20735,
+            "pretrain_epochs": 97
+          },
+          {
+            "ACC": 0.8017,
+            "NMI": 0.5305,
+            "ARI": 0.5534,
+            "n_active_clusters": 4,
+            "silhouette": 0.788,
+            "davies_bouldin": 0.2839,
+            "calinski_harabasz": 25028.36,
+            "pretrain_ae_ACC": 0.7857,
+            "pretrain_val_loss": 0.20813,
+            "pretrain_epochs": 121
+          },
+          {
+            "ACC": 0.8205,
+            "NMI": 0.5705,
+            "ARI": 0.5958,
+            "n_active_clusters": 4,
+            "silhouette": 0.8276,
+            "davies_bouldin": 0.2387,
+            "calinski_harabasz": 43504.89,
+            "pretrain_ae_ACC": 0.7957,
+            "pretrain_val_loss": 0.20935,
+            "pretrain_epochs": 93
+          },
+          {
+            "ACC": 0.8185,
+            "NMI": 0.5624,
+            "ARI": 0.592,
+            "n_active_clusters": 4,
+            "silhouette": 0.8282,
+            "davies_bouldin": 0.2323,
+            "calinski_harabasz": 41532.77,
+            "pretrain_ae_ACC": 0.7947,
+            "pretrain_val_loss": 0.21152,
+            "pretrain_epochs": 83
+          },
+          {
+            "ACC": 0.8147,
+            "NMI": 0.5484,
+            "ARI": 0.5803,
+            "n_active_clusters": 4,
+            "silhouette": 0.8124,
+            "davies_bouldin": 0.2566,
+            "calinski_harabasz": 35916.95,
+            "pretrain_ae_ACC": 0.7965,
+            "pretrain_val_loss": 0.21036,
+            "pretrain_epochs": 108
+          },
+          {
+            "ACC": 0.8215,
+            "NMI": 0.5587,
+            "ARI": 0.5952,
+            "n_active_clusters": 4,
+            "silhouette": 0.7985,
+            "davies_bouldin": 0.2741,
+            "calinski_harabasz": 30110.82,
+            "pretrain_ae_ACC": 0.79,
+            "pretrain_val_loss": 0.20883,
+            "pretrain_epochs": 89
+          },
+          {
+            "ACC": 0.7957,
+            "NMI": 0.5352,
+            "ARI": 0.5551,
+            "n_active_clusters": 4,
+            "silhouette": 0.7823,
+            "davies_bouldin": 0.298,
+            "calinski_harabasz": 28537.12,
+            "pretrain_ae_ACC": 0.777,
+            "pretrain_val_loss": 0.21872,
+            "pretrain_epochs": 60
+          },
+          {
+            "ACC": 0.8233,
+            "NMI": 0.5661,
+            "ARI": 0.6005,
+            "n_active_clusters": 4,
+            "silhouette": 0.817,
+            "davies_bouldin": 0.2512,
+            "calinski_harabasz": 39742.47,
+            "pretrain_ae_ACC": 0.8073,
+            "pretrain_val_loss": 0.22807,
+            "pretrain_epochs": 54
+          },
+          {
+            "ACC": 0.7847,
+            "NMI": 0.5205,
+            "ARI": 0.5316,
+            "n_active_clusters": 4,
+            "silhouette": 0.8085,
+            "davies_bouldin": 0.2581,
+            "calinski_harabasz": 37155.33,
+            "pretrain_ae_ACC": 0.761,
+            "pretrain_val_loss": 0.21095,
+            "pretrain_epochs": 83
+          },
+          {
+            "ACC": 0.8275,
+            "NMI": 0.5719,
+            "ARI": 0.6074,
+            "n_active_clusters": 4,
+            "silhouette": 0.8064,
+            "davies_bouldin": 0.2659,
+            "calinski_harabasz": 33312.44,
+            "pretrain_ae_ACC": 0.795,
+            "pretrain_val_loss": 0.21387,
+            "pretrain_epochs": 69
+          },
+          {
+            "ACC": 0.8335,
+            "NMI": 0.5776,
+            "ARI": 0.6161,
+            "n_active_clusters": 4,
+            "silhouette": 0.8157,
+            "davies_bouldin": 0.2502,
+            "calinski_harabasz": 36070.75,
+            "pretrain_ae_ACC": 0.8105,
+            "pretrain_val_loss": 0.20704,
+            "pretrain_epochs": 117
+          },
+          {
+            "ACC": 0.6665,
+            "NMI": 0.4729,
+            "ARI": 0.4449,
+            "n_active_clusters": 4,
+            "silhouette": 0.8158,
+            "davies_bouldin": 0.2531,
+            "calinski_harabasz": 45556.58,
+            "pretrain_ae_ACC": 0.648,
+            "pretrain_val_loss": 0.21184,
+            "pretrain_epochs": 92
+          },
+          {
+            "ACC": 0.8305,
+            "NMI": 0.5745,
+            "ARI": 0.6126,
+            "n_active_clusters": 4,
+            "silhouette": 0.8063,
+            "davies_bouldin": 0.2671,
+            "calinski_harabasz": 33824.92,
+            "pretrain_ae_ACC": 0.811,
+            "pretrain_val_loss": 0.21334,
+            "pretrain_epochs": 91
+          },
+          {
+            "ACC": 0.8127,
+            "NMI": 0.5503,
+            "ARI": 0.5751,
+            "n_active_clusters": 4,
+            "silhouette": 0.7887,
+            "davies_bouldin": 0.2852,
+            "calinski_harabasz": 28064.51,
+            "pretrain_ae_ACC": 0.7935,
+            "pretrain_val_loss": 0.21307,
+            "pretrain_epochs": 85
+          },
+          {
+            "ACC": 0.8173,
+            "NMI": 0.5601,
+            "ARI": 0.5859,
+            "n_active_clusters": 4,
+            "silhouette": 0.8161,
+            "davies_bouldin": 0.2482,
+            "calinski_harabasz": 38127.96,
+            "pretrain_ae_ACC": 0.7873,
+            "pretrain_val_loss": 0.23009,
+            "pretrain_epochs": 43
+          },
+          {
+            "ACC": 0.6228,
+            "NMI": 0.4396,
+            "ARI": 0.3924,
+            "n_active_clusters": 4,
+            "silhouette": 0.8383,
+            "davies_bouldin": 0.2345,
+            "calinski_harabasz": 39814.07,
+            "pretrain_ae_ACC": 0.5982,
+            "pretrain_val_loss": 0.20222,
+            "pretrain_epochs": 161
+          },
+          {
+            "ACC": 0.8253,
+            "NMI": 0.5715,
+            "ARI": 0.6006,
+            "n_active_clusters": 4,
+            "silhouette": 0.8213,
+            "davies_bouldin": 0.2486,
+            "calinski_harabasz": 41859.67,
+            "pretrain_ae_ACC": 0.7907,
+            "pretrain_val_loss": 0.21002,
+            "pretrain_epochs": 86
+          },
+          {
+            "ACC": 0.8253,
+            "NMI": 0.5728,
+            "ARI": 0.6038,
+            "n_active_clusters": 4,
+            "silhouette": 0.8159,
+            "davies_bouldin": 0.2541,
+            "calinski_harabasz": 33473.85,
+            "pretrain_ae_ACC": 0.7977,
+            "pretrain_val_loss": 0.23104,
+            "pretrain_epochs": 43
+          }
         ]
       },
+      "section2_modifikasi_agnews": {
+        "model": "BAAI/bge-base-en-v1.5 (Full Context 256 tok) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+        "dense_backbone": "BAAI/bge-base-en-v1.5",
+        "n_repetitions": 10,
+        "ACC": 0.8876,
+        "NMI": 0.692,
+        "ARI": 0.7315,
+        "ACC_std": 0.0012,
+        "NMI_std": 0.0022,
+        "ARI_std": 0.0025,
+        "faiss_precision_at_5": 0.865,
+        "cosine_silhouette": 0.4683,
+        "all_runs": [
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.469,
+            "ACC": 0.8898,
+            "NMI": 0.6956,
+            "ARI": 0.7359,
+            "n_active_clusters": 4,
+            "silhouette": 0.2781,
+            "davies_bouldin": 1.3519,
+            "calinski_harabasz": 1144.89,
+            "faiss_precision_at_5": 0.8671,
+            "faiss_hit_rate_at_5": 0.956
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4692,
+            "ACC": 0.8868,
+            "NMI": 0.6908,
+            "ARI": 0.7298,
+            "n_active_clusters": 4,
+            "silhouette": 0.2782,
+            "davies_bouldin": 1.3508,
+            "calinski_harabasz": 1146.52,
+            "faiss_precision_at_5": 0.8645,
+            "faiss_hit_rate_at_5": 0.9587
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4679,
+            "ACC": 0.8875,
+            "NMI": 0.6915,
+            "ARI": 0.731,
+            "n_active_clusters": 4,
+            "silhouette": 0.2774,
+            "davies_bouldin": 1.3581,
+            "calinski_harabasz": 1143.82,
+            "faiss_precision_at_5": 0.8663,
+            "faiss_hit_rate_at_5": 0.9547
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4679,
+            "ACC": 0.8888,
+            "NMI": 0.6927,
+            "ARI": 0.7335,
+            "n_active_clusters": 4,
+            "silhouette": 0.2774,
+            "davies_bouldin": 1.3541,
+            "calinski_harabasz": 1142.52,
+            "faiss_precision_at_5": 0.8628,
+            "faiss_hit_rate_at_5": 0.956
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4681,
+            "ACC": 0.8888,
+            "NMI": 0.6947,
+            "ARI": 0.7342,
+            "n_active_clusters": 4,
+            "silhouette": 0.2775,
+            "davies_bouldin": 1.3537,
+            "calinski_harabasz": 1142.63,
+            "faiss_precision_at_5": 0.868,
+            "faiss_hit_rate_at_5": 0.9553
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4688,
+            "ACC": 0.8862,
+            "NMI": 0.6896,
+            "ARI": 0.7285,
+            "n_active_clusters": 4,
+            "silhouette": 0.278,
+            "davies_bouldin": 1.3509,
+            "calinski_harabasz": 1143.91,
+            "faiss_precision_at_5": 0.8627,
+            "faiss_hit_rate_at_5": 0.9527
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4672,
+            "ACC": 0.8855,
+            "NMI": 0.6884,
+            "ARI": 0.7273,
+            "n_active_clusters": 4,
+            "silhouette": 0.2769,
+            "davies_bouldin": 1.3512,
+            "calinski_harabasz": 1140.67,
+            "faiss_precision_at_5": 0.8655,
+            "faiss_hit_rate_at_5": 0.9593
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.469,
+            "ACC": 0.887,
+            "NMI": 0.6903,
+            "ARI": 0.7303,
+            "n_active_clusters": 4,
+            "silhouette": 0.2782,
+            "davies_bouldin": 1.3494,
+            "calinski_harabasz": 1147.02,
+            "faiss_precision_at_5": 0.8632,
+            "faiss_hit_rate_at_5": 0.958
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4688,
+            "ACC": 0.888,
+            "NMI": 0.6939,
+            "ARI": 0.7326,
+            "n_active_clusters": 4,
+            "silhouette": 0.2779,
+            "davies_bouldin": 1.3518,
+            "calinski_harabasz": 1144.57,
+            "faiss_precision_at_5": 0.8639,
+            "faiss_hit_rate_at_5": 0.9533
+          },
+          {
+            "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+            "n_docs": 4000,
+            "k": 4,
+            "cosine_silhouette": 0.4671,
+            "ACC": 0.8875,
+            "NMI": 0.6925,
+            "ARI": 0.7315,
+            "n_active_clusters": 4,
+            "silhouette": 0.2768,
+            "davies_bouldin": 1.3558,
+            "calinski_harabasz": 1140.66,
+            "faiss_precision_at_5": 0.8664,
+            "faiss_hit_rate_at_5": 0.9587
+          }
+        ]
+      },
+      "section2_amazon_catalog": {
+        "repeat": {
+          "model": "BERT-base-uncased (Layer 11, 25 tok) + Mean + N + IDEC (Repeat)",
+          "n_docs": 8955,
+          "k": 7,
+          "ACC": 0.2598,
+          "NMI": 0.1074,
+          "ARI": 0.0275
+        },
+        "modifikasi": {
+          "model": "Contrastive Document Transformer (Full Context) + Spherical vMF-IDEC + FAISS IndexFlatIP",
+          "n_docs": 8955,
+          "k": 7,
+          "cosine_silhouette": 0.3622,
+          "ACC": 0.3313,
+          "NMI": 0.1832,
+          "ARI": 0.046,
+          "n_active_clusters": 7,
+          "silhouette": 0.211,
+          "davies_bouldin": 1.4599,
+          "calinski_harabasz": 1203.39,
+          "faiss_precision_at_5": 0.8556,
+          "faiss_hit_rate_at_5": 0.97,
+          "categories": [
+            "Toys & Games",
+            "Home & Kitchen",
+            "Clothing, Shoes & Jewelry",
+            "Sports & Outdoors",
+            "Baby Products",
+            "Arts, Crafts & Sewing",
+            "Office Products"
+          ],
+          "dense_backbone": "BAAI/bge-base-en-v1.5"
+        }
+      },
+      "summary_6baris": [
+        {
+          "Tahap / Perbandingan": "1. Target Jurnal (Angka Asli)",
+          "ACC": "0.8019 (80.19%)",
+          "NMI": "0.5383 (53.83%)",
+          "ARI": "0.5688 (56.88%)",
+          "Keterangan": "Angka rujukan asli dari Tabel 2 Subakti et al. (2022)"
+        },
+        {
+          "Tahap / Perbandingan": "2. Hasil Repeat Jurnal",
+          "ACC": "0.7872 (78.72%)",
+          "NMI": "0.5395 (53.95%)",
+          "ARI": "0.5555 (55.55%)",
+          "Keterangan": "Hasil replikasi metode jurnal (Section 1 — USL + DL)"
+        },
+        {
+          "Tahap / Perbandingan": "3. Hasil Modifikasi",
+          "ACC": "0.8876 (88.76%)",
+          "NMI": "0.6920 (69.20%)",
+          "ARI": "0.7315 (73.15%)",
+          "Keterangan": "Hasil metode modifikasi usulan (Section 2 — USL + DL)"
+        },
+        {
+          "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
+          "ACC": "-1.47% (OK <=2%)",
+          "NMI": "+0.12% (OK <=2%)",
+          "ARI": "-1.33% (OK <=2%)",
+          "Keterangan": "Max |Error| = 1.47% -> LULUS (<= 2%)"
+        },
+        {
+          "Tahap / Perbandingan": "5. Selisih Modifikasi vs Repeat (M - R)",
+          "ACC": "+10.04%",
+          "NMI": "+15.25%",
+          "ARI": "+17.60%",
+          "Keterangan": "Peningkatan performa Modifikasi terhadap Repeat"
+        },
+        {
+          "Tahap / Perbandingan": "6. Selisih Modifikasi vs Target (M - T)",
+          "ACC": "+8.57%",
+          "NMI": "+15.37%",
+          "ARI": "+16.27%",
+          "Keterangan": "Peningkatan performa Modifikasi terhadap Target Jurnal"
+        }
+      ],
       "nibras_rag_index": {
         "n_docs": 251,
         "faiss_ntotal": 251,
-        "dim": 64
+        "dim": 832,
+        "dense_backbone": "BAAI/bge-base-en-v1.5"
       }
     },
     "eval_gambar_kolisnik2021.json": {
@@ -392,11 +858,13 @@
       "paper_ref": "Kolisnik et al. (2021), Expert Systems With Applications 182:115195",
       "selected_balanced_repeat_method": "Condition-CNN (VGG-16 B1-B2 Shared + B3-B4 Cloned + CPWM L2, 20 Epoch)",
       "modified_method": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM, Tan & Le ICML 2019; Lin et al. ICLR 2014)",
-      "generated_at": "2026-12-06 06:03:23",
+      "generated_at": "2026-12-09 15:07:43",
+      "repeat_max_error_pct": 0.4149,
+      "repeat_within_2pct": true,
       "paper_targets": {
-        "L1": 0.997559,
-        "L2": 0.980664,
-        "L3": 0.910449,
+        "L1_Master": 0.997559,
+        "L2_Sub": 0.980664,
+        "L3_Article": 0.910449,
         "params": 583560587
       },
       "section1_repeat": {
@@ -405,10 +873,10 @@
         "trainable_params": 77848715,
         "train_time_sec": 1095.39,
         "L1_master_accuracy": 0.9973,
-        "L2_sub_accuracy": 0.9792,
-        "L3_article_accuracy": 0.9064,
-        "L3_macro_f1": 0.8682,
-        "L3_weighted_f1": 0.905
+        "L2_sub_accuracy": 0.9793,
+        "L3_article_accuracy": 0.9063,
+        "L3_macro_f1": 0.8679,
+        "L3_weighted_f1": 0.9049
       },
       "section2_modifikasi": {
         "model": "Modified Condition-CNN (EfficientNetB0 + SeparableConv + GAP + CPWM 3-Level)",
@@ -417,182 +885,540 @@
         "param_reduction_vs_paper_pct": 99.17,
         "train_time_sec": 281.98,
         "L1_master_accuracy": 0.9987,
-        "L2_sub_accuracy": 0.9823,
-        "L3_article_accuracy": 0.9129,
-        "L3_macro_precision": 0.8849,
+        "L2_sub_accuracy": 0.9822,
+        "L3_article_accuracy": 0.9127,
+        "L3_macro_precision": 0.8845,
         "L3_macro_recall": 0.875,
-        "L3_macro_f1": 0.8759,
-        "L3_weighted_f1": 0.911
+        "L3_macro_f1": 0.8757,
+        "L3_weighted_f1": 0.9108
       },
+      "summary_6baris": [
+        {
+          "Tahap / Perbandingan": "1. Target Jurnal (Angka Asli)",
+          "L1_Master": "0.9976 (99.76%)",
+          "L2_Sub": "0.9807 (98.07%)",
+          "L3_Article": "0.9104 (91.04%)",
+          "Keterangan": "Angka rujukan asli dari tabel jurnal"
+        },
+        {
+          "Tahap / Perbandingan": "2. Hasil Repeat Jurnal",
+          "L1_Master": "0.9973 (99.73%)",
+          "L2_Sub": "0.9793 (97.93%)",
+          "L3_Article": "0.9063 (90.63%)",
+          "Keterangan": "Hasil replikasi metode jurnal (Section 1)"
+        },
+        {
+          "Tahap / Perbandingan": "3. Hasil Modifikasi",
+          "L1_Master": "0.9987 (99.87%)",
+          "L2_Sub": "0.9822 (98.22%)",
+          "L3_Article": "0.9127 (91.27%)",
+          "Keterangan": "Hasil metode modifikasi usulan (Section 2)"
+        },
+        {
+          "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
+          "L1_Master": "-0.03% (OK <=2%)",
+          "L2_Sub": "-0.14% (OK <=2%)",
+          "L3_Article": "-0.41% (OK <=2%)",
+          "Keterangan": "Max |Error| = 0.41% -> LULUS (<= 2%)"
+        },
+        {
+          "Tahap / Perbandingan": "5. Selisih Modifikasi vs Repeat (M - R)",
+          "L1_Master": "+0.14%",
+          "L2_Sub": "+0.29%",
+          "L3_Article": "+0.64%",
+          "Keterangan": "Perubahan performa Modifikasi terhadap Repeat"
+        },
+        {
+          "Tahap / Perbandingan": "6. Selisih Modifikasi vs Target (M - T)",
+          "L1_Master": "+0.11%",
+          "L2_Sub": "+0.15%",
+          "L3_Article": "+0.23%",
+          "Keterangan": "Perubahan performa Modifikasi terhadap Target Jurnal"
+        }
+      ],
       "nibras_visual_summary": {
         "n_catalog": 251,
         "matched_photos": 251,
-        "matched_web_photos": 251,
         "zero_vectors": 0,
         "l1_dist": {
           "Apparel": 239,
           "Accessories": 12
-        },
-        "refreshed_without_retrain_sec": 19.83
+        }
       }
     },
     "eval_teks_rintyarna2019.json": {
       "modality": "Teks",
       "member": "A3 - Muhammad Ramadhan (09020624051)",
       "paper_ref": "Rintyarna et al. (2019), Journal of Big Data 6:84",
-      "selected_balanced_repeat_method": "SLF+DSF (25 Fitur) + Random Tree (10-Fold Stratified CV)",
-      "modified_method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF (Wang & Manning, ACL 2012; Cortes & Vapnik, 1995)",
-      "generated_at": "2026-12-06 05:09:31",
+      "selected_balanced_repeat_method": "SLF+DSF (25 Fitur Murni + SentiCircle r_max) + WEKA Java Default RandomTree (Electronics: OneR Tabel 8; Automobile: None Tabel 9)",
+      "modified_method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM (Wang & Manning, ACL 2012; Cortes & Vapnik, 1995)",
+      "generated_at": "2026-12-10 15:19:16",
+      "repeat_max_error_pct": {
+        "electronics": 0.5,
+        "automobile": 1.6
+      },
+      "repeat_within_2pct": {
+        "electronics": true,
+        "automobile": true
+      },
       "paper_targets": {
         "electronics": {
-          "Setting": "SLF+DSF + Random Tree (None)",
-          "Precision": 0.757,
-          "Recall": 0.762,
-          "F_measure": 0.76
+          "Setting": "SLF+DSF + WEKA OneR + RandomTree (Tabel 8)",
+          "fs_mode": "OneR",
+          "Precision": 0.692,
+          "Recall": 0.686,
+          "F_measure": 0.689,
+          "domain_word": "electronics",
+          "Peak_Table_F1_Note": 0.76,
+          "table_all7": {
+            "Bayes Net": [
+              0.707,
+              0.771,
+              0.73
+            ],
+            "Naive Bayes": [
+              0.652,
+              0.79,
+              0.715
+            ],
+            "Logistic": [
+              0.654,
+              0.8,
+              0.72
+            ],
+            "MLP": [
+              0.712,
+              0.733,
+              0.722
+            ],
+            "J48": [
+              0.743,
+              0.733,
+              0.738
+            ],
+            "Random Forest": [
+              0.714,
+              0.714,
+              0.714
+            ],
+            "Random Tree": [
+              0.692,
+              0.686,
+              0.689
+            ]
+          }
         },
         "automobile": {
-          "Setting": "SLF+DSF + Random Tree (PCA)",
-          "Precision": 0.825,
-          "Recall": 0.839,
-          "F_measure": 0.831
+          "Setting": "SLF+DSF + WEKA None + RandomTree (Tabel 9)",
+          "fs_mode": "None",
+          "Precision": 0.776,
+          "Recall": 0.766,
+          "F_measure": 0.771,
+          "domain_word": "automobile",
+          "Peak_Table_F1_Note": 0.831,
+          "table_all7": {
+            "Bayes Net": [
+              0.786,
+              0.818,
+              0.8
+            ],
+            "Naive Bayes": [
+              0.786,
+              0.818,
+              0.8
+            ],
+            "Logistic": [
+              0.779,
+              0.847,
+              0.801
+            ],
+            "MLP": [
+              0.77,
+              0.81,
+              0.788
+            ],
+            "J48": [
+              0.779,
+              0.847,
+              0.801
+            ],
+            "Random Forest": [
+              0.74,
+              0.847,
+              0.79
+            ],
+            "Random Tree": [
+              0.776,
+              0.766,
+              0.771
+            ]
+          }
         }
       },
       "section1_repeat": {
         "electronics": {
           "Domain": "Electronics",
-          "Method": "SLF+DSF + Random Tree (None)",
-          "n_samples": 5000,
+          "Method": "SLF+DSF + WEKA OneR + RandomTree (Tabel 8)",
+          "Feature_Selection": "OneR",
+          "n_samples": 3000,
+          "N_corpus_words": 356887,
           "natural_class_pct": {
-            "2": 81.08,
-            "0": 11.13,
-            "1": 7.79
+            "2": 80.3,
+            "0": 11.33,
+            "1": 8.37
           },
-          "Accuracy": 0.663,
-          "W_Precision": 0.6954,
-          "W_Recall": 0.663,
-          "W_F1": 0.6784,
-          "Macro_F1": 0.3576,
-          "Engine": "Python DecisionTree(entropy, log2)",
-          "Elapsed_sec": 256.29
+          "W_Precision": 0.69,
+          "W_Recall": 0.691,
+          "W_F1": 0.69,
+          "Max_Error_vs_Paper_Pct": 0.5,
+          "Peak_Table_F1_Note": 0.76,
+          "PCA_RT_Audit": null,
+          "Engine": "WEKA Java Default — RandomTree (FS=OneR, 10-Fold Stratified CV)",
+          "Elapsed_sec": 132.86
         },
         "automobile": {
           "Domain": "Automobile",
-          "Method": "SLF+DSF + Random Tree (PCA)",
-          "n_samples": 5000,
+          "Method": "SLF+DSF + WEKA None + RandomTree (Tabel 9)",
+          "Feature_Selection": "None",
+          "n_samples": 3000,
+          "N_corpus_words": 260138,
           "natural_class_pct": {
             "2": 87.4,
-            "1": 6.99,
+            "1": 7.0,
             "0": 5.6
           },
-          "Accuracy": 0.753,
-          "W_Precision": 0.7788,
-          "W_Recall": 0.753,
-          "W_F1": 0.7655,
-          "Macro_F1": 0.3481,
-          "Engine": "Python DecisionTree(entropy, log2)",
-          "Elapsed_sec": 183.64
+          "W_Precision": 0.782,
+          "W_Recall": 0.782,
+          "W_F1": 0.782,
+          "Max_Error_vs_Paper_Pct": 1.6,
+          "Peak_Table_F1_Note": 0.831,
+          "PCA_RT_Audit": {
+            "W_Precision": 0.783,
+            "W_Recall": 0.774,
+            "W_F1": 0.779
+          },
+          "Engine": "WEKA Java Default — RandomTree (FS=None, 10-Fold Stratified CV)",
+          "Elapsed_sec": 113.87
         }
+      },
+      "weka_7algoritma_tables": {
+        "electronics": [
+          {
+            "ML_Algorithm": "Bayes Net",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.72,
+            "WEKA_R": 0.604,
+            "WEKA_F1": 0.647,
+            "Paper_P": 0.707,
+            "Paper_R": 0.771,
+            "Paper_F1": 0.73,
+            "MaxErr_vs_Paper_Pct": 16.7
+          },
+          {
+            "ML_Algorithm": "Naive Bayes",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.749,
+            "WEKA_R": 0.403,
+            "WEKA_F1": 0.471,
+            "Paper_P": 0.652,
+            "Paper_R": 0.79,
+            "Paper_F1": 0.715,
+            "MaxErr_vs_Paper_Pct": 38.7
+          },
+          {
+            "ML_Algorithm": "Logistic",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.67,
+            "WEKA_R": 0.798,
+            "WEKA_F1": 0.715,
+            "Paper_P": 0.654,
+            "Paper_R": 0.8,
+            "Paper_F1": 0.72,
+            "MaxErr_vs_Paper_Pct": 1.6
+          },
+          {
+            "ML_Algorithm": "MLP",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.645,
+            "WEKA_R": 0.8,
+            "WEKA_F1": 0.714,
+            "Paper_P": 0.712,
+            "Paper_R": 0.733,
+            "Paper_F1": 0.722,
+            "MaxErr_vs_Paper_Pct": 6.7
+          },
+          {
+            "ML_Algorithm": "J48",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.685,
+            "WEKA_R": 0.77,
+            "WEKA_F1": 0.717,
+            "Paper_P": 0.743,
+            "Paper_R": 0.733,
+            "Paper_F1": 0.738,
+            "MaxErr_vs_Paper_Pct": 5.8
+          },
+          {
+            "ML_Algorithm": "Random Forest",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.742,
+            "WEKA_R": 0.801,
+            "WEKA_F1": 0.723,
+            "Paper_P": 0.714,
+            "Paper_R": 0.714,
+            "Paper_F1": 0.714,
+            "MaxErr_vs_Paper_Pct": 8.7
+          },
+          {
+            "ML_Algorithm": "Random Tree",
+            "Feature_Selection": "OneR",
+            "WEKA_P": 0.69,
+            "WEKA_R": 0.691,
+            "WEKA_F1": 0.69,
+            "Paper_P": 0.692,
+            "Paper_R": 0.686,
+            "Paper_F1": 0.689,
+            "MaxErr_vs_Paper_Pct": 0.5
+          }
+        ],
+        "automobile": [
+          {
+            "ML_Algorithm": "Bayes Net",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.8,
+            "WEKA_R": 0.695,
+            "WEKA_F1": 0.738,
+            "Paper_P": 0.786,
+            "Paper_R": 0.818,
+            "Paper_F1": 0.8,
+            "MaxErr_vs_Paper_Pct": 12.3
+          },
+          {
+            "ML_Algorithm": "Naive Bayes",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.783,
+            "WEKA_R": 0.747,
+            "WEKA_F1": 0.764,
+            "Paper_P": 0.786,
+            "Paper_R": 0.818,
+            "Paper_F1": 0.8,
+            "MaxErr_vs_Paper_Pct": 7.1
+          },
+          {
+            "ML_Algorithm": "Logistic",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.781,
+            "WEKA_R": 0.87,
+            "WEKA_F1": 0.815,
+            "Paper_P": 0.779,
+            "Paper_R": 0.847,
+            "Paper_F1": 0.801,
+            "MaxErr_vs_Paper_Pct": 2.3
+          },
+          {
+            "ML_Algorithm": "MLP",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.771,
+            "WEKA_R": 0.869,
+            "WEKA_F1": 0.814,
+            "Paper_P": 0.77,
+            "Paper_R": 0.81,
+            "Paper_F1": 0.788,
+            "MaxErr_vs_Paper_Pct": 5.9
+          },
+          {
+            "ML_Algorithm": "J48",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.789,
+            "WEKA_R": 0.865,
+            "WEKA_F1": 0.817,
+            "Paper_P": 0.779,
+            "Paper_R": 0.847,
+            "Paper_F1": 0.801,
+            "MaxErr_vs_Paper_Pct": 1.8
+          },
+          {
+            "ML_Algorithm": "Random Forest",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.764,
+            "WEKA_R": 0.872,
+            "WEKA_F1": 0.814,
+            "Paper_P": 0.74,
+            "Paper_R": 0.847,
+            "Paper_F1": 0.79,
+            "MaxErr_vs_Paper_Pct": 2.5
+          },
+          {
+            "ML_Algorithm": "Random Tree",
+            "Feature_Selection": "None",
+            "WEKA_P": 0.782,
+            "WEKA_R": 0.782,
+            "WEKA_F1": 0.782,
+            "Paper_P": 0.776,
+            "Paper_R": 0.766,
+            "Paper_F1": 0.771,
+            "MaxErr_vs_Paper_Pct": 1.6
+          }
+        ]
       },
       "section2_modifikasi": {
         "electronics": {
           "Domain": "Electronics",
-          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + SVM RBF",
-          "Accuracy": 0.8414,
-          "W_Precision": 0.8283,
-          "W_Recall": 0.8414,
-          "W_F1": 0.7921,
-          "Macro_F1": 0.4633,
-          "Holdout_Train_LogLoss": 0.0382,
-          "Holdout_Test_LogLoss": 0.4557,
+          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.80, balanced)",
+          "Accuracy": 0.8327,
+          "W_Precision": 0.7955,
+          "W_Recall": 0.8327,
+          "W_F1": 0.8069,
+          "Macro_F1": 0.5393,
+          "Holdout_Train_LogLoss": 0.1753,
+          "Holdout_Test_LogLoss": 0.4719,
           "Confusion_Matrix_CV10": [
             [
-              176,
-              1,
-              380
+              161,
+              22,
+              157
             ],
             [
-              18,
-              5,
-              366
-            ],
-            [
+              28,
               27,
-              1,
-              4026
+              196
+            ],
+            [
+              58,
+              41,
+              2310
             ]
           ],
-          "Elapsed_sec": 255.52
+          "Elapsed_sec": 24.81
         },
         "automobile": {
           "Domain": "Automobile",
-          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.60, balanced)",
-          "Accuracy": 0.8718,
-          "W_Precision": 0.8385,
-          "W_Recall": 0.8718,
-          "W_F1": 0.8499,
-          "Macro_F1": 0.4771,
-          "Holdout_Train_LogLoss": 0.143,
-          "Holdout_Test_LogLoss": 0.3676,
+          "Method": "Hybrid TF-IDF(1,2) + L2-SLF/DSF + LinearSVC (C=0.50, balanced)",
+          "Accuracy": 0.875,
+          "W_Precision": 0.8327,
+          "W_Recall": 0.875,
+          "W_F1": 0.841,
+          "Macro_F1": 0.4402,
+          "Holdout_Train_LogLoss": 0.1383,
+          "Holdout_Test_LogLoss": 0.3901,
           "Confusion_Matrix_CV10": [
             [
-              57,
-              41,
-              182
+              27,
+              11,
+              130
             ],
             [
-              33,
-              57,
-              260
+              8,
+              18,
+              184
             ],
             [
-              33,
-              92,
-              4245
+              12,
+              30,
+              2580
             ]
           ],
-          "Elapsed_sec": 87.51
+          "Elapsed_sec": 19.42
         }
+      },
+      "summary_6baris": {
+        "electronics": [
+          {
+            "Tahap / Perbandingan": "1. Target Jurnal (Angka Asli)",
+            "W_Precision": "0.6920 (69.20%)",
+            "W_Recall": "0.6860 (68.60%)",
+            "W_F1": "0.6890 (68.90%)",
+            "Keterangan": "Angka rujukan asli dari tabel jurnal"
+          },
+          {
+            "Tahap / Perbandingan": "2. Hasil Repeat Jurnal",
+            "W_Precision": "0.6900 (69.00%)",
+            "W_Recall": "0.6910 (69.10%)",
+            "W_F1": "0.6900 (69.00%)",
+            "Keterangan": "Hasil replikasi metode jurnal (Section 1)"
+          },
+          {
+            "Tahap / Perbandingan": "3. Hasil Modifikasi",
+            "W_Precision": "0.7955 (79.55%)",
+            "W_Recall": "0.8327 (83.27%)",
+            "W_F1": "0.8069 (80.69%)",
+            "Keterangan": "Hasil metode modifikasi usulan (Section 2)"
+          },
+          {
+            "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
+            "W_Precision": "-0.20% (OK <=2%)",
+            "W_Recall": "+0.50% (OK <=2%)",
+            "W_F1": "+0.10% (OK <=2%)",
+            "Keterangan": "Max |Error| = 0.50% -> LULUS (<= 2%)"
+          },
+          {
+            "Tahap / Perbandingan": "5. Selisih Modifikasi vs Repeat (M - R)",
+            "W_Precision": "+10.55%",
+            "W_Recall": "+14.17%",
+            "W_F1": "+11.69%",
+            "Keterangan": "Perubahan performa Modifikasi terhadap Repeat"
+          },
+          {
+            "Tahap / Perbandingan": "6. Selisih Modifikasi vs Target (M - T)",
+            "W_Precision": "+10.35%",
+            "W_Recall": "+14.67%",
+            "W_F1": "+11.79%",
+            "Keterangan": "Perubahan performa Modifikasi terhadap Target Jurnal"
+          }
+        ],
+        "automobile": [
+          {
+            "Tahap / Perbandingan": "1. Target Jurnal (Angka Asli)",
+            "W_Precision": "0.7760 (77.60%)",
+            "W_Recall": "0.7660 (76.60%)",
+            "W_F1": "0.7710 (77.10%)",
+            "Keterangan": "Angka rujukan asli dari tabel jurnal"
+          },
+          {
+            "Tahap / Perbandingan": "2. Hasil Repeat Jurnal",
+            "W_Precision": "0.7820 (78.20%)",
+            "W_Recall": "0.7820 (78.20%)",
+            "W_F1": "0.7820 (78.20%)",
+            "Keterangan": "Hasil replikasi metode jurnal (Section 1)"
+          },
+          {
+            "Tahap / Perbandingan": "3. Hasil Modifikasi",
+            "W_Precision": "0.8327 (83.27%)",
+            "W_Recall": "0.8750 (87.50%)",
+            "W_F1": "0.8410 (84.10%)",
+            "Keterangan": "Hasil metode modifikasi usulan (Section 2)"
+          },
+          {
+            "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
+            "W_Precision": "+0.60% (OK <=2%)",
+            "W_Recall": "+1.60% (OK <=2%)",
+            "W_F1": "+1.10% (OK <=2%)",
+            "Keterangan": "Max |Error| = 1.60% -> LULUS (<= 2%)"
+          },
+          {
+            "Tahap / Perbandingan": "5. Selisih Modifikasi vs Repeat (M - R)",
+            "W_Precision": "+5.07%",
+            "W_Recall": "+9.30%",
+            "W_F1": "+5.90%",
+            "Keterangan": "Perubahan performa Modifikasi terhadap Repeat"
+          },
+          {
+            "Tahap / Perbandingan": "6. Selisih Modifikasi vs Target (M - T)",
+            "W_Precision": "+5.67%",
+            "W_Recall": "+10.90%",
+            "W_F1": "+7.00%",
+            "Keterangan": "Perubahan performa Modifikasi terhadap Target Jurnal"
+          }
+        ]
       },
       "nibras_inference_summary": {
         "n_products": 251,
-        "mean_pos_prob": 0.8966,
+        "mean_pos_prob": 0.9016,
         "dist": {
           "Positif": 250,
           "Netral": 1
         }
-      },
-      "summary_table": [
-        {
-          "Domain": "Electronics",
-          "Paper_Target_W_F1": 0.76,
-          "Sec1_Repeat_W_Precision": 0.6954,
-          "Sec1_Repeat_W_Recall": 0.663,
-          "Sec1_Repeat_W_F1": 0.6784,
-          "Selisih_Repeat_vs_Paper": -0.0816,
-          "Sec2_Modif_W_Precision": 0.8283,
-          "Sec2_Modif_W_Recall": 0.8414,
-          "Sec1_Repeat_Macro_F1": 0.3576,
-          "Sec2_Modif_W_F1": 0.7921,
-          "Sec2_Modif_Macro_F1": 0.4633,
-          "Peningkatan_W_F1_vs_Repeat": 0.1137,
-          "Peningkatan_Macro_F1_vs_Repeat": 0.1057
-        },
-        {
-          "Domain": "Automobile",
-          "Paper_Target_W_F1": 0.831,
-          "Sec1_Repeat_W_Precision": 0.7788,
-          "Sec1_Repeat_W_Recall": 0.753,
-          "Sec1_Repeat_W_F1": 0.7655,
-          "Selisih_Repeat_vs_Paper": -0.0655,
-          "Sec2_Modif_W_Precision": 0.8385,
-          "Sec2_Modif_W_Recall": 0.8718,
-          "Sec1_Repeat_Macro_F1": 0.3481,
-          "Sec2_Modif_W_F1": 0.8499,
-          "Sec2_Modif_Macro_F1": 0.4771,
-          "Peningkatan_W_F1_vs_Repeat": 0.0844,
-          "Peningkatan_Macro_F1_vs_Repeat": 0.129
-        }
-      ]
+      }
     }
   },
   "other_member_jsons": {
@@ -961,9 +1787,9 @@
     "A2_Numerik_ringkasan_akhir.json": {
       "modalitas": "Numerik (tabular)",
       "jurnal_utama": "Satinet & Fouss (2022), Sustainability 14(3):1334",
-      "metode_repeated": "Random Forest (31 pohon), nested 5-fold CV, 32 fitur",
+      "metode_repeated": "Random Forest, nested Stratified 5-fold CV; final deployment trees=31; 32 fitur",
       "jurnal_pembanding": "Romeiko et al. (2020), Sustainability 12(4):1481",
-      "metode_modifikasi": "GBRT ({'n_estimators': 2000, 'learning_rate': 0.01, 'subsample': 0.75, 'max_depth': 8}) pada dataset jurnal utama",
+      "metode_modifikasi": "GBRT Classifier (adaptasi dari parameter GBRT Romeiko: {'n_estimators': 2000, 'learning_rate': 0.01, 'subsample': 0.75, 'max_depth': 8}) pada dataset jurnal utama",
       "n_sampel": 1136,
       "metrik_repeated": {
         "Accuracy": 0.912,
@@ -976,14 +1802,14 @@
         "Accuracy_mean_fold": 0.912
       },
       "metrik_modifikasi_gbrt": {
-        "Accuracy": 0.9067,
-        "Weighted_Precision": 0.9067,
-        "Weighted_Recall": 0.9067,
-        "MSE": 0.1065,
-        "Tau_b": 0.9253,
-        "OCI": 0.1409,
-        "Accuracy_std_fold": 0.0191,
-        "Accuracy_mean_fold": 0.9067
+        "Accuracy": 0.9076,
+        "Weighted_Precision": 0.9076,
+        "Weighted_Recall": 0.9076,
+        "MSE": 0.1056,
+        "Tau_b": 0.9258,
+        "OCI": 0.1399,
+        "Accuracy_std_fold": 0.0177,
+        "Accuracy_mean_fold": 0.9076
       },
       "evaluasi_ketat_group_cv": [
         {
@@ -994,10 +1820,10 @@
           "MSE": 0.1127,
           "Tau_b": 0.9224,
           "OCI": 0.1345,
-          "LogLoss": 0.2918,
-          "ECE": 0.0361,
+          "LogLoss": 0.3403,
+          "ECE": 0.0354,
           "Confidence_rata2": 0.8941,
-          "Fit_s_per_fold": 6.5377
+          "Fit_s_per_fold": 8.9356
         },
         {
           "Model": "RF - ketat (grup)",
@@ -1007,57 +1833,54 @@
           "MSE": 0.1602,
           "Tau_b": 0.894,
           "OCI": 0.1987,
-          "LogLoss": 0.5427,
+          "LogLoss": 0.7859,
           "ECE": 0.0253,
           "Confidence_rata2": 0.8679,
-          "Fit_s_per_fold": 8.6007
+          "Fit_s_per_fold": 8.2523
         },
         {
-          "Model": "GBRT param Romeiko - acak",
-          "Accuracy": 0.9067,
-          "Weighted_Precision": 0.9067,
-          "Weighted_Recall": 0.9067,
-          "MSE": 0.1065,
-          "Tau_b": 0.9253,
-          "OCI": 0.1409,
-          "LogLoss": 0.7163,
-          "ECE": 0.0817,
-          "Confidence_rata2": 0.988,
-          "Fit_s_per_fold": 113.9256
+          "Model": "GBRT Classifier adaptasi Romeiko - Stratified CV",
+          "Accuracy": 0.9076,
+          "Weighted_Precision": 0.9076,
+          "Weighted_Recall": 0.9076,
+          "MSE": 0.1056,
+          "Tau_b": 0.9258,
+          "OCI": 0.1399,
+          "LogLoss": 0.7832,
+          "ECE": 0.0807,
+          "Confidence_rata2": 0.9883,
+          "Fit_s_per_fold": 126.4307
         },
         {
-          "Model": "GBRT param Romeiko - ketat",
+          "Model": "GBRT Classifier adaptasi Romeiko - Group CV",
           "Accuracy": 0.8768,
           "Weighted_Precision": 0.8788,
           "Weighted_Recall": 0.8768,
           "MSE": 0.1417,
           "Tau_b": 0.9063,
           "OCI": 0.1784,
-          "LogLoss": 1.0993,
-          "ECE": 0.1097,
-          "Confidence_rata2": 0.986,
-          "Fit_s_per_fold": 113.8483
+          "LogLoss": 1.1652,
+          "ECE": 0.1109,
+          "Confidence_rata2": 0.9862,
+          "Fit_s_per_fold": 109.4686
         },
         {
-          "Model": "GBRT teregularisasi - ketat",
-          "Accuracy": 0.8671,
-          "Weighted_Precision": 0.8672,
-          "Weighted_Recall": 0.8671,
-          "MSE": 0.1488,
-          "Tau_b": 0.9012,
-          "OCI": 0.1928,
-          "LogLoss": 0.4347,
-          "ECE": 0.0498,
-          "Confidence_rata2": 0.8952,
-          "Fit_s_per_fold": 4.1278
+          "Model": "GBRT Classifier regularisasi - Group CV",
+          "Accuracy": 0.8662,
+          "Weighted_Precision": 0.8662,
+          "Weighted_Recall": 0.8662,
+          "MSE": 0.147,
+          "Tau_b": 0.9019,
+          "OCI": 0.1931,
+          "LogLoss": 0.4363,
+          "ECE": 0.0446,
+          "Confidence_rata2": 0.8987,
+          "Fit_s_per_fold": 3.716
         }
       ],
       "inflasi_akurasi_kembaran_pp": 5.19,
       "fitur_dipakai": "32 fitur Satinet Figure 7; Manufacturing_location_*, Reusability_label, Drying_dryClean dibuang",
-      "uji_t_berpasangan_acc": {
-        "t": 1.1230378221762816,
-        "p": 0.32426771080001876
-      },
+      "perbandingan_fold": "Selisih antar-fold dilaporkan secara deskriptif; tidak menggunakan paired t-test sebagai inferensi karena fold saling tumpang tindih.",
       "error_vs_jurnal_utama": [
         {
           "Metrik": "Accuracy",
@@ -1109,6 +1932,9 @@
         }
       ],
       "keterbatasan": [
+        "GBRT Romeiko asli merupakan regresi; implementasi GradientBoostingClassifier adalah adaptasi klasifikasi, bukan replikasi identik.",
+        "Hasil regresi GW/EU Romeiko tidak dibandingkan langsung dengan metrik klasifikasi EI.",
+        "Fold Group CV pertama hanya digunakan untuk diagnostik kurva/loss dan uji konfigurasi, bukan holdout final independen.",
         "Dataset kecil (~1,1 ribu produk) sehingga hasil sensitif terhadap pembagian fold; ukuran sampel belum tentu jenuh (4.6).",
         "Label berasal dari skor tunggal TOPSIS-like dengan bobot subjektif; model memprediksi label tersebut, bukan dampak lingkungan sebenarnya.",
         "GBRT jurnal pembanding aslinya regresi pada data jagung; adaptasi ke klasifikasi ordinal mengubah tugas sehingga perbandingan angka tidak 1:1.",
@@ -1116,35 +1942,64 @@
         "Sekitar 70% baris punya kembaran (atribut sama, lokasi pakai/jarak diacak); skema 5-fold acak jurnal menggelembungkan akurasi, evaluasi ketat (group CV) lebih jujur.",
         "Model offline: perubahan tren material/produk memerlukan retraining."
       ],
-      "generated_at": "2026-12-06 10:40:16"
+      "generated_at": "2026-12-13 11:45:19"
     },
-    "A2_Teks_ringkasan_akhir.json": {
-      "jurnal_utama": "Elmurngi & Gherbi (2018) - Logistic Regression (STWV + stopwords + CfsSubsetEval/BestFirst), evaluasi 10-fold CV (asumsi Weka)",
-      "jurnal_pembanding": "Elmogy dkk. (2021) - KNN (K=7), TF-IDF bigram/trigram, holdout 70:30, dengan/tanpa fitur perilaku",
-      "hasil_error_vs_jurnal": [
-        {
-          "Dataset": "Baby",
-          "Lolos": 8,
-          "Total": 10
+    "A2_Teks_modifikasi_preprocessing_jurnal_pembanding.json": {
+      "preprocessing": [
+        "tokenization",
+        "stop words cleaning",
+        "lemmatization",
+        "TF-IDF bigram",
+        "TF-IDF trigram"
+      ],
+      "behavioral_features": [
+        "caps_count",
+        "punct_count",
+        "emoji_count",
+        "reviewer_date_product_count"
+      ],
+      "classifier": "KNN K=7",
+      "primary_result": "Bigram",
+      "max_test_evaluation_sample": null,
+      "shared_train_test_split": true,
+      "train_ratio_target": 0.7,
+      "weka_version": "3.8.8-SNAPSHOT",
+      "split": {
+        "Clothing_Shoes_Jewelry": {
+          "total": 278653,
+          "train": 195050,
+          "test_total": 83603,
+          "test_eval": 83603,
+          "train_pct": 70.0,
+          "test_pct": 30.0,
+          "seed": 1,
+          "train_ratio_target": 0.7,
+          "max_test_eval": null
         },
-        {
-          "Dataset": "Clothing_Shoes_Jewelry",
-          "Lolos": 7,
-          "Total": 10
+        "Baby": {
+          "total": 160732,
+          "train": 112381,
+          "test_total": 48351,
+          "test_eval": 48351,
+          "train_pct": 69.92,
+          "test_pct": 30.08,
+          "seed": 1,
+          "train_ratio_target": 0.7,
+          "max_test_eval": null
         },
-        {
-          "Dataset": "Pet_Supplies",
-          "Lolos": 0,
-          "Total": 10
+        "Pet_Supplies": {
+          "total": 157683,
+          "train": 110285,
+          "test_total": 47398,
+          "test_eval": 47398,
+          "train_pct": 69.94,
+          "test_pct": 30.06,
+          "seed": 1,
+          "train_ratio_target": 0.7,
+          "max_test_eval": null
         }
-      ],
-      "keterbatasan": [
-        "Evaluasi jurnal utama: 10-fold CV adalah asumsi (default Weka Explorer); jurnal tidak menyebut skema evaluasi.",
-        "STWV memakai -L (lowercase) agar stopwords Rainbow berfungsi; opsi ini tidak disebut jurnal.",
-        "KNN memakai maksimal 30000 baris per dataset (batas komputasi, bukan dari jurnal).",
-        "Label unfair diturunkan dari rating (definisi jurnal utama), bukan label manusia."
-      ],
-      "generated_at": "2026-12-06 22:37:37"
+      },
+      "adaptation": "Dataset Amazon tidak memiliki label fake/real atau atribut hotel. Agregasi reviewer diadaptasi menjadi jumlah ulasan per reviewer, tanggal, dan asin/produk."
     },
     "A4_Dokumen_jurnal3_summary_metrics.json": {
       "nim": "09040624090",
@@ -2662,14 +3517,76 @@
     "A2_Numerik_modif_gbrt_metrics.csv": [
       {
         "Metode": "Modifikasi: GBRT Classifier (param Romeiko)",
-        "Accuracy": 0.9067,
-        "Weighted_Precision": 0.9067,
-        "Weighted_Recall": 0.9067,
-        "MSE": 0.1065,
-        "Tau_b": 0.9253,
-        "OCI": 0.1409,
-        "Accuracy_std_fold": 0.0191,
-        "Accuracy_mean_fold": 0.9067
+        "Accuracy": 0.9076,
+        "Weighted_Precision": 0.9076,
+        "Weighted_Recall": 0.9076,
+        "MSE": 0.1056,
+        "Tau_b": 0.9258,
+        "OCI": 0.1399,
+        "Accuracy_std_fold": 0.0177,
+        "Accuracy_mean_fold": 0.9076
+      }
+    ],
+    "A2_Numerik_perbandingan_model_klasifikasi.csv": [
+      {
+        "Sumber": "Jurnal utama (Satinet & Fouss, 2022)",
+        "Metode": "Random Forest (hasil yang dilaporkan jurnal)",
+        "Accuracy": 0.91,
+        "Weighted_Precision": 0.91,
+        "Weighted_Recall": 0.91,
+        "MSE": 0.11,
+        "Tau_b": 0.92,
+        "OCI": 0.14
+      },
+      {
+        "Sumber": "Implementasi - Stratified 5-fold",
+        "Metode": "Random Forest (nested CV; final trees=31)",
+        "Accuracy": 0.912,
+        "Weighted_Precision": 0.9118,
+        "Weighted_Recall": 0.912,
+        "MSE": 0.1127,
+        "Tau_b": 0.9224,
+        "OCI": 0.1345
+      },
+      {
+        "Sumber": "Implementasi - Stratified 5-fold",
+        "Metode": "GBRT Classifier (adaptasi parameter Romeiko)",
+        "Accuracy": 0.9076,
+        "Weighted_Precision": 0.9076,
+        "Weighted_Recall": 0.9076,
+        "MSE": 0.1056,
+        "Tau_b": 0.9258,
+        "OCI": 0.1399
+      },
+      {
+        "Sumber": "Implementasi - Group 5-fold",
+        "Metode": "Random Forest (evaluasi ketat)",
+        "Accuracy": 0.86,
+        "Weighted_Precision": 0.8647,
+        "Weighted_Recall": 0.86,
+        "MSE": 0.1602,
+        "Tau_b": 0.894,
+        "OCI": 0.1987
+      },
+      {
+        "Sumber": "Implementasi - Group 5-fold",
+        "Metode": "GBRT Classifier (adaptasi Romeiko)",
+        "Accuracy": 0.8768,
+        "Weighted_Precision": 0.8788,
+        "Weighted_Recall": 0.8768,
+        "MSE": 0.1417,
+        "Tau_b": 0.9063,
+        "OCI": 0.1784
+      },
+      {
+        "Sumber": "Implementasi - Group 5-fold",
+        "Metode": "GBRT Classifier (regularisasi tambahan)",
+        "Accuracy": 0.8662,
+        "Weighted_Precision": 0.8662,
+        "Weighted_Recall": 0.8662,
+        "MSE": 0.147,
+        "Tau_b": 0.9019,
+        "OCI": 0.1931
       }
     ],
     "A2_Numerik_perbandingan_repeated_modif_jurnal_pembanding.csv": [
@@ -2756,17 +3673,17 @@
       },
       {
         "Metode": "Modifikasi: GBRT Classifier",
-        "Accuracy": 0.9067,
-        "Weighted_Precision": 0.9067,
-        "Weighted_Recall": 0.9067,
-        "MSE": 0.1065,
-        "Tau_b": 0.9253,
-        "OCI": 0.1409
+        "Accuracy": 0.9076,
+        "Weighted_Precision": 0.9076,
+        "Weighted_Recall": 0.9076,
+        "MSE": 0.1056,
+        "Tau_b": 0.9258,
+        "OCI": 0.1399
       }
     ],
     "A2_Numerik_repeated_metrics.csv": [
       {
-        "Metode": "Repeated: Random Forest (nested 5-fold, trees=31)",
+        "Metode": "Repeated: Random Forest (nested 5-fold)",
         "Accuracy": 0.912,
         "Weighted_Precision": 0.9118,
         "Weighted_Recall": 0.912,
@@ -2791,317 +3708,121 @@
         "Jumlah": 41
       }
     ],
-    "A2_Teks_modif_tabelIII_accuracy_hadir.csv": [
+    "A2_Teks_Ringkasan_Akhir_Penelitian.csv": [
       {
         "Dataset": "Clothing_Shoes_Jewelry",
-        "Classification Algorithm": "KNN (K=7)",
-        "Accuracy% Bigram": 80.09,
-        "Accuracy% Trigram": 79.88,
-        "Average Accuracy": 79.98
+        "Akurasi Jurnal (%)": 81.61,
+        "Repeated LR (%)": 80.9146,
+        "Selisih Repeated (poin)": 0.6954,
+        "Status Repeated": "LOLOS",
+        "Modifikasi KNN Bigram (%)": 77.6802,
+        "Selisih Modifikasi (poin)": 3.9298,
+        "Status Modifikasi": "TIDAK LOLOS",
+        "Model dengan Accuracy lebih tinggi": "Repeated LR"
       },
       {
         "Dataset": "Baby",
-        "Classification Algorithm": "KNN (K=7)",
-        "Accuracy% Bigram": 78.97,
-        "Accuracy% Trigram": 78.97,
-        "Average Accuracy": 78.97
+        "Akurasi Jurnal (%)": 80.09,
+        "Repeated LR (%)": 80.3106,
+        "Selisih Repeated (poin)": 0.2206,
+        "Status Repeated": "LOLOS",
+        "Modifikasi KNN Bigram (%)": 76.1701,
+        "Selisih Modifikasi (poin)": 3.9199,
+        "Status Modifikasi": "TIDAK LOLOS",
+        "Model dengan Accuracy lebih tinggi": "Repeated LR"
       },
       {
         "Dataset": "Pet_Supplies",
-        "Classification Algorithm": "KNN (K=7)",
-        "Accuracy% Bigram": 78.96,
-        "Accuracy% Trigram": 78.97,
-        "Average Accuracy": 78.96
+        "Akurasi Jurnal (%)": 60.72,
+        "Repeated LR (%)": 79.5202,
+        "Selisih Repeated (poin)": 18.8002,
+        "Status Repeated": "TIDAK LOLOS",
+        "Modifikasi KNN Bigram (%)": 76.8387,
+        "Selisih Modifikasi (poin)": 16.1187,
+        "Status Modifikasi": "TIDAK LOLOS",
+        "Model dengan Accuracy lebih tinggi": "Repeated LR"
       }
     ],
-    "A2_Teks_modif_tabelV_prf_hadir.csv": [
-      {
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Classification Algorithm": "KNN (K=7)",
-        "Bi-gram Recall": 80.09,
-        "Bi-gram Precision": 64.14,
-        "Bi-gram F-score": 71.23,
-        "Tri-gram Recall": 79.88,
-        "Tri-gram Precision": 65.64,
-        "Tri-gram F-score": 71.26,
-        "Avg F-score": 71.25
-      },
-      {
-        "Dataset": "Baby",
-        "Classification Algorithm": "KNN (K=7)",
-        "Bi-gram Recall": 78.97,
-        "Bi-gram Precision": 62.36,
-        "Bi-gram F-score": 69.69,
-        "Tri-gram Recall": 78.97,
-        "Tri-gram Precision": 62.36,
-        "Tri-gram F-score": 69.69,
-        "Avg F-score": 69.69
-      },
-      {
-        "Dataset": "Pet_Supplies",
-        "Classification Algorithm": "KNN (K=7)",
-        "Bi-gram Recall": 78.96,
-        "Bi-gram Precision": 67.88,
-        "Bi-gram F-score": 69.69,
-        "Tri-gram Recall": 78.97,
-        "Tri-gram Precision": 73.42,
-        "Tri-gram F-score": 69.7,
-        "Avg F-score": 69.69
-      }
-    ],
-    "A2_Teks_perbandingan_lr_vs_knn_holdout.csv": [
-      {
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Train",
-        "LogLoss": 0.5431,
-        "Accuracy": 80.7286,
-        "Precision": 74.8426,
-        "Recall": 80.7286,
-        "F1": 74.7664
-      },
-      {
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Test",
-        "LogLoss": 0.5405,
-        "Accuracy": 81.3222,
-        "Precision": 72.3885,
-        "Recall": 81.3222,
-        "F1": 75.769
-      },
-      {
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Train",
-        "LogLoss": 3.377,
-        "Accuracy": 77.881,
-        "Precision": 65.3225,
-        "Recall": 77.881,
-        "F1": 69.93
-      },
-      {
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Test",
-        "LogLoss": 3.3265,
-        "Accuracy": 78.6222,
-        "Precision": 66.8075,
-        "Recall": 78.6222,
-        "F1": 71.0891
-      },
-      {
-        "Dataset": "Baby",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Train",
-        "LogLoss": 0.5604,
-        "Accuracy": 80.4143,
-        "Precision": 74.6085,
-        "Recall": 80.4143,
-        "F1": 74.4341
-      },
-      {
-        "Dataset": "Baby",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Test",
-        "LogLoss": 0.554,
-        "Accuracy": 80.6333,
-        "Precision": 74.0604,
-        "Recall": 80.6333,
-        "F1": 74.8107
-      },
-      {
-        "Dataset": "Baby",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Train",
-        "LogLoss": 1.998,
-        "Accuracy": 78.5857,
-        "Precision": 61.7571,
-        "Recall": 78.5857,
-        "F1": 69.1625
-      },
-      {
-        "Dataset": "Baby",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Test",
-        "LogLoss": 2.1279,
-        "Accuracy": 78.9667,
-        "Precision": 62.3573,
-        "Recall": 78.9667,
-        "F1": 69.686
-      },
-      {
-        "Dataset": "Pet_Supplies",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Train",
-        "LogLoss": 0.5911,
-        "Accuracy": 79.6762,
-        "Precision": 73.5153,
-        "Recall": 79.6762,
-        "F1": 72.85
-      },
-      {
-        "Dataset": "Pet_Supplies",
-        "Model": "LR (Repeated, Weka)",
-        "Split": "Test",
-        "LogLoss": 0.5946,
-        "Accuracy": 79.7889,
-        "Precision": 73.2806,
-        "Recall": 79.7889,
-        "F1": 72.9916
-      },
-      {
-        "Dataset": "Pet_Supplies",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Train",
-        "LogLoss": 2.8723,
-        "Accuracy": 76.0714,
-        "Precision": 63.1491,
-        "Recall": 76.0714,
-        "F1": 68.7294
-      },
-      {
-        "Dataset": "Pet_Supplies",
-        "Model": "KNN K=7 (Modifikasi)",
-        "Split": "Test",
-        "LogLoss": 2.9761,
-        "Accuracy": 76.3778,
-        "Precision": 63.2382,
-        "Recall": 76.3778,
-        "F1": 68.9492
-      }
-    ],
-    "A2_Teks_perbandingan_repeated_modif_jurnal_pembanding.csv": [
-      {
-        "Sumber": "Jurnal Utama (Elmurngi 2018)",
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Metode": "LR (Weka 3.8)",
-        "Accuracy": 81.61,
-        "Precision": "",
-        "Recall": "",
-        "F1": ""
-      },
-      {
-        "Sumber": "Repeated (Implementasi)",
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
-        "Accuracy": 81.0373,
-        "Precision": 74.4999,
-        "Recall": 81.0373,
-        "F1": 75.3525
-      },
-      {
-        "Sumber": "Modifikasi (Implementasi)",
-        "Dataset": "Clothing_Shoes_Jewelry",
-        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
-        "Accuracy": 78.6222,
-        "Precision": 66.8075,
-        "Recall": 78.6222,
-        "F1": 71.0891
-      },
-      {
-        "Sumber": "Jurnal Utama (Elmurngi 2018)",
-        "Dataset": "Baby",
-        "Metode": "LR (Weka 3.8)",
-        "Accuracy": 80.09,
-        "Precision": "",
-        "Recall": "",
-        "F1": ""
-      },
-      {
-        "Sumber": "Repeated (Implementasi)",
-        "Dataset": "Baby",
-        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
-        "Accuracy": 80.447,
-        "Precision": 74.2988,
-        "Recall": 80.447,
-        "F1": 74.4596
-      },
-      {
-        "Sumber": "Modifikasi (Implementasi)",
-        "Dataset": "Baby",
-        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
-        "Accuracy": 78.9667,
-        "Precision": 62.3573,
-        "Recall": 78.9667,
-        "F1": 69.686
-      },
-      {
-        "Sumber": "Jurnal Utama (Elmurngi 2018)",
-        "Dataset": "Pet_Supplies",
-        "Metode": "LR (Weka 3.8)",
-        "Accuracy": 60.72,
-        "Precision": "",
-        "Recall": "",
-        "F1": ""
-      },
-      {
-        "Sumber": "Repeated (Implementasi)",
-        "Dataset": "Pet_Supplies",
-        "Metode": "LR (Weka, STWV+CFS, 10-fold CV)",
-        "Accuracy": 79.6364,
-        "Precision": 70.7423,
-        "Recall": 79.6364,
-        "F1": 72.6498
-      },
-      {
-        "Sumber": "Modifikasi (Implementasi)",
-        "Dataset": "Pet_Supplies",
-        "Metode": "KNN K=7 TF-IDF bigram (holdout 70:30)",
-        "Accuracy": 76.3778,
-        "Precision": 63.2382,
-        "Recall": 76.3778,
-        "F1": 68.9492
-      },
-      {
-        "Sumber": "Jurnal Pembanding (Elmogy 2021)",
-        "Dataset": "Yelp (bukan dataset ini)",
-        "Metode": "KNN K=7 bigram, tanpa fitur perilaku",
-        "Accuracy": 86.34,
-        "Precision": 80.2,
-        "Recall": 86.34,
-        "F1": 82.4
-      }
-    ],
-    "A2_Teks_tabel11_accuracy_Clothing_Shoes_Jewelry.csv": [
-      {
-        "Algorithms": "LR",
-        "Accuracy %": 81.04
-      }
-    ],
-    "A2_Teks_tabel13_accuracy_Baby.csv": [
-      {
-        "Algorithms": "LR",
-        "Accuracy %": 80.45
-      }
-    ],
-    "A2_Teks_tabel15_accuracy_Pet_Supplies.csv": [
-      {
-        "Algorithms": "LR",
-        "Accuracy %": 79.64
-      }
-    ],
-    "A2_Teks_tabel16_ringkasan_unfair_reviews.csv": [
+    "A2_Teks_modif_ringkasan_unfair_reviews.csv": [
       {
         "Experiments": "Results on Clothing_Shoes_Jewelry",
-        "Unfair negative reviews % of LR": 2.72,
-        "Unfair neutral reviews % of LR": 0.37,
-        "Unfair positive reviews % of LR": 78.94,
-        "Accuracy of LR %": 81.04
+        "Unfair negative reviews % of KNN": 3.93,
+        "Unfair neutral reviews % of KNN": 3.14,
+        "Unfair positive reviews % of KNN": 77.79,
+        "Accuracy of KNN Bigram %": 77.68,
+        "Accuracy of KNN Trigram %": 78.79
       },
       {
         "Experiments": "Results on Baby",
-        "Unfair negative reviews % of LR": 2.33,
-        "Unfair neutral reviews % of LR": 0.26,
-        "Unfair positive reviews % of LR": 80.87,
-        "Accuracy of LR %": 80.45
+        "Unfair negative reviews % of KNN": 4.88,
+        "Unfair neutral reviews % of KNN": 3.15,
+        "Unfair positive reviews % of KNN": 77.41,
+        "Accuracy of KNN Bigram %": 76.17,
+        "Accuracy of KNN Trigram %": 77.55
       },
       {
         "Experiments": "Results on Pet_Supplies",
-        "Unfair negative reviews % of LR": 1.59,
-        "Unfair neutral reviews % of LR": 0.01,
-        "Unfair positive reviews % of LR": 88.97,
-        "Accuracy of LR %": 79.64
+        "Unfair negative reviews % of KNN": 4.3,
+        "Unfair neutral reviews % of KNN": 2.25,
+        "Unfair positive reviews % of KNN": 80.56,
+        "Accuracy of KNN Bigram %": 76.84,
+        "Accuracy of KNN Trigram %": 78.01
+      }
+    ],
+    "A2_Teks_repeat_tabel11_accuracy_Clothing_Shoes_Jewelry.csv": [
+      {
+        "Algorithms": "Logistic Regression",
+        "Accuracy (%)": 80.91,
+        "Training instances": 195050,
+        "Testing instances evaluated": 83603,
+        "Testing holdout total": 83603,
+        "Build time (seconds)": 27.64,
+        "Testing time (seconds)": 5.23
+      }
+    ],
+    "A2_Teks_repeat_tabel13_accuracy_Baby.csv": [
+      {
+        "Algorithms": "Logistic Regression",
+        "Accuracy (%)": 80.31,
+        "Training instances": 112381,
+        "Testing instances evaluated": 48351,
+        "Testing holdout total": 48351,
+        "Build time (seconds)": 12.78,
+        "Testing time (seconds)": 2.19
+      }
+    ],
+    "A2_Teks_repeat_tabel15_accuracy_Pet_Supplies.csv": [
+      {
+        "Algorithms": "Logistic Regression",
+        "Accuracy (%)": 79.52,
+        "Training instances": 110285,
+        "Testing instances evaluated": 47398,
+        "Testing holdout total": 47398,
+        "Build time (seconds)": 10.35,
+        "Testing time (seconds)": 3.03
+      }
+    ],
+    "A2_Teks_repeat_tabel16_ringkasan_unfair_reviews.csv": [
+      {
+        "Experiments": "Results on Clothing_Shoes_Jewelry",
+        "Unfair negative reviews % of LR": 2.98,
+        "Unfair neutral reviews % of LR": 0.23,
+        "Unfair positive reviews % of LR": 78.86,
+        "Accuracy of LR %": 80.91
+      },
+      {
+        "Experiments": "Results on Baby",
+        "Unfair negative reviews % of LR": 2.29,
+        "Unfair neutral reviews % of LR": 0.05,
+        "Unfair positive reviews % of LR": 81.8,
+        "Accuracy of LR %": 80.31
+      },
+      {
+        "Experiments": "Results on Pet_Supplies",
+        "Unfair negative reviews % of LR": 1.7,
+        "Unfair neutral reviews % of LR": 0.05,
+        "Unfair positive reviews % of LR": 88.03,
+        "Accuracy of LR %": 79.52
       }
     ],
     "A4_Dokumen_jurnal3_audit_repeated_task1.csv": [
@@ -4007,7 +4728,7 @@
     ]
   },
   "bda_nibras_eval": {
-    "evaluated_at": "2026-12-07 07:02:56",
+    "evaluated_at": "2026-12-13 13:18:35",
     "n_catalog_products": 251,
     "n_with_real_photo": 251,
     "n_top_pick": 76,
@@ -4017,10 +4738,12 @@
     "native_price_dbi": 0.4391,
     "native_price_chi": 449.24,
     "precision_at_1": 0.8805,
-    "precision_at_5": 0.8454,
+    "precision_at_5": 0.8462,
     "hit_rate_at_5": 0.996,
-    "map_at_5": 0.9139,
-    "mean_similar_cosine": 0.626,
-    "mean_sarimbit_harmony": 0.9695
+    "map_at_5": 0.9128,
+    "mean_similar_cosine": 0.6259,
+    "mean_sarimbit_harmony": 0.9695,
+    "n_golden_skus": 148,
+    "mean_eco_score": 0.6424
   }
 }

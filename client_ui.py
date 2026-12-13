@@ -218,7 +218,8 @@ def render_product_card(row, show_match=False, show_rag=False, rank_num=None):
         seg_raw = str(row.get("Segmen_Harga_AE_Live", "-")).split("(")[0].strip()
         seg_txt = html.escape(seg_raw)
         stat_txt = html.escape(str(row.get("Status_Rekomendasi", "-")))
-        st.caption(f"Kelas Harga: `{seg_txt}` | `{stat_txt}`")
+        eco_cls = html.escape(str(row.get("Eco_Score_Class", "M") or "M"))
+        st.caption(f"Kelas Harga: `{seg_txt}` | `{stat_txt}` | Eco: `{eco_cls}`")
 
 
 def _render_card_panel(tag, title, detail):
@@ -335,14 +336,22 @@ def render_main_app():
 
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
                 t1, t2, t3 = st.columns(3)
-                t1.metric("Hierarki Visual", f"{info['l1_pred']} / {info['l2_pred']}")
+                t1.metric("Hierarki Visual (M07)", f"{info['l1_pred']} / {info['l2_pred']}")
                 t2.metric("Sub-Tipe & Keyakinan", f"{info['l3_pred']} ({info['cnn_conf']:.2f})")
                 _sv = info.get("svm_sentiment_score")
-                t3.metric("Sentimen Catatan", f"{_sv:.3f}" if _sv is not None else "-")
+                t3.metric("Sentimen Catatan (M08)", f"{_sv:.3f}" if _sv is not None else "-")
                 st.caption(f"Engine Visual: `{info['visual_engine']}` | Engine Catatan: `{info['svm_engine']}`")
+                tpipe = info.get("tab1_pipeline") or {}
+                if tpipe:
+                    st.caption(
+                        f"Orkestrasi 5 Model Gambar: M07 `{tpipe.get('M07_CNN_Adapter', '-')}` | "
+                        f"M01 UMDA `{tpipe.get('M01_UMDA_Align', '-')}` | M10 HOG `{tpipe.get('M10_HOG_Silhouette', '-')}` | "
+                        f"M04 VPKNN `{tpipe.get('M04_VPKNN_Top', '-')}` | M13 RF-Fusion `{tpipe.get('M13_RF_Fusion', '-')}`"
+                    )
                 if not top_m.empty:
+                    show_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "M01_UMDA_Score", "M10_HOG_Silhouette", "M04_VPKNN_Rank", "Match_Visual", "Match_Teks", "Match_Score") if c in top_m.columns]
                     st.dataframe(
-                        top_m[["product_id", "product_name", "Match_Visual", "Match_Teks", "Match_Score"]],
+                        top_m[show_cols],
                         width="stretch",
                         hide_index=True,
                     )
@@ -401,9 +410,14 @@ def render_main_app():
             if res_t.get("class_probs"):
                 st.bar_chart(pd.DataFrame({"Peluang": res_t["class_probs"]}))
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
+                s1, s2, s3 = st.columns(3)
+                s1.metric("Stage 1: Trust Review (M05)", f"{res_t.get('m05_trust_flag', '-')}", delta=f"Skor {res_t.get('m05_trust_score', 0):.2f}")
+                s2.metric("Stage 3: Emosi (M14)", res_t.get("m14_emotion", "-"))
+                s3.metric("Stage 4: Klaster Topik (M02)", res_t.get("m02_topic_cluster", "-"))
                 st.caption(
-                    f"Engine Aktif: `{res_t['engine']}` | Skor Sentimen: `{res_t['skor_sentimen_svm']:.4f}` | "
-                    f"Skor Gabungan Rating+Sentimen: `{res_t['skor_cascading']:.4f}`"
+                    f"Stage 2 Engine (M08): `{res_t['engine']}` | Skor Sentimen: `{res_t['skor_sentimen_svm']:.4f}` | "
+                    f"Gabungan Rating+Sentimen: `{res_t['skor_cascading']:.4f}` | "
+                    f"Atribut Busana (M14): `{', '.join(res_t.get('m14_attributes', []))}`"
                 )
 
     # ==================================================================
@@ -445,8 +459,11 @@ def render_main_app():
 
             with st.expander("Detail Teknis AI (Untuk Penguji)", expanded=False):
                 st.caption(f"Engine: `{rag_out['engine_mode']}` | Latensi Retrieval: `{rag_out['latency_ms']} ms`")
+                if not ret_df.empty:
+                    r_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "RAG_Similarity", "BM25_Score", "RRF_Score") if c in ret_df.columns]
+                    st.dataframe(ret_df[r_cols], width="stretch", hide_index=True)
                 doc_in = st.text_area(
-                    "Uji Klasterisasi Deskripsi Dokumen (Spherical AE-CM Amazon 2020):",
+                    "Uji Klasterisasi Deskripsi Dokumen (Subakti 2022 Spherical vMF-IDEC - Amazon 2020):",
                     value="Muslimah cotton modest gamis dress comfortable breathable sleeve for family Eid wear",
                     height=75,
                     key="doc_cluster_input",
@@ -503,22 +520,53 @@ def render_main_app():
                     render_product_card(sr)
 
         st.divider()
-        st.markdown("#### Padu Padan Busana Keluarga (Sarimbit)")
+        st.markdown("#### Padu Padan Busana Keluarga (Sarimbit), Substitusi & Eco-Score")
         prod_opts = [f"{r['product_id']} - {r['product_name']} ({r['category']})" for _, r in df_all.iterrows()]
         sel_p = st.selectbox("Pilih Produk Utama:", prod_opts)
         sel_pid = sel_p.split(" - ")[0].strip()
-        main_item, _, mix_df = server.get_product_and_recommendations(sel_pid)
+        main_item, sim_df, mix_df = server.get_product_and_recommendations(sel_pid)
         if main_item is not None:
+            eco_res = server.predict_eco_score(main_item)
             st.info(
-                f"**{main_item['product_name']}** (`{main_item['product_id']}`) | Harga: **{main_item['Harga_Display']}** | "
-                f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | Ulasan: {main_item.get('review_text', '-')}"
+                f"**{main_item['product_name']}** (`{main_item['product_id']}` | SKU `{main_item.get('Golden_SKU_ID', '-')}`) | "
+                f"Harga: **{main_item['Harga_Display']}** | Eco-Score (M06): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
+                f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | "
+                f"Ulasan: {main_item.get('review_text', '-')}"
             )
             if not mix_df.empty:
-                st.markdown("**Pasangan Keluarga yang Disarankan:**")
+                st.markdown("**1. Pasangan Komplementer Keluarga / Sarimbit (Lintas-Kategori M12):**")
                 mcols = st.columns(min(3, len(mix_df)))
                 for i, (_, mr) in enumerate(mix_df.iterrows()):
                     with mcols[i]:
                         render_product_card(mr)
+            if not sim_df.empty:
+                st.markdown("**2. Alternatif Substitusi Sejenis (Satu Kategori M12):**")
+                scols_sub = st.columns(min(3, len(sim_df)))
+                for i, (_, sr_sub) in enumerate(sim_df.iterrows()):
+                    with scols_sub[i]:
+                        render_product_card(sr_sub)
+
+        with st.expander("Panel Analitik Staf Internal (Prediksi Konversi M03 & Churn M15)", expanded=False):
+            st.caption("Simulasi CRM & Clickstream internal berbasis model Numerik A1 (M03 Transformer) dan A5 (M15 XGBoost).")
+            stf1, stf2 = st.columns(2)
+            with stf1:
+                st.markdown("**Prediksi Peluang Konversi Sesi (M03)**")
+                pv = st.slider("Jumlah Halaman Dilihat:", 1, 40, 10, key="m03_pv")
+                prodv = st.slider("Produk Diklik:", 0, 20, 5, key="m03_prodv")
+                atc = st.slider("Masuk Keranjang (Add-to-Cart):", 0, 5, 1, key="m03_atc")
+                br = st.slider("Bounce Rate:", 0.0, 1.0, 0.20, 0.05, key="m03_br")
+                c_res = server.predict_clickstream_conversion(pv, prodv, 160, atc, br)
+                st.metric("Peluang Konversi Sesi", f"{c_res['conversion_prob']*100:.1f}%", delta=c_res["intent_segment"])
+                st.caption(f"Saran Tindakan: {c_res['recommended_action']}")
+            with stf2:
+                st.markdown("**Prediksi Risiko Customer Churn (M15)**")
+                rec_d = st.slider("Hari Sejak Transaksi Terakhir:", 1, 240, 45, key="m15_rec")
+                freq_o = st.slider("Frekuensi Belanja:", 1, 20, 3, key="m15_freq")
+                spend_o = st.number_input("Total Belanja (Rp):", 50000, 10000000, 650000, 50000, key="m15_spend")
+                comp_o = st.slider("Jumlah Komplain:", 0, 5, 0, key="m15_comp")
+                ch_res = server.predict_churn_risk(rec_d, freq_o, spend_o, comp_o)
+                st.metric("Risiko Churn Pelanggan", f"{ch_res['churn_prob']*100:.1f}%", delta=f"Risiko {ch_res['risk_level']}")
+                st.caption(f"Rekomendasi Promo: {ch_res['retention_promo']}")
 
     # ==================================================================
     # TAB 5: DASHBOARD EVALUASI 15+1 & PEMISAHAN JUARA VS ENGINE PRODUKSI
@@ -547,33 +595,45 @@ def render_main_app():
                                 ci.get("Metrik", "-"),
                             )
 
-        st.markdown("#### 2. Engine Produksi Katalog Nibras (Aktif pada Tab 1-4)")
+        st.markdown("#### 2. Engine Produksi & Integrasi Multi-Anggota M01-M16 (Aktif pada Tab 1-4)")
         st.caption(
-            "Dipilih berdasar kompatibilitas skema busana Nibras House (foto RGB 3-level, ulasan teks sentiment, korpus deskripsi RAG, dan harga Rupiah IDR)."
+            "Seluruh 15 notebook anggota (M01-M15) plus 1 orkestrator PySpark (M16) terhubung secara 2-lapis. "
+            "Catatan transparansi: A2 Numerik GBRT (.joblib 91,85 MB melebihi batas 50 MB GitHub) dijalankan via Batch Pre-Inference + kalibrasi Eco-Score M06 ringan."
         )
         prod_engines = [
             {
-                "Tab / Layanan": "Tab 1 - Visual 3-Level & Search",
-                "Engine Aktif": "A3 Modified Condition-CNN (EfficientNetB0 + GAP + CPWM)",
-                "Skema & Alasan Teknis": "Memproses foto RGB 224x224 berhierarki 3-level (L1->L2->L3, Acc L3=0,9129, -99,17% param) + embedding 1280-D; berbeda dari HOG Fashion-MNIST abu-abu 28x28 (A4) atau VPKNN (A2).",
+                "Tab / Layanan": "Modul 0 - Deduplikasi Katalog",
+                "Model Terhubung": "M11 (A4 Teks H-UPM-Merge)",
+                "Skema & Peran Nyata": "Menyatukan varian judul produk Nibras ke 148 Golden SKU (GSKU-001..148) pada Analytical Store.",
             },
             {
-                "Tab / Layanan": "Tab 2 - Sentimen Ulasan EN/ID",
-                "Engine Aktif": "A3 Hybrid TF-IDF(1,2) + L2-SLF/DSF SVM RBF + Leksikon ID",
-                "Skema & Alasan Teknis": "Memberikan probabilitas sentimen terkalibrasi (Elec W-F1=0,7921, Auto W-F1=0,8499); berbeda dari pencocokan judul SKU (A4) atau klastering tanpa label (A1).",
+                "Tab / Layanan": "Tab 1 - Cari dari Foto (5 Model Gambar)",
+                "Model Terhubung": "M07 (A3) + M01 (A1) + M10 (A4) + M04 (A2) + M13 (A5)",
+                "Skema & Peran Nyata": "Condition-CNN ONNX + Domain Adapter + CIELAB (M07), Domain Align UMDA (M01), HOG Silhouette (M10), VPKNN Rank (M04), RF-Fusion (M13).",
             },
             {
-                "Tab / Layanan": "Tab 3 - Klasterisasi Dokumen & RAG",
-                "Engine Aktif": "A3 Spherical AE-CM vMF (W_enc) + FAISS IndexFlatIP RAG Offline",
-                "Skema & Alasan Teknis": "Menggabungkan proyeksi topik Amazon 2020 (FAISS P@5=0,9384) dan indeks semantik 64-D offline atas 251 dokumen katalog Nibras dengan latensi milidetik.",
+                "Tab / Layanan": "Tab 2 - Analisis Ulasan (4 Stage)",
+                "Model Terhubung": "M05 (A2) -> M08 (A3) -> M14 (A5) -> M02 (A1)",
+                "Skema & Peran Nyata": "Filter bias review (M05), SVM RBF / Leksikon ID (M08), Emosi & Atribut Busana (M14), Klaster Topik Ulasan (M02).",
             },
             {
-                "Tab / Layanan": "Tab 4 - Harga IDR & Sarimbit HSV",
-                "Engine Aktif": "Native Price K-Means++ (k=3) + Harmoni Warna HSV (Zhou 2019)",
-                "Skema & Alasan Teknis": "Dikalibrasi pada distribusi Rupiah Nibras (Sil=0,7412, DBI=0,4391) dan harmoni warna lintas kategori (96,95%); XGBoost (A5) & Transformer (A1) memodelkan fraud/sesi non-IDR.",
+                "Tab / Layanan": "Tab 3 - Tanya Asisten Belanja (RAG)",
+                "Model Terhubung": "M09 (A3 Subakti 2022) + M12 (A4) + M11 (A4)",
+                "Skema & Peran Nyata": "FAISS IndexFlatIP + Spherical vMF-IDEC (AG News ACC=88,76%) digabung BM25 Adaptive RRF k=60 (M12) & Golden SKU (M11).",
+            },
+            {
+                "Tab / Layanan": "Tab 4A & 4B - Harga, Eco, Compat, CRM",
+                "Model Terhubung": "M16 (Tim) + M12 (A4) + M06 (A2) + M03 (A1) + M15 (A5)",
+                "Skema & Peran Nyata": "Native Price K-Means++ (Sil=0,7412), Complementary vs Substitute (M12), Eco-Score XS-XNS (M06), Panel Staf Clickstream M03 & Churn M15.",
             },
         ]
         st.dataframe(pd.DataFrame(prod_engines), width="stretch", hide_index=True)
+
+        manifest = eval_rep.get("member_manifest") or {}
+        if isinstance(manifest.get("models"), dict) and manifest["models"]:
+            with st.expander("Peta Koneksi Aktif 16 Model (M01-M16)", expanded=False):
+                m_rows = [{"ID": k, **v} for k, v in manifest["models"].items()]
+                st.dataframe(pd.DataFrame(m_rows), width="stretch", hide_index=True)
 
         # 3. EVALUASI BDA 251 PRODUK NIBRAS
         be = eval_rep.get("bda_eval_nibras") or {}
@@ -627,17 +687,19 @@ def render_main_app():
                         "Section 2 (Modifikasi Ilmiah)": _format_metrics_dict(mj.get("section2_modifikasi", {})),
                     })
                 elif mod_name == "Dokumen":
-                    r10k_rep = (mj.get("section1_repeat_r10k") or {}).get("selected_by_Lsp", {})
+                    s1_ag = mj.get("section1_repeat_agnews") or {}
+                    s2_ag = mj.get("section2_modifikasi_agnews") or {}
+                    s2_amz = (mj.get("section2_amazon_catalog") or {}).get("modifikasi") or {}
                     mod_rows.append({
-                        "Modalitas / Domain": "Dokumen - R10K (Boubekki 2021)",
-                        "Section 1 (Repeat Jurnal)": _format_metrics_dict(r10k_rep),
-                        "Section 2 (Modifikasi Ilmiah)": _format_metrics_dict(mj.get("section2_modifikasi_r10k", {})),
+                        "Modalitas / Domain": "Dokumen - AG News (Subakti et al. 2022)",
+                        "Section 1 (Repeat Jurnal)": _format_metrics_dict(s1_ag),
+                        "Section 2 (Modifikasi Ilmiah)": _format_metrics_dict(s2_ag),
                     })
-                    if mj.get("section2_modifikasi_amazon_catalog"):
+                    if s2_amz:
                         mod_rows.append({
-                            "Modalitas / Domain": "Dokumen - Amazon Product Catalog 2020",
-                            "Section 1 (Repeat Jurnal)": "(Korpus Aplikasi Lanjutan)",
-                            "Section 2 (Modifikasi Ilmiah)": _format_metrics_dict(mj.get("section2_modifikasi_amazon_catalog", {})),
+                            "Modalitas / Domain": "Dokumen - Amazon Product Catalog 2020 (Top-7)",
+                            "Section 1 (Repeat Jurnal)": _format_metrics_dict((mj.get("section2_amazon_catalog") or {}).get("repeat") or {}),
+                            "Section 2 (Modifikasi Ilmiah)": _format_metrics_dict(s2_amz),
                         })
             if mod_rows:
                 st.dataframe(pd.DataFrame(mod_rows), width="stretch", hide_index=True)
@@ -662,7 +724,7 @@ def render_main_app():
         st_rows = [
             {"Komponen": "Modalitas Gambar (Kolisnik 2021) - Modified Condition-CNN (ONNX Runtime)", "Status": "Siap Live" if ms.get("condition_cnn_file") else "Menunggu"},
             {"Komponen": "Modalitas Teks (Rintyarna 2019) - Hybrid SVM RBF (.pkl)", "Status": "Siap Live" if ms.get("svm_rbf") else "Menunggu"},
-            {"Komponen": "Modalitas Dokumen (Boubekki 2021) - Spherical AE-CM + FAISS", "Status": "Siap Live" if ms.get("doc_aecm") else "Menunggu"},
+            {"Komponen": "Modalitas Dokumen (Subakti et al. 2022) - BGE-base Spherical vMF-IDEC + FAISS", "Status": "Siap Live" if ms.get("doc_aecm") else "Menunggu"},
             {"Komponen": "Segmentasi Numerik - Native Nibras K-Means++ (.pkl)", "Status": "Siap Live" if ms.get("nibras_price_kmeans") else "Menunggu"},
             {"Komponen": "Integrasi File ke-16 PySpark 1x Load & JOIN (15/15 Lengkap)", "Status": "Terhubung" if uni else "Menunggu"},
             {"Komponen": "Memori Proses Runtime (Batas Container 1024 MB)", "Status": f"{ram_live:.1f} MB" if ram_live is not None else "-"},
