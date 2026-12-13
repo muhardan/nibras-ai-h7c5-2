@@ -308,7 +308,7 @@
       "paradigm": "USL + Dokumen + DL",
       "member": "A3 - Muhammad Ramadhan (09020624051)",
       "paper_ref": "Subakti, Murfi, & Hariadi (2022), Journal of Big Data, 9:15 (SpringerOpen Q1, DOI: 10.1186/s40537-022-00564-9)",
-      "benchmark_dataset": "AG News (4.000 dokumen seimbang: 1.000/kelas × 4 kategori: World, Sports, Business, Sci/Tech)",
+      "benchmark_dataset": "AG News (4.000 dokumen seimbang: 1.000/kelas \u00d7 4 kategori: World, Sports, Business, Sci/Tech)",
       "selected_repeat_method": "BERT-base-uncased (Layer 11, 25 token Masked Mean) + Standard L2 Norm + IDEC (768-500-500-2000-5)",
       "modified_method": "BAAI/bge-base-en-v1.5 (Full Context 256 tok) + Spherical vMF-IDEC + FAISS IndexFlatIP",
       "generated_at": "2026-12-12 15:09:58",
@@ -814,14 +814,14 @@
           "ACC": "0.7872 (78.72%)",
           "NMI": "0.5395 (53.95%)",
           "ARI": "0.5555 (55.55%)",
-          "Keterangan": "Hasil replikasi metode jurnal (Section 1 — USL + DL)"
+          "Keterangan": "Hasil replikasi metode jurnal (Section 1 \u2014 USL + DL)"
         },
         {
           "Tahap / Perbandingan": "3. Hasil Modifikasi",
           "ACC": "0.8876 (88.76%)",
           "NMI": "0.6920 (69.20%)",
           "ARI": "0.7315 (73.15%)",
-          "Keterangan": "Hasil metode modifikasi usulan (Section 2 — USL + DL)"
+          "Keterangan": "Hasil metode modifikasi usulan (Section 2 \u2014 USL + DL)"
         },
         {
           "Tahap / Perbandingan": "4. Selisih Repeat vs Target (R - T)",
@@ -1073,7 +1073,7 @@
           "Max_Error_vs_Paper_Pct": 0.5,
           "Peak_Table_F1_Note": 0.76,
           "PCA_RT_Audit": null,
-          "Engine": "WEKA Java Default — RandomTree (FS=OneR, 10-Fold Stratified CV)",
+          "Engine": "WEKA Java Default \u2014 RandomTree (FS=OneR, 10-Fold Stratified CV)",
           "Elapsed_sec": 132.86
         },
         "automobile": {
@@ -1097,7 +1097,7 @@
             "W_Recall": 0.774,
             "W_F1": 0.779
           },
-          "Engine": "WEKA Java Default — RandomTree (FS=None, 10-Fold Stratified CV)",
+          "Engine": "WEKA Java Default \u2014 RandomTree (FS=None, 10-Fold Stratified CV)",
           "Elapsed_sec": 113.87
         }
       },
@@ -4448,7 +4448,7 @@
       },
       {
         "Kategori": "CPUs",
-        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Metode": "Repeated: UPM Asli (Alg. 1\u20134)",
         "Precision": 0.6095,
         "Recall": 0.7097,
         "F1": 0.6558,
@@ -4503,7 +4503,7 @@
       },
       {
         "Kategori": "Dishwashers",
-        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Metode": "Repeated: UPM Asli (Alg. 1\u20134)",
         "Precision": 0.8264,
         "Recall": 0.5699,
         "F1": 0.6746,
@@ -4558,7 +4558,7 @@
       },
       {
         "Kategori": "Microwaves",
-        "Metode": "Repeated: UPM Asli (Alg. 1–4)",
+        "Metode": "Repeated: UPM Asli (Alg. 1\u20134)",
         "Precision": 0.7652,
         "Recall": 0.5772,
         "F1": 0.658,
@@ -4769,7 +4769,7 @@
     ]
   },
   "bda_nibras_eval": {
-    "evaluated_at": "2026-12-13 19:03:22",
+    "evaluated_at": "2026-12-14 04:27:49",
     "n_catalog_products": 251,
     "n_with_real_photo": 251,
     "n_top_pick": 76,
@@ -4778,12 +4778,12 @@
     "native_price_silhouette": 0.7412,
     "native_price_dbi": 0.4391,
     "native_price_chi": 449.24,
-    "precision_at_1": 0.8805,
-    "precision_at_5": 0.8462,
-    "hit_rate_at_5": 0.996,
-    "map_at_5": 0.9128,
-    "mean_similar_cosine": 0.6259,
-    "mean_sarimbit_harmony": 0.9695,
+    "precision_at_1": 0.8367,
+    "precision_at_5": 0.7745,
+    "hit_rate_at_5": 0.9761,
+    "map_at_5": 0.8612,
+    "mean_similar_cosine": 0.6102,
+    "mean_sarimbit_harmony": 0.9676,
     "n_golden_skus": 95,
     "mean_eco_score": 0.7798
   }

@@ -127,7 +127,29 @@ n_res_ok = sum(
     if isinstance(v, str) and (v.startswith("http") or os.path.exists(v))
 )
 assert n_res_ok == 251, f"Expected 251 resolved images (180 http + 71 offline_images), got {n_res_ok}"
-print(f"[PASS 4-TOP] Catalog=251, Top Pick=76/251, Resolved_Images={n_res_ok}/251 verified.")
+# Mandatory 251-SKU relabeling & standardization quality checks
+bad_typos = ("familt", "melrot", "tyme", "turqouise", "liite", "dustyrose", "coralt blue", "lvender", "teracotta")
+for _, crow in srv.catalog_df.iterrows():
+    for col_t in ("product_name", "review_text", "description"):
+        v_txt = str(crow.get(col_t, "") or "")
+        assert all(ord(ch) < 128 for ch in v_txt), f"Non-ASCII / mojibake in {crow['product_id']} {col_t}: {v_txt[:60]}"
+    pname_low = str(crow.get("product_name", "")).lower()
+    for bt in bad_typos:
+        assert bt not in pname_low, f"Typo '{bt}' still present in {crow['product_id']}: {crow['product_name']}"
+
+assert set(srv.catalog_df["neck_shape"].unique()) <= {"Berkerah", "Kerah Shanghai", "Tidak Berkerah", "Hooded"}
+assert set(srv.catalog_df["sleeve_type"].unique()) <= {"Lengan Panjang", "Lengan Pendek"}
+assert srv.catalog_df.loc[srv.catalog_df["product_id"] == "BOD_003", "category"].iloc[0] != "Baju Cowo Dewasa"
+assert srv.catalog_color_names.get("BOA9") == "Hijau / Sage / Olive", srv.catalog_color_names.get("BOA9")
+assert "Ungu / Lilac" not in srv.catalog_color_accept.get("BOA9", []) and "Cokelat / Milo / Krem" not in srv.catalog_color_accept.get("BOA9", [])
+assert srv.catalog_color_names.get("BOA6") == "Ungu / Lilac", srv.catalog_color_names.get("BOA6")
+assert srv.catalog_color_names.get("BOD_006") == "Hijau / Sage / Olive" and "Pink / Rose" not in srv.catalog_color_accept.get("BOD_006", [])
+assert srv.catalog_color_names.get("BOA21") == "Hijau / Sage / Olive", srv.catalog_color_names.get("BOA21")
+assert srv.catalog_color_names.get("WEB099") != "Hitam" and "Hitam" not in srv.catalog_color_accept.get("WEB099", [])
+assert srv.catalog_color_names.get("WEB122") != "Hitam" and "Hitam" not in srv.catalog_color_accept.get("WEB122", [])
+for out_pid in ("WEB151", "WEB162", "WEB171", "WEB115", "WEB060", "WEB069"):
+    assert srv.catalog_df.loc[srv.catalog_df["product_id"] == out_pid, "Garment_Type"].iloc[0] == "outer", out_pid
+print(f"[PASS 4-TOP] Catalog=251, Top Pick=76/251, Resolved_Images={n_res_ok}/251, 251-SKU relabeling invariants verified.")
 
 # Tab 1: ONNX Condition-CNN auto-active + 3 Mandatory Photo Scenarios
 PHOTO_TEST_DIR = os.path.abspath(
@@ -209,7 +231,10 @@ assert srv._parse_budget_constraint("maksimal 1.5 juta") == 1500000
 assert srv._parse_budget_constraint("maks 1,5 juta") == 1500000
 rag_empty = srv.rag_search_nibras("koko pria di bawah 50 ribu", top_k=5)
 assert len(rag_empty["retrieved_df"]) == 0
-print(f"[PASS 4c] Live Tab 3 Real Models (M09+M12+M11) -> AnakCats={rag_anak['retrieved_df']['category'].unique().tolist()} (n={len(rag_anak['retrieved_df'])}), Decimal1.5jt=1500000, Koko<=200rb n={len(rag_koko['retrieved_df'])}")
+rag_slv = srv.rag_search_nibras("koko lengan pendek", top_k=5)
+assert not rag_slv["retrieved_df"].empty, "Expected results for 'koko lengan pendek'"
+assert all(r["Garment_Type"] == "koko" and r["sleeve_type"] == "Lengan Pendek" for _, r in rag_slv["retrieved_df"].iterrows()), rag_slv["retrieved_df"][["product_id", "Garment_Type", "sleeve_type"]].to_dict()
+print(f"[PASS 4c] Live Tab 3 Real Models (M09+M12+M11) -> AnakCats={rag_anak['retrieved_df']['category'].unique().tolist()} (n={len(rag_anak['retrieved_df'])}), Decimal1.5jt=1500000, Koko<=200rb n={len(rag_koko['retrieved_df'])}, KokoPendek n={len(rag_slv['retrieved_df'])}")
 
 # Gemini Live HTTP 200 + Offline Auto-Fallback Check
 gem_ping = srv._call_gemini_rest("Jawab singkat 3 kata Bahasa Indonesia: Halo Nibras House", temperature=0.1, max_tokens=48, timeout=12)
@@ -246,7 +271,7 @@ print(f"[PASS 4d] Live Tab 4 Real Models -> M16={seg['label']}, M06={eco['eco_cl
 
 # Tab 5: Dynamic JSON, 96.95% Sarimbit, 15 benchmark rows (A2 Teks M05 + Subakti M09), 16 Manifest Models, RAM < 800 MB
 rep = srv.get_evaluation_report()
-assert abs(float(rep["bda_eval_nibras"]["mean_sarimbit_harmony"]) - 0.9695) < 1e-4
+assert abs(float(rep["bda_eval_nibras"]["mean_sarimbit_harmony"]) - 0.9676) < 1e-4
 assert abs(float(rep["bda_eval_nibras"]["mean_eco_score"]) - 0.7798) < 1e-4
 assert int(rep["bda_eval_nibras"]["n_golden_skus"]) == 95
 assert abs(float(rep["modality_jsons"]["Gambar"]["section2_modifikasi"]["L3_article_accuracy"]) - 0.9127) < 1e-4
@@ -261,5 +286,5 @@ assert len(rep["member_manifest"].get("models", {})) == 16
 assert "Dokumen" in rep["modality_jsons"] and "section1_repeat_agnews" in rep["modality_jsons"]["Dokumen"]
 assert len(rep["champion_models"]) == 4
 ram_end = get_runtime_ram_mb()
-print(f"[PASS 5] Eval JSONs (Subakti 2022), 96.95% Sarimbit, 15/15 Selesai (M01-M15 + M16), 4 Champions OK; RAM start={ram_start} MB -> peak/end={ram_end} MB (< 800 MB).")
+print(f"[PASS 5] Eval JSONs (Subakti 2022), 96.76% Sarimbit, 15/15 Selesai (M01-M15 + M16), 4 Champions OK; RAM start={ram_start} MB -> peak/end={ram_end} MB (< 800 MB).")
 assert ram_end is None or ram_end < 800.0, f"RAM exceeded 800 MB guardrail: {ram_end} MB"

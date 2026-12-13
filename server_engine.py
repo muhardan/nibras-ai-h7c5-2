@@ -243,13 +243,13 @@ BUCKET_PROTOTYPE_LAB = {
 COLOR_KEYWORDS = {
     "Hitam": ("jetblack", "jet black", "black", "hitam"),
     "Putih": ("broken white", "off white", "ivory", "white", "putih"),
-    "Abu-abu": ("charcoal", "ash", "smoke", "silver", "grey", "gray", "abu"),
+    "Abu-abu": ("charcoal", "ash", "smoke", "silver", "flint", "grey", "gray", "abu"),
     "Navy / Biru Tua": ("midnight blue", "navy", "dongker"),
     "Biru / Denim": ("sky blue", "baby blue", "steel blue", "blue", "biru", "denim", "ice"),
-    "Hijau / Sage / Olive": ("mint", "sage", "olive", "army", "matcha", "emerald", "teal", "tosca", "toska", "moss", "green", "hijau"),
-    "Merah / Maroon": ("maroon", "marun", "burgundy", "merah", "red", "crimson"),
-    "Pink / Rose": ("rose gold", "rosegold", "dusty pink", "dusty rose", "pink", "rose", "dusty", "blush", "peach", "coral", "salmon"),
-    "Cokelat / Milo / Krem": ("taupe", "choco", "chocolate", "espresso", "latte", "oat", "caramel", "khaki", "beige", "sand", "cinnamon", "terracotta", "terracota", "teracotta", "brown", "cokelat", "coklat", "milo", "cream", "krem", "mocca", "mocha", "truffle", "vanilla", "bronze", "tan", "camel", "nude", "coffee"),
+    "Hijau / Sage / Olive": ("mint", "sage", "olive", "army", "matcha", "emerald", "teal", "tosca", "toska", "moss", "turquoise", "thyme", "green", "hijau"),
+    "Merah / Maroon": ("maroon", "marun", "burgundy", "merlot", "ruby", "merah", "red", "crimson"),
+    "Pink / Rose": ("rose gold", "rosegold", "dusty rose", "rose wood", "rosewood", "dusty pink", "pink", "rose", "dusty", "blush", "peach", "coral", "apricot", "salmon"),
+    "Cokelat / Milo / Krem": ("toasted nut", "mahogany", "coksu", "taupe", "choco", "chocolate", "espresso", "latte", "oat", "caramel", "khaki", "beige", "sand", "cinnamon", "terracotta", "terracota", "teracotta", "brown", "cokelat", "coklat", "milo", "cream", "krem", "mocca", "mocha", "truffle", "vanilla", "bronze", "tan", "camel", "nude", "coffee"),
     "Kuning / Mustard": ("mustard", "kunyit", "yellow", "kuning", "gold"),
     "Ungu / Lilac": ("lilac", "lavender", "taro", "plum", "purple", "ungu", "violet", "mauve"),
 }
@@ -261,12 +261,14 @@ def keyword_color_buckets(text):
         return []
     out = []
     has_rose_gold = bool(re.search(r"\b(?:rose gold|rosegold)\b", norm))
+    norm_pink = re.sub(r"\bdusty\s+(?:olive|green|blue|grey|gray)\b", " ", norm)
     for b, kws in COLOR_KEYWORDS.items():
         if b == "Kuning / Mustard" and has_rose_gold:
             kws_eff = tuple(k for k in kws if k != "gold")
         else:
             kws_eff = kws
-        if kws_eff and re.search(r"\b(?:" + "|".join(re.escape(k) for k in kws_eff) + r")\b", norm):
+        target_str = norm_pink if b == "Pink / Rose" else norm
+        if kws_eff and re.search(r"\b(?:" + "|".join(re.escape(k) for k in kws_eff) + r")\b", target_str):
             out.append(b)
     return out
 
@@ -589,6 +591,8 @@ class NibrasRecommendationServer:
         for col, default in [
             ("product_id", ""), ("product_name", "Produk Nibras"), ("category", "Baju Cewe Dewasa"),
             ("neck_shape", "-"), ("sleeve_type", "-"), ("review_text", "-"), ("description", ""),
+            ("garment_type", ""), ("primary_color", ""), ("secondary_color", ""),
+            ("motif_desain", "Polos"), ("visual_caption", ""),
             ("image_url", ""), ("source_url", ""), ("Pred_Visual_Class", "Apparel"),
             ("Pred_Visual_L1", "Apparel"), ("Pred_Visual_L2", "Topwear"), ("Pred_Visual_L3", "Kurtas"),
             ("Status_Rekomendasi", "Rekomendasi Standar"), ("Segmen_Harga_Nibras", "Standar"),
@@ -598,6 +602,8 @@ class NibrasRecommendationServer:
         ]:
             if col not in df.columns:
                 df[col] = default
+            else:
+                df[col] = df[col].fillna(default)
 
         for num_col, default in [
             ("price_idr", 0.0), ("rating", 4.7), ("Skor_Sentimen_SVM", 0.75),
@@ -624,19 +630,23 @@ class NibrasRecommendationServer:
         df["Segmen_Harga_AE_Live"] = df.apply(
             lambda r: self.predict_price_segment_ae(r["price_idr"], r.get("category"))["label"], axis=1
         )
-        df["Garment_Type"] = [self._infer_garment_type(n, c) for n, c in zip(df["product_name"], df["category"])]
+        df["Garment_Type"] = [
+            gt.strip().lower() if str(gt or "").strip().lower() in ("koko", "gamis", "outer")
+            else self._infer_garment_type(n, c)
+            for n, c, gt in zip(df["product_name"], df["category"], df["garment_type"])
+        ]
         df["Resolved_Image"] = df.apply(self._find_best_image_for_row, axis=1)
         return df.reset_index(drop=True)
 
     @staticmethod
     def _infer_garment_type(product_name, category):
         n = str(product_name or "").lower()
+        if any(k in n for k in ("outer", "cardigan", "vest", "rompi", "jaket")):
+            return "outer"
         if "koko" in n or "kemeja" in n:
             return "koko"
         if any(k in n for k in ("gamis", "tunik", "dress", "blouse", "abaya")):
             return "gamis"
-        if any(k in n for k in ("vest", "rompi", "jaket")):
-            return "outer"
         return "koko" if re.search(r"cowo|cowok", str(category or "").lower()) else "gamis"
 
     def _find_best_image_for_row(self, row):
@@ -671,15 +681,19 @@ class NibrasRecommendationServer:
                 b_new = lab_to_bucket(d["lab"])
                 has_kw = bool(d.get("has_kw"))
                 sec_b = d.get("secondary_bucket")
+                prof_bucket = str(d.get("bucket") or "").strip()
+                prof_acc = list(d.get("accepted") or [])
                 self.catalog_lab[pid] = d["lab"]
-                self.catalog_color_names[pid] = d["bucket"] if has_kw else b_new
+                self.catalog_color_names[pid] = prof_bucket or b_new
                 self.catalog_secondary_color[pid] = sec_b
-                if has_kw:
-                    acc = list(d.get("accepted") or [])
+                if prof_acc:
+                    acc = prof_acc
+                elif prof_bucket:
+                    acc = [prof_bucket] + ([sec_b] if sec_b and sec_b != prof_bucket else [])
                 else:
                     acc = [b_new] + ([sec_b] if sec_b and sec_b != b_new else [])
                 self.catalog_color_accept[pid] = acc
-                self.catalog_has_kw[pid] = has_kw
+                self.catalog_has_kw[pid] = has_kw or bool(d.get("labeled_by"))
         except Exception:
             pass
 
@@ -1065,10 +1079,12 @@ class NibrasRecommendationServer:
         self.rag_corpus = [
             (
                 f"ID: {r['product_id']} | Nama: {r['product_name']} | Kategori: {r['category']} | "
-                f"Harga: {r['Harga_Display']} ({int(r['price_idr'])} IDR) | Segmen: {r['Segmen_Harga_AE_Live']} | "
-                f"Rating: {r['rating']:.1f}/5 | Kerah: {r['neck_shape']} | Lengan: {r['sleeve_type']} | "
-                f"Warna: {self.catalog_color_names.get(r['product_id'], 'Netral')} | "
-                f"Sumber: {r['Sumber_Katalog']} | Deskripsi: {r.get('description', '')} | "
+                f"Tipe: {r.get('Garment_Type', '-')} | Harga: {r['Harga_Display']} ({int(r['price_idr'])} IDR) | "
+                f"Segmen: {r['Segmen_Harga_AE_Live']} | Rating: {r['rating']:.1f}/5 | "
+                f"Kerah: {r['neck_shape']} | Lengan: {r['sleeve_type']} | Motif: {r.get('motif_desain', 'Polos')} | "
+                f"Warna: {str(r.get('primary_color', '') or '').strip() or self.catalog_color_names.get(r['product_id'], 'Netral')} | "
+                f"Warna Sekunder: {str(r.get('secondary_color', '') or '-') or '-'} | "
+                f"Sumber: {r['Sumber_Katalog']} | Deskripsi: {r.get('description', '')} | Visual: {r.get('visual_caption', '')} | "
                 f"Ulasan: {r.get('review_text', '')} | Sarimbit: {r.get('Mix_and_Match_Recommendation', '')}"
             )
             for _, r in self.catalog_df.iterrows()
@@ -1406,6 +1422,30 @@ class NibrasRecommendationServer:
                 0.36 * umda_scaled + 0.36 * color_sim + 0.16 * tprob + 0.12 * (0.35 * hog_sim + 0.30 * vpknn_sim + 0.35 * m13_cand_score),
                 4,
             )
+            # Design cue bonus (+0..+0.04) from Gemini style_notes + user_text (motif/sleeve/neck)
+            cue_src = " ".join([
+                str(vis_assist.get("style_notes", "") or "") if vis_assist else "",
+                str(vis_assist.get("sleeve_type", "") or "") if vis_assist else "",
+                str(vis_assist.get("neck_shape", "") or "") if vis_assist else "",
+                str(user_text or ""),
+            ]).lower()
+            design_bonus = np.zeros(len(df), dtype=np.float32)
+            if cue_src.strip():
+                motif_toks = [t for t in ("polos", "batik", "bordir", "bunga", "garis", "stripe", "etnik", "lipit", "ruffle", "kombinasi") if re.search(rf"\b{t}\b", cue_src)]
+                if motif_toks:
+                    m_vals = df["motif_desain"].astype(str).str.lower()
+                    design_bonus += np.where(m_vals.apply(lambda m: any(t in m for t in motif_toks)), 0.025, 0.0)
+                if re.search(r"\b(?:lengan pendek|pendek|short sleeve)\b", cue_src):
+                    design_bonus += np.where(df["sleeve_type"].astype(str).str.lower() == "lengan pendek", 0.015, 0.0)
+                elif re.search(r"\b(?:lengan panjang|panjang|long sleeve)\b", cue_src):
+                    design_bonus += np.where(df["sleeve_type"].astype(str).str.lower() == "lengan panjang", 0.015, 0.0)
+                if "kerah shanghai" in cue_src or "shanghai" in cue_src:
+                    design_bonus += np.where(df["neck_shape"].astype(str).str.lower() == "kerah shanghai", 0.01, 0.0)
+            rf_fusion = np.round(np.clip(rf_fusion + design_bonus, 0.0, 1.0), 4)
+            df["primary_color"] = [
+                str(r.get("primary_color", "") or "").strip() or self.catalog_color_names.get(r["product_id"], "-")
+                for _, r in df.iterrows()
+            ]
             df["Match_Visual"] = rf_fusion
             df["M01_UMDA_Score"] = np.round(umda_arr, 4)
             df["M10_HOG_Silhouette"] = np.round(hog_sim, 4)
@@ -1928,7 +1968,19 @@ class NibrasRecommendationServer:
             cats = ["Baju Cowok Anak", "Baju Cewe Anak"]
 
         req_colors = keyword_color_buckets(low)
-        return (list(dict.fromkeys(cats)) if cats else None), req_colors
+        req_sleeve = None
+        if re.search(r"\b(?:lengan\s+pendek|short\s+sleeve)\b", low):
+            req_sleeve = "Lengan Pendek"
+        elif re.search(r"\b(?:lengan\s+panjang|long\s+sleeve)\b", low):
+            req_sleeve = "Lengan Panjang"
+        req_neck = None
+        if re.search(r"\b(?:kerah\s+shanghai|shanghai)\b", low):
+            req_neck = "Kerah Shanghai"
+        elif re.search(r"\b(?:tidak\s+berkerah|tanpa\s+kerah)\b", low):
+            req_neck = "Tidak Berkerah"
+        elif re.search(r"\b(?:hooded|hoodie)\b", low):
+            req_neck = "Hooded"
+        return (list(dict.fromkeys(cats)) if cats else None), req_colors, req_sleeve, req_neck
 
     def rag_search_nibras(self, query, top_k=5, use_gemini=False):
         t0 = time.perf_counter()
@@ -1936,7 +1988,7 @@ class NibrasRecommendationServer:
         q_clean = str(query or "").strip() or "gamis ibu nyaman"
         q_low = q_clean.lower()
         budget = self._parse_budget_constraint(q_low)
-        req_cats, req_colors = self._parse_rag_constraints(q_low)
+        req_cats, req_colors, req_sleeve, req_neck = self._parse_rag_constraints(q_low)
 
         q_vec = None
         if self.rag_vectorizer is not None and self.rag_svd is not None:
@@ -1996,8 +2048,14 @@ class NibrasRecommendationServer:
             allowed_gtypes.add("koko")
         if re.search(r"\b(?:gamis|tunik|dress|abaya|blouse)\b", q_low):
             allowed_gtypes.add("gamis")
+        if re.search(r"\b(?:outer|cardigan|vest|rompi|jaket)\b", q_low):
+            allowed_gtypes.add("outer")
         if allowed_gtypes:
             cand_df = cand_df[cand_df["Garment_Type"].isin(allowed_gtypes)]
+        if req_sleeve:
+            cand_df = cand_df[cand_df["sleeve_type"] == req_sleeve]
+        if req_neck:
+            cand_df = cand_df[cand_df["neck_shape"] == req_neck]
         if req_colors:
             cand_df = cand_df[cand_df["product_id"].map(lambda p: bool(set(self.catalog_color_accept.get(p, [])) & set(req_colors)))]
         if budget is not None:

@@ -281,6 +281,19 @@ def render_product_card(row, show_match=False, show_rag=False, rank_num=None):
         if show_rag:
             rpct = int(round(max(0.0, float(row.get("RAG_Similarity", 0))) * 100))
             st.caption(f"Kesesuaian Pencarian: **{rpct}%**")
+        srv_ref = st.session_state["server_ref"]
+        col_raw = str(row.get("primary_color", "") or "").strip() or srv_ref.catalog_color_names.get(str(row.get("product_id", "")), "")
+        slv_raw = str(row.get("sleeve_type", "") or "").strip()
+        mtf_raw = str(row.get("motif_desain", "") or "").strip()
+        attr_parts = []
+        if col_raw and col_raw != "-":
+            attr_parts.append(f"Warna: {html.escape(col_raw)}")
+        if slv_raw and slv_raw != "-":
+            attr_parts.append(html.escape(slv_raw))
+        if mtf_raw and mtf_raw != "-":
+            attr_parts.append(f"Motif: {html.escape(mtf_raw)}")
+        if attr_parts:
+            st.caption(" | ".join(attr_parts))
         seg_raw = str(row.get("Segmen_Harga_AE_Live", "-")).split("(")[0].strip()
         seg_txt = html.escape(seg_raw)
         stat_txt = html.escape(str(row.get("Status_Rekomendasi", "-")))
@@ -432,7 +445,7 @@ def render_main_app():
                         f"Gemini Vision `{tpipe.get('Gemini_Vision', '-')}`"
                     )
                 if not top_m.empty:
-                    show_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "M01_UMDA_Score", "M10_HOG_Silhouette", "M04_VPKNN_Rank", "Match_Visual", "Match_Teks", "Match_Score") if c in top_m.columns]
+                    show_cols = [c for c in ("product_id", "Golden_SKU_ID", "product_name", "primary_color", "motif_desain", "M01_UMDA_Score", "M10_HOG_Silhouette", "M04_VPKNN_Rank", "Match_Visual", "Match_Teks", "Match_Score") if c in top_m.columns]
                     st.dataframe(
                         top_m[show_cols],
                         width="stretch",
@@ -655,9 +668,12 @@ def render_main_app():
             eco_res = server.predict_eco_score(main_item)
             b_eco_cls = str(main_item.get("Eco_Score_Class", "M") or "M")
             b_eco_val = float(main_item.get("Eco_Score_Val", 0.58))
+            main_col = str(main_item.get("primary_color", "") or "").strip() or server.catalog_color_names.get(str(main_item.get("product_id", "")), "-")
             st.info(
                 f"**{main_item['product_name']}** (`{main_item['product_id']}` | SKU `{main_item.get('Golden_SKU_ID', '-')}`) | "
                 f"Harga: **{main_item['Harga_Display']}** | "
+                f"Warna: `{main_col}` | Kerah: `{main_item.get('neck_shape', '-')}` | "
+                f"Lengan: `{main_item.get('sleeve_type', '-')}` | Motif: `{main_item.get('motif_desain', 'Polos')}` | "
                 f"Eco-Score Batch (M06 GBRT): **{b_eco_cls} ({b_eco_val:.2f})** | "
                 f"Live (M06 `{eco_res.get('model_class', 'RF')}`): **{eco_res['eco_class']} ({eco_res['eco_val']:.2f})** | "
                 f"Keserasian Warna Keluarga: `{int(round(float(main_item.get('Harmony_Score_Sarimbit', 0)) * 100))}%` | "
